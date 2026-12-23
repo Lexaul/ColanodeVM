@@ -66,7 +66,7 @@ services:
   #     - colanode_network
 
   server:
-    image: ghcr.io/${GHCR_OWNER:-lexaul}/colanode-server:${COLANODE_VERSION:-v0.5.1}
+    image: ghcr.io/${GHCR_OWNER:-lexaul}/colanode-server:${COLANODE_VERSION:-latest}
     container_name: colanode_server
     restart: always
     depends_on:
@@ -109,7 +109,7 @@ services:
       - colanode_network
 
   web:
-    image: ghcr.io/${GHCR_OWNER:-lexaul}/colanode-web:${COLANODE_VERSION:-v0.5.1}
+    image: ghcr.io/${GHCR_OWNER:-lexaul}/colanode-web:${COLANODE_VERSION:-latest}
     container_name: colanode_web
     restart: always
     ports:
