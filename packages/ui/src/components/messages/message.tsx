@@ -55,24 +55,27 @@ export const Message = ({ message, previousMessage }: MessageProps) => {
 
   const displayAuthor = shouldDisplayAuthor(message, previousMessage);
 
-  const longPressHandlers = isMobile
-    ? useLongPress(
-        () => {
-          setIsMobileMenuOpen(true);
-        },
-        {
-          onStart: () => {
-            setIsLongPressing(true);
-          },
-          onFinish: () => {
-            setIsLongPressing(false);
-          },
-          onCancel: () => {
-            setIsLongPressing(false);
-          },
+  const rawLongPressHandlers = useLongPress(
+    () => {
+      if (isMobile) {
+        setIsMobileMenuOpen(true);
+      }
+    },
+    {
+      onStart: () => {
+        if (isMobile) {
+          setIsLongPressing(true);
         }
-      )
-    : {};
+      },
+      onFinish: () => {
+        setIsLongPressing(false);
+      },
+      onCancel: () => {
+        setIsLongPressing(false);
+      },
+    }
+  );
+  const longPressHandlers = isMobile ? rawLongPressHandlers : {};
 
   return (
     <MessageContext.Provider

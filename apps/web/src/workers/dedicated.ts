@@ -87,6 +87,35 @@ navigator.locks.request('colanode', async () => {
 
   appInitOutput = 'success';
 
+  if (navigator.storage?.persist) {
+    navigator.storage.persist().catch(() => {});
+  }
+
+  // Fallback asset DB download inside DedicatedWorker for browsers (e.g. iOS Safari)
+  // where Service Worker cannot write to OPFS via createWritable().
+  void (async () => {
+    const assets: Array<{ url: string; target: string }> = [
+      { url: '/assets/emojis.db', target: path.emojisDatabase },
+      { url: '/assets/icons.db', target: path.iconsDatabase },
+    ];
+
+    for (const asset of assets) {
+      try {
+        if (await fs.exists(asset.target)) {
+          continue;
+        }
+        const response = await fetch(asset.url);
+        if (!response.ok) {
+          continue;
+        }
+        const data = await response.arrayBuffer();
+        await fs.writeFile(asset.target, new Uint8Array(data));
+      } catch (error) {
+        console.error(`Failed to ensure asset ${asset.url}:`, error);
+      }
+    }
+  })();
+
   broadcastMessage({
     type: 'init_result',
     result: appInitOutput,

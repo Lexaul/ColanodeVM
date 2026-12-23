@@ -60,7 +60,7 @@ export const PageSettings = ({ page, role }: PageSettingsProps) => {
         <DropdownMenuTrigger asChild>
           <Settings className="size-4 cursor-pointer text-muted-foreground hover:text-foreground" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="bottom" className="mr-2 w-80">
+        <DropdownMenuContent side="bottom" className="mr-2 w-80 max-w-[calc(100vw-2rem)]">
           <DropdownMenuLabel>{page.name}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem

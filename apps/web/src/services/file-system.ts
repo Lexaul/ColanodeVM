@@ -2,6 +2,20 @@
 
 import { FileReadStream, FileSystem } from '@colanode/client/services';
 
+type SyncAccessHandle = {
+  truncate(newSize: number): void;
+  write(
+    buffer: ArrayBufferView | ArrayBuffer,
+    options?: { at?: number }
+  ): number;
+  flush(): void;
+  close(): void;
+};
+
+type FileHandleWithSyncAccess = FileSystemFileHandle & {
+  createSyncAccessHandle?: () => Promise<SyncAccessHandle>;
+};
+
 export class WebFileSystem implements FileSystem {
   private root: FileSystemDirectoryHandle | null = null;
 
@@ -158,23 +172,69 @@ export class WebFileSystem implements FileSystem {
 
   public async writeStream(path: string): Promise<WritableStream<Uint8Array>> {
     const { parent, name } = await this.getFileLocation(path, /*create*/ true);
-    const fileHandle = await parent.getFileHandle(name, { create: true });
-    const file = await fileHandle.createWritable({ keepExistingData: false });
+    const fileHandle = (await parent.getFileHandle(name, {
+      create: true,
+    })) as FileHandleWithSyncAccess;
 
-    return new WritableStream<Uint8Array>({
-      write: async (chunk) => {
-        // Ensure data compatibility, write each chunk directly to disk
-        const arrayBuffer = this.ensureArrayBuffer(chunk);
-        await file.write(arrayBuffer);
-      },
-      async close() {
-        await file.close(); // makes the data durable
-      },
-      abort(reason) {
-        // tidy up on error
-        file.abort?.(reason);
-      },
-    });
+    if (typeof fileHandle.createWritable === 'function') {
+      const file = await fileHandle.createWritable({ keepExistingData: false });
+
+      return new WritableStream<Uint8Array>({
+        write: async (chunk) => {
+          // Ensure data compatibility, write each chunk directly to disk
+          const arrayBuffer = this.ensureArrayBuffer(chunk);
+          await file.write(arrayBuffer);
+        },
+        async close() {
+          await file.close(); // makes the data durable
+        },
+        abort(reason) {
+          // tidy up on error
+          file.abort?.(reason);
+        },
+      });
+    }
+
+    if (typeof fileHandle.createSyncAccessHandle === 'function') {
+      const accessHandle = await fileHandle.createSyncAccessHandle();
+      accessHandle.truncate(0);
+      let offset = 0;
+      let closed = false;
+
+      const closeHandle = () => {
+        if (closed) {
+          return;
+        }
+        closed = true;
+        accessHandle.close();
+      };
+
+      return new WritableStream<Uint8Array>({
+        write: (chunk) => {
+          const arrayBuffer = this.ensureArrayBuffer(chunk);
+          const written = accessHandle.write(arrayBuffer, { at: offset });
+          offset += written;
+        },
+        close: () => {
+          if (!closed) {
+            accessHandle.flush();
+            closeHandle();
+          }
+        },
+        abort: () => {
+          if (!closed) {
+            try {
+              accessHandle.truncate(0);
+            } catch {
+              // ignore truncate errors on abort
+            }
+            closeHandle();
+          }
+        },
+      });
+    }
+
+    throw new Error('OPFS file writing is not supported in this browser context');
   }
 
   public async listFiles(path: string): Promise<string[]> {
@@ -207,13 +267,35 @@ export class WebFileSystem implements FileSystem {
     const { parent, name } = await this.getFileLocation(path, true);
 
     // Create or open the file
-    const fileHandle = await parent.getFileHandle(name, { create: true });
+    const fileHandle = (await parent.getFileHandle(name, {
+      create: true,
+    })) as FileHandleWithSyncAccess;
 
-    // Create a writable stream, ensure data compat, and write the data
-    const writable = await fileHandle.createWritable();
     const arrayBuffer = this.ensureArrayBuffer(data);
-    await writable.write(arrayBuffer);
-    await writable.close();
+
+    if (typeof fileHandle.createWritable === 'function') {
+      // Create a writable stream, ensure data compat, and write the data
+      const writable = await fileHandle.createWritable();
+      await writable.write(arrayBuffer);
+      await writable.close();
+      return;
+    }
+
+    if (typeof fileHandle.createSyncAccessHandle === 'function') {
+      const accessHandle = await fileHandle.createSyncAccessHandle();
+      try {
+        accessHandle.truncate(0);
+        if (arrayBuffer.byteLength > 0) {
+          accessHandle.write(arrayBuffer, { at: 0 });
+        }
+        accessHandle.flush();
+      } finally {
+        accessHandle.close();
+      }
+      return;
+    }
+
+    throw new Error('OPFS file writing is not supported in this browser context');
   }
 
   public async url(path: string): Promise<string | null> {

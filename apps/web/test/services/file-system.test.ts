@@ -355,4 +355,95 @@ describe('services/file-system', () => {
       expect(await fs.exists('dir/file.txt')).toBe(true);
     });
   });
+
+  describe('iOS Safari createSyncAccessHandle fallback', () => {
+    const createSafariOnlyHandle = (name: string) => {
+      let stored = new Uint8Array();
+      return {
+        kind: 'file' as const,
+        name,
+        async getFile() {
+          const buf = stored.buffer.slice(
+            stored.byteOffset,
+            stored.byteOffset + stored.byteLength
+          ) as ArrayBuffer;
+          const file = new File([buf], name);
+          if (!file.arrayBuffer) {
+            (file as any).arrayBuffer = async () => buf;
+          }
+          return file;
+        },
+        async createSyncAccessHandle() {
+          let working = new Uint8Array(stored);
+          let closed = false;
+          return {
+            truncate(newSize: number) {
+              const next = new Uint8Array(newSize);
+              next.set(working.subarray(0, Math.min(working.length, newSize)));
+              working = next;
+            },
+            write(
+              buffer: ArrayBufferView | ArrayBuffer,
+              options?: { at?: number }
+            ) {
+              const chunk =
+                buffer instanceof ArrayBuffer
+                  ? new Uint8Array(buffer)
+                  : new Uint8Array(
+                      buffer.buffer,
+                      buffer.byteOffset,
+                      buffer.byteLength
+                    );
+              const at = options?.at ?? 0;
+              const end = at + chunk.length;
+              if (end > working.length) {
+                const next = new Uint8Array(end);
+                next.set(working);
+                working = next;
+              }
+              working.set(chunk, at);
+              return chunk.length;
+            },
+            flush() {
+              stored = new Uint8Array(working);
+            },
+            close() {
+              if (!closed) {
+                closed = true;
+                stored = new Uint8Array(working);
+              }
+            },
+          };
+        },
+      };
+    };
+
+    it('writes and overwrites files via createSyncAccessHandle when createWritable is unavailable', async () => {
+      const safariHandle = createSafariOnlyHandle('safari.bin');
+      vi.spyOn(mockRoot, 'getFileHandle').mockResolvedValue(safariHandle);
+
+      await fs.writeFile('safari.bin', new Uint8Array([10, 20, 30, 40]));
+      expect(await fs.readFile('safari.bin')).toEqual(
+        new Uint8Array([10, 20, 30, 40])
+      );
+
+      await fs.writeFile('safari.bin', new Uint8Array([99]));
+      expect(await fs.readFile('safari.bin')).toEqual(new Uint8Array([99]));
+    });
+
+    it('streams chunks via createSyncAccessHandle when createWritable is unavailable', async () => {
+      const safariHandle = createSafariOnlyHandle('stream.bin');
+      vi.spyOn(mockRoot, 'getFileHandle').mockResolvedValue(safariHandle);
+
+      const stream = await fs.writeStream('stream.bin');
+      const writer = stream.getWriter();
+      await writer.write(new Uint8Array([1, 2, 3]));
+      await writer.write(new Uint8Array([4, 5]));
+      await writer.close();
+
+      expect(await fs.readFile('stream.bin')).toEqual(
+        new Uint8Array([1, 2, 3, 4, 5])
+      );
+    });
+  });
 });

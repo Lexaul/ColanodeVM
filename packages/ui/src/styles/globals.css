@@ -126,6 +126,19 @@
 }
 
 
+@media screen and (max-width: 768px) {
+  html,
+  body,
+  #root {
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+
+  #root {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
 @page {
   size: A4;
   margin: 16mm 14mm;

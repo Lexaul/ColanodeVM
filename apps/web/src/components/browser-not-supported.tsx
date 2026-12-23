@@ -2,8 +2,8 @@ import { MonitorOff } from 'lucide-react';
 
 export const BrowserNotSupported = () => {
   return (
-    <div className="min-w-screen flex h-full min-h-screen w-full items-center justify-center">
-      <div className="flex flex-col items-center gap-8 text-center w-lg">
+    <div className="flex h-full min-h-screen w-full items-center justify-center px-6 py-8">
+      <div className="flex flex-col items-center gap-6 text-center w-full max-w-lg">
         <MonitorOff className="h-10 w-10 text-foreground" />
         <h2 className="text-4xl text-foreground">Browser not supported</h2>
         <p className="text-sm text-muted-foreground">
@@ -13,7 +13,9 @@ export const BrowserNotSupported = () => {
         <p className="text-sm text-muted-foreground">
           If you're self-hosting Colanode make sure you are accessing the web
           version through a secure 'https' way, because some browsers require
-          HTTPS to use the features required.
+          HTTPS to use the features required. On mobile devices, please open
+          Colanode in a normal Safari (iOS 17+) or Chrome tab rather than
+          Private Browsing or an in-app browser.
         </p>
         <p className="text-sm text-muted-foreground mt-4">
           You can try using the{' '}
