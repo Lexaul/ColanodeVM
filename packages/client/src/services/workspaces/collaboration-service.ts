@@ -1,9 +1,11 @@
 import { SelectCollaboration } from '@colanode/client/databases/workspace';
 import { eventBus } from '@colanode/client/lib/event-bus';
+import { mapNode } from '@colanode/client/lib/mappers';
 import { WorkspaceService } from '@colanode/client/services/workspaces/workspace-service';
 import { SyncCollaborationData, createDebugger } from '@colanode/core';
 
 const debug = createDebugger('desktop:service:collaboration');
+const DELETE_CHUNK_SIZE = 500;
 
 export class CollaborationService {
   private readonly workspace: WorkspaceService;
@@ -32,6 +34,103 @@ export class CollaborationService {
 
   public getCollaboration(nodeId: string) {
     return this.collaborations.get(nodeId);
+  }
+
+  public async clearRootCursors(rootId: string): Promise<void> {
+    const cursorKeys = [
+      `${rootId}.node.updates`,
+      `${rootId}.node.interactions`,
+      `${rootId}.node.reactions`,
+      `${rootId}.node.tombstones`,
+      `${rootId}.document.updates`,
+    ];
+
+    await this.workspace.database
+      .deleteFrom('cursors')
+      .where('key', 'in', cursorKeys)
+      .execute();
+  }
+
+  private async cleanupRevokedRootData(rootId: string): Promise<void> {
+    const deletedNodes = await this.workspace.database
+      .deleteFrom('nodes')
+      .returningAll()
+      .where('root_id', '=', rootId)
+      .execute();
+
+    await this.workspace.database
+      .deleteFrom('node_interactions')
+      .where('root_id', '=', rootId)
+      .execute();
+
+    await this.workspace.database
+      .deleteFrom('node_reactions')
+      .where('root_id', '=', rootId)
+      .execute();
+
+    const deletedNodeIds = deletedNodes.map((node) => node.id);
+    for (let i = 0; i < deletedNodeIds.length; i += DELETE_CHUNK_SIZE) {
+      const chunk = deletedNodeIds.slice(i, i + DELETE_CHUNK_SIZE);
+
+      await this.workspace.database
+        .deleteFrom('node_states')
+        .where('id', 'in', chunk)
+        .execute();
+
+      await this.workspace.database
+        .deleteFrom('node_updates')
+        .where('node_id', 'in', chunk)
+        .execute();
+
+      await this.workspace.database
+        .deleteFrom('node_texts')
+        .where('id', 'in', chunk)
+        .execute();
+
+      await this.workspace.database
+        .deleteFrom('node_counters')
+        .where('node_id', 'in', chunk)
+        .execute();
+
+      await this.workspace.database
+        .deleteFrom('node_references')
+        .where('node_id', 'in', chunk)
+        .execute();
+
+      await this.workspace.database
+        .deleteFrom('documents')
+        .where('id', 'in', chunk)
+        .execute();
+
+      await this.workspace.database
+        .deleteFrom('document_states')
+        .where('id', 'in', chunk)
+        .execute();
+
+      await this.workspace.database
+        .deleteFrom('document_updates')
+        .where('document_id', 'in', chunk)
+        .execute();
+
+      await this.workspace.database
+        .deleteFrom('document_texts')
+        .where('id', 'in', chunk)
+        .execute();
+    }
+
+    await this.clearRootCursors(rootId);
+
+    for (const node of deletedNodes) {
+      eventBus.publish({
+        type: 'node.deleted',
+        workspace: {
+          workspaceId: this.workspace.workspaceId,
+          userId: this.workspace.userId,
+          accountId: this.workspace.accountId,
+        },
+        node: mapNode(node),
+      });
+    }
   }
 
   public async syncServerCollaboration(collaboration: SyncCollaborationData) {
@@ -63,29 +162,14 @@ export class CollaborationService {
       )
       .executeTakeFirst();
 
-    this.collaborations.set(
-      collaboration.nodeId,
-      upsertedCollaboration as SelectCollaboration
-    );
+    if (!upsertedCollaboration) {
+      return;
+    }
 
     if (collaboration.deletedAt) {
       this.collaborations.delete(collaboration.nodeId);
 
-      await this.workspace.database
-        .deleteFrom('nodes')
-        .where('root_id', '=', collaboration.nodeId)
-        .execute();
-
-      await this.workspace.database
-        .deleteFrom('node_interactions')
-        .where('root_id', '=', collaboration.nodeId)
-        .execute();
-
-      await this.workspace.database
-        .deleteFrom('node_reactions')
-        .where('root_id', '=', collaboration.nodeId)
-        .execute();
-
+      // Stop root synchronizers first so no in-flight sync writes stale cursors back
       eventBus.publish({
         type: 'collaboration.deleted',
         workspace: {
@@ -95,7 +179,22 @@ export class CollaborationService {
         },
         nodeId: collaboration.nodeId,
       });
+
+      await this.cleanupRevokedRootData(collaboration.nodeId);
     } else {
+      this.collaborations.set(collaboration.nodeId, upsertedCollaboration);
+
+      // Self-heal stale cursors if this root was previously revoked & purged locally
+      const existingRootNode = await this.workspace.database
+        .selectFrom('nodes')
+        .select('id')
+        .where('id', '=', collaboration.nodeId)
+        .executeTakeFirst();
+
+      if (!existingRootNode) {
+        await this.clearRootCursors(collaboration.nodeId);
+      }
+
       eventBus.publish({
         type: 'collaboration.created',
         workspace: {

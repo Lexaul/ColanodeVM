@@ -45,6 +45,7 @@ export class SyncService {
 
   private readonly rootSynchronizers: Map<string, RootSynchronizers> =
     new Map();
+  private readonly initializingRoots: Set<string> = new Set();
 
   private readonly syncHandlers: SyncHandlers;
 
@@ -148,15 +149,36 @@ export class SyncService {
   }
 
   private async initRootSynchronizers(rootId: string): Promise<void> {
-    if (this.rootSynchronizers.has(rootId)) {
+    if (
+      this.rootSynchronizers.has(rootId) ||
+      this.initializingRoots.has(rootId)
+    ) {
       return;
     }
 
-    debug(
-      `Initializing root synchronizers for root ${rootId} in workspace ${this.workspace.workspaceId}`
-    );
+    this.initializingRoots.add(rootId);
+    try {
+      // Self-heal stale cursors on startup/re-grant when collaboration is active
+      // but the root node was previously purged locally.
+      const existingRootNode = await this.workspace.database
+        .selectFrom('nodes')
+        .select('id')
+        .where('id', '=', rootId)
+        .executeTakeFirst();
 
-    const rootSynchronizers = {
+      if (!existingRootNode) {
+        await this.workspace.collaborations.clearRootCursors(rootId);
+      }
+
+      if (this.rootSynchronizers.has(rootId)) {
+        return;
+      }
+
+      debug(
+        `Initializing root synchronizers for root ${rootId} in workspace ${this.workspace.workspaceId}`
+      );
+
+      const rootSynchronizers = {
       nodeUpdates: new Synchronizer(
         this.workspace,
         { type: 'node.updates', rootId },
@@ -189,12 +211,15 @@ export class SyncService {
       ),
     };
 
-    this.rootSynchronizers.set(rootId, rootSynchronizers);
-    await Promise.all(
-      Object.values(rootSynchronizers).map((synchronizer) =>
-        synchronizer.init()
-      )
-    );
+      this.rootSynchronizers.set(rootId, rootSynchronizers);
+      await Promise.all(
+        Object.values(rootSynchronizers).map((synchronizer) =>
+          synchronizer.init()
+        )
+      );
+    } finally {
+      this.initializingRoots.delete(rootId);
+    }
   }
 
   private removeRootSynchronizers(rootId: string): void {
