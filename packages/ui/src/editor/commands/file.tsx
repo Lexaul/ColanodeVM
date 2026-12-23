@@ -1,8 +1,71 @@
+import { Editor, Range } from '@tiptap/core';
 import { FilePlus } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { EditorCommand } from '@colanode/client/types';
+import { EditorCommand, EditorContext } from '@colanode/client/types';
 import { openFileDialog } from '@colanode/ui/lib/files';
+
+export interface UploadAndInsertFilesOptions {
+  editor: Editor;
+  range?: Range;
+  context: EditorContext;
+  accept?: string;
+  multiple?: boolean;
+}
+
+export const uploadAndInsertFiles = async ({
+  editor,
+  range,
+  context,
+  accept,
+  multiple = true,
+}: UploadAndInsertFilesOptions) => {
+  const { userId, documentId } = context;
+  // Must be invoked synchronously before any await so iOS Safari allows the file picker.
+  const result = await openFileDialog({ accept, multiple });
+
+  if (result.type === 'success') {
+    if (editor.isDestroyed) {
+      return;
+    }
+
+    let rangeDeleted = false;
+    for (const tempFile of result.files) {
+      const output = await window.colanode.executeMutation({
+        type: 'file.create',
+        tempFileId: tempFile.id,
+        userId,
+        parentId: documentId,
+      });
+
+      if (!output.success) {
+        toast.error(output.error.message);
+        continue;
+      }
+
+      if (editor.isDestroyed) {
+        return;
+      }
+
+      const chain = editor.chain().focus();
+      if (range && !rangeDeleted && range.from !== range.to) {
+        chain.deleteRange(range);
+        rangeDeleted = true;
+      }
+
+      chain
+        .insertContent({
+          type: 'file',
+          attrs: {
+            id: output.output.id,
+          },
+        })
+        .run();
+    }
+  } else if (result.type === 'error') {
+    toast.error(result.error);
+  }
+};
 
 export const FileCommand: EditorCommand = {
   key: 'file',
@@ -16,36 +79,11 @@ export const FileCommand: EditorCommand = {
       return;
     }
 
-    const { userId, documentId } = context;
-    const result = await openFileDialog();
-
-    if (result.type === 'success') {
-      result.files.forEach(async (tempFile) => {
-        const output = await window.colanode.executeMutation({
-          type: 'file.create',
-          tempFileId: tempFile.id,
-          userId,
-          parentId: documentId,
-        });
-
-        if (!output.success) {
-          return;
-        }
-
-        editor
-          .chain()
-          .focus()
-          .deleteRange(range)
-          .insertContent({
-            type: 'file',
-            attrs: {
-              id: output.output.id,
-            },
-          })
-          .run();
-      });
-    } else if (result.type === 'error') {
-      toast.error(result.error);
-    }
+    await uploadAndInsertFiles({
+      editor,
+      range,
+      context,
+      multiple: true,
+    });
   },
 };

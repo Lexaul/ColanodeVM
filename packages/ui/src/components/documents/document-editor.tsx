@@ -23,6 +23,7 @@ import {
 } from '@colanode/client/types';
 import { RichTextContent, richTextContentSchema } from '@colanode/core';
 import { encodeState, YDoc } from '@colanode/crdt';
+import { useDocumentEditorRegistry } from '@colanode/ui/contexts/document-editor';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import {
   BlockquoteCommand,
@@ -429,6 +430,42 @@ export const DocumentEditor = ({
       restoreRelativeSelection(editor, relativeSelection);
     }
   }, [state, updates, editor]);
+
+  const editorRegistry = useDocumentEditorRegistry();
+  const registerEditor = editorRegistry?.registerEditor;
+  const unregisterEditor = editorRegistry?.unregisterEditor;
+
+  useEffect(() => {
+    if (!editor || !registerEditor || !unregisterEditor) {
+      return;
+    }
+
+    registerEditor({
+      editor,
+      canEdit,
+      context: {
+        userId: workspace.userId,
+        documentId: node.id,
+        accountId: workspace.accountId,
+        workspaceId: workspace.workspaceId,
+        rootId: node.rootId,
+      },
+    });
+
+    return () => {
+      unregisterEditor(editor);
+    };
+  }, [
+    editor,
+    registerEditor,
+    unregisterEditor,
+    canEdit,
+    workspace.userId,
+    workspace.accountId,
+    workspace.workspaceId,
+    node.id,
+    node.rootId,
+  ]);
 
   // Keep editorRef updated so handleKeyDown can access the current editor
   editorRef.current = editor;

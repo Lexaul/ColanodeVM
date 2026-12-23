@@ -38,7 +38,11 @@ export const openFileDialog = (
 
     const input = document.createElement('input');
     input.type = 'file';
-    input.style.display = 'none';
+    input.style.position = 'fixed';
+    input.style.top = '-9999px';
+    input.style.left = '-9999px';
+    input.style.opacity = '0';
+    input.style.pointerEvents = 'none';
     input.accept = options?.accept || '';
     input.multiple = options?.multiple || false;
 
