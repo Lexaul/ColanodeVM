@@ -13,12 +13,14 @@ export class AccountSocket {
   private socket: WebSocket | null;
   private backoffCalculator: BackoffCalculator;
   private closingCount: number;
+  private isInitializing: boolean;
 
   constructor(account: AccountService) {
     this.account = account;
     this.socket = null;
     this.backoffCalculator = new BackoffCalculator();
     this.closingCount = 0;
+    this.isInitializing = false;
   }
 
   public async init(): Promise<void> {
@@ -28,7 +30,12 @@ export class AccountSocket {
 
     debug(`Initializing socket connection for account ${this.account.id}`);
 
-    if (this.socket && this.isConnected()) {
+    if (
+      this.isInitializing ||
+      (this.socket &&
+        (this.socket.readyState === WebSocket.OPEN ||
+          this.socket.readyState === WebSocket.CONNECTING))
+    ) {
       return;
     }
 
@@ -36,9 +43,23 @@ export class AccountSocket {
       return;
     }
 
-    const response = await this.account.client
-      .post('v1/sockets')
-      .json<SocketInitOutput>();
+    this.isInitializing = true;
+    let response: SocketInitOutput;
+    try {
+      response = await this.account.client
+        .post('v1/sockets')
+        .json<SocketInitOutput>();
+    } finally {
+      this.isInitializing = false;
+    }
+
+    if (
+      this.socket &&
+      (this.socket.readyState === WebSocket.OPEN ||
+        this.socket.readyState === WebSocket.CONNECTING)
+    ) {
+      return;
+    }
 
     this.socket = new WebSocket(
       `${this.account.server.socketBaseUrl}/v1/sockets/${response.id}`

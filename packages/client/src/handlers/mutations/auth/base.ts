@@ -87,16 +87,30 @@ export abstract class AuthMutationHandlerBase {
     );
 
     const account = mapAccount(createdAccount);
-    await this.app.initAccount(account);
+    const deferSocket = createdWorkspaces.length > 0;
+    const accountService = await this.app.initAccount(account, {
+      deferSocket,
+    });
     const tAccount = performance.now();
     console.info(
-      `[LoginTiming] handleLoginSuccess initAccount: ${Math.round(tAccount - tDb)}ms`
+      `[LoginTiming] handleLoginSuccess initAccount: ${Math.round(tAccount - tDb)}ms (deferSocket=${deferSocket})`
     );
 
     eventBus.publish({
       type: 'account.created',
       account: account,
     });
+
+    let socketStarted = !deferSocket;
+    const ensureSocketStarted = () => {
+      if (socketStarted) {
+        return;
+      }
+      socketStarted = true;
+      if (this.app.getAccount(account.id)) {
+        accountService.socket.init();
+      }
+    };
 
     const [firstWorkspace, ...remainingWorkspaces] = createdWorkspaces;
     if (firstWorkspace) {
@@ -111,9 +125,22 @@ export abstract class AuthMutationHandlerBase {
       });
     }
 
-    if (remainingWorkspaces.length > 0) {
-      void (async () => {
-        await new Promise((resolve) => setTimeout(resolve, 100));
+    if (remainingWorkspaces.length === 0) {
+      ensureSocketStarted();
+      return;
+    }
+
+    // Hold WebSocket sync briefly (max 1.5s) while remaining workspace DBs run local
+    // migrations so OPFS/SQLite isn't flooded by the first workspace's initial sync.
+    const socketFallbackTimer = setTimeout(() => {
+      console.info(
+        `[LoginTiming] socket fallback timer fired (1500ms); starting socket while remaining workspaces finish`
+      );
+      ensureSocketStarted();
+    }, 1500);
+
+    void (async () => {
+      try {
         for (let i = 0; i < remainingWorkspaces.length; i++) {
           const workspace = remainingWorkspaces[i]!;
           if (!this.app.getAccount(account.id)) {
@@ -142,7 +169,10 @@ export abstract class AuthMutationHandlerBase {
             );
           }
         }
-      })();
-    }
+      } finally {
+        clearTimeout(socketFallbackTimer);
+        ensureSocketStarted();
+      }
+    })();
   }
 }

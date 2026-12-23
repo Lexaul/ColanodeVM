@@ -46,6 +46,10 @@ export class SyncService {
   private readonly rootSynchronizers: Map<string, RootSynchronizers> =
     new Map();
   private readonly initializingRoots: Set<string> = new Set();
+  private readonly pendingDeferredTimers: Map<
+    string,
+    ReturnType<typeof setTimeout>
+  > = new Map();
 
   private readonly syncHandlers: SyncHandlers;
 
@@ -135,6 +139,11 @@ export class SyncService {
     this.userSynchronizer?.destroy();
     this.collaborationSynchronizer?.destroy();
 
+    for (const timer of this.pendingDeferredTimers.values()) {
+      clearTimeout(timer);
+    }
+    this.pendingDeferredTimers.clear();
+
     for (const rootSynchronizers of this.rootSynchronizers.values()) {
       this.destroyRootSynchronizers(rootSynchronizers);
     }
@@ -178,51 +187,115 @@ export class SyncService {
         `Initializing root synchronizers for root ${rootId} in workspace ${this.workspace.workspaceId}`
       );
 
-      const rootSynchronizers = {
-      nodeUpdates: new Synchronizer(
-        this.workspace,
-        { type: 'node.updates', rootId },
-        `${rootId}.node.updates`,
-        this.syncHandlers.nodeUpdates
-      ),
-      nodeInteractions: new Synchronizer(
-        this.workspace,
-        { type: 'node.interactions', rootId },
-        `${rootId}.node.interactions`,
-        this.syncHandlers.nodeInteractions
-      ),
-      nodeReactions: new Synchronizer(
-        this.workspace,
-        { type: 'node.reactions', rootId },
-        `${rootId}.node.reactions`,
-        this.syncHandlers.nodeReactions
-      ),
-      nodeTombstones: new Synchronizer(
-        this.workspace,
-        { type: 'node.tombstones', rootId },
-        `${rootId}.node.tombstones`,
-        this.syncHandlers.nodeTombstones
-      ),
-      documentUpdates: new Synchronizer(
-        this.workspace,
-        { type: 'document.updates', rootId },
-        `${rootId}.document.updates`,
-        this.syncHandlers.documentUpdates
-      ),
-    };
+      let deferredStarted = false;
+      const startDeferredSynchronizers = () => {
+        if (deferredStarted) {
+          return;
+        }
+        deferredStarted = true;
+
+        const timer = this.pendingDeferredTimers.get(rootId);
+        if (timer) {
+          clearTimeout(timer);
+          this.pendingDeferredTimers.delete(rootId);
+        }
+
+        if (this.rootSynchronizers.get(rootId) !== rootSynchronizers) {
+          return;
+        }
+
+        void Promise.all([
+          rootSynchronizers.documentUpdates.init(),
+          rootSynchronizers.nodeInteractions.init(),
+          rootSynchronizers.nodeReactions.init(),
+        ]).catch((error) => {
+          debug(
+            `Error initializing deferred synchronizers for root ${rootId}: ${error}`
+          );
+        });
+      };
+
+      const rootSynchronizers: RootSynchronizers = {
+        nodeUpdates: new Synchronizer(
+          this.workspace,
+          { type: 'node.updates', rootId },
+          `${rootId}.node.updates`,
+          this.syncHandlers.nodeUpdates,
+          {
+            onBatchProcessed: (batchSize) => {
+              // Server node.updates batch limit is 100; once caught up (<100),
+              // start document bodies & secondary streams immediately.
+              if (batchSize < 100) {
+                startDeferredSynchronizers();
+              }
+            },
+          }
+        ),
+        nodeInteractions: new Synchronizer(
+          this.workspace,
+          { type: 'node.interactions', rootId },
+          `${rootId}.node.interactions`,
+          this.syncHandlers.nodeInteractions
+        ),
+        nodeReactions: new Synchronizer(
+          this.workspace,
+          { type: 'node.reactions', rootId },
+          `${rootId}.node.reactions`,
+          this.syncHandlers.nodeReactions
+        ),
+        nodeTombstones: new Synchronizer(
+          this.workspace,
+          { type: 'node.tombstones', rootId },
+          `${rootId}.node.tombstones`,
+          this.syncHandlers.nodeTombstones
+        ),
+        documentUpdates: new Synchronizer(
+          this.workspace,
+          { type: 'document.updates', rootId },
+          `${rootId}.document.updates`,
+          this.syncHandlers.documentUpdates
+        ),
+      };
 
       this.rootSynchronizers.set(rootId, rootSynchronizers);
-      await Promise.all(
-        Object.values(rootSynchronizers).map((synchronizer) =>
-          synchronizer.init()
-        )
-      );
+
+      // Always initialize structural tree streams first so spaces/folders/pages
+      // appear in the sidebar without competing with heavy Yjs document payloads.
+      await Promise.all([
+        rootSynchronizers.nodeUpdates.init(),
+        rootSynchronizers.nodeTombstones.init(),
+      ]);
+
+      const isInitialRootSync =
+        !existingRootNode || rootSynchronizers.nodeUpdates.getCursor() === '0';
+
+      if (!isInitialRootSync) {
+        deferredStarted = true;
+        await Promise.all([
+          rootSynchronizers.documentUpdates.init(),
+          rootSynchronizers.nodeInteractions.init(),
+          rootSynchronizers.nodeReactions.init(),
+        ]);
+      } else {
+        // Safety cap so document bodies still start within 1.5s even if a root
+        // has no new node updates or spans multiple large batches.
+        const fallbackTimer = setTimeout(() => {
+          startDeferredSynchronizers();
+        }, 1500);
+        this.pendingDeferredTimers.set(rootId, fallbackTimer);
+      }
     } finally {
       this.initializingRoots.delete(rootId);
     }
   }
 
   private removeRootSynchronizers(rootId: string): void {
+    const timer = this.pendingDeferredTimers.get(rootId);
+    if (timer) {
+      clearTimeout(timer);
+      this.pendingDeferredTimers.delete(rootId);
+    }
+
     const rootSynchronizers = this.rootSynchronizers.get(rootId);
     if (!rootSynchronizers) {
       return;

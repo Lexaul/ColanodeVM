@@ -30,6 +30,7 @@ export class Synchronizer<TInput extends SynchronizerInput> {
   private readonly processor: (
     data: SynchronizerMap[TInput['type']]['data']
   ) => Promise<void>;
+  private readonly onBatchProcessed?: (batchSize: number) => void;
 
   private status: SynchronizerStatus = 'idle';
   private cursor: string = '0';
@@ -39,7 +40,10 @@ export class Synchronizer<TInput extends SynchronizerInput> {
     workspace: WorkspaceService,
     input: TInput,
     cursorKey: string,
-    processor: (data: SynchronizerMap[TInput['type']]['data']) => Promise<void>
+    processor: (data: SynchronizerMap[TInput['type']]['data']) => Promise<void>,
+    options?: {
+      onBatchProcessed?: (batchSize: number) => void;
+    }
   ) {
     this.workspace = workspace;
     this.connection = workspace.account.socket;
@@ -47,6 +51,7 @@ export class Synchronizer<TInput extends SynchronizerInput> {
     this.cursorKey = cursorKey;
     this.id = this.generateId();
     this.processor = processor;
+    this.onBatchProcessed = options?.onBatchProcessed;
 
     this.eventLoop = new EventLoop(
       ms('1 minute'),
@@ -74,6 +79,10 @@ export class Synchronizer<TInput extends SynchronizerInput> {
     });
 
     this.eventLoop.start();
+  }
+
+  public getCursor(): string {
+    return this.cursor;
   }
 
   public async init() {
@@ -124,6 +133,13 @@ export class Synchronizer<TInput extends SynchronizerInput> {
 
       this.status = 'idle';
       this.initConsumer();
+      if (this.onBatchProcessed) {
+        try {
+          this.onBatchProcessed(message.items.length);
+        } catch (error) {
+          debug(`Error in onBatchProcessed callback: ${error}`);
+        }
+      }
     }
   }
 
