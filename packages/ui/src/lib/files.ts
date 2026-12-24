@@ -60,10 +60,11 @@ export const openFileDialog = (
 
       try {
         const files = Array.from(input.files);
-        const fileNames = await Promise.all(
-          files.map((file) => window.colanode.saveTempFile(file))
-        );
-        resolve({ type: 'success', files: fileNames });
+        const savedFiles: TempFile[] = [];
+        for (const file of files) {
+          savedFiles.push(await window.colanode.saveTempFile(file));
+        }
+        resolve({ type: 'success', files: savedFiles });
       } catch (error) {
         if (error instanceof Error) {
           resolve({ type: 'error', error: error.message });

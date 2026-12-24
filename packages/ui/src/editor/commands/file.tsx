@@ -29,7 +29,7 @@ export const uploadAndInsertFiles = async ({
       return;
     }
 
-    let rangeDeleted = false;
+    const nodesToInsert: Array<{ type: 'file'; attrs: { id: string } }> = [];
     for (const tempFile of result.files) {
       const output = await window.colanode.executeMutation({
         type: 'file.create',
@@ -47,21 +47,28 @@ export const uploadAndInsertFiles = async ({
         return;
       }
 
-      const chain = editor.chain().focus();
-      if (range && !rangeDeleted && range.from !== range.to) {
-        chain.deleteRange(range);
-        rangeDeleted = true;
+      if (!output.output.id) {
+        continue;
       }
 
-      chain
-        .insertContent({
-          type: 'file',
-          attrs: {
-            id: output.output.id,
-          },
-        })
-        .run();
+      nodesToInsert.push({
+        type: 'file',
+        attrs: {
+          id: output.output.id,
+        },
+      });
     }
+
+    if (nodesToInsert.length === 0 || editor.isDestroyed) {
+      return;
+    }
+
+    const chain = editor.chain().focus();
+    if (range && range.from !== range.to) {
+      chain.deleteRange(range);
+    }
+
+    chain.insertContent(nodesToInsert).run();
   } else if (result.type === 'error') {
     toast.error(result.error);
   }
