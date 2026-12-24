@@ -84,13 +84,19 @@ const interpolate = (
   });
 };
 
-export const downloadLocaleTemplate = () => {
-  const content = JSON.stringify(enMessages, null, 2);
+export const downloadLocaleTemplate = (locale: LocaleCode = 'en') => {
+  const safeLocale: LocaleCode = Object.prototype.hasOwnProperty.call(
+    MESSAGES,
+    locale
+  )
+    ? locale
+    : 'en';
+  const content = JSON.stringify(MESSAGES[safeLocale], null, 2);
   const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'en.json';
+  link.download = `${safeLocale}.json`;
   document.body.appendChild(link);
   link.click();
   link.remove();

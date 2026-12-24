@@ -180,7 +180,7 @@ export const AppAppearanceContainer = () => {
               variant="outline"
               size="sm"
               className="gap-2"
-              onClick={downloadLocaleTemplate}
+              onClick={() => downloadLocaleTemplate(locale)}
             >
               <Download className="size-4" />
               {t('settings.language.downloadTemplate')}

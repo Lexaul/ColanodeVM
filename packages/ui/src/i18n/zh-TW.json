@@ -31,7 +31,7 @@
     "language": {
       "title": "語言",
       "description": "選擇支援的介面顯示語言。",
-      "downloadTemplate": "下載語言範本 (en.json)"
+      "downloadTemplate": "下載語言範本"
     }
   },
   "common": {

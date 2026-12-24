@@ -31,7 +31,7 @@
     "language": {
       "title": "Language",
       "description": "Choose the display language for supported UI elements.",
-      "downloadTemplate": "Download language template (en.json)"
+      "downloadTemplate": "Download language template"
     }
   },
   "common": {
