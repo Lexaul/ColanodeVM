@@ -137,8 +137,11 @@ export class AppService {
   public async init(): Promise<void> {
     await this.migrate();
     await this.initServers();
-    await this.initAccounts();
+    await this.initAccounts({ deferSocket: true });
     await this.initWorkspaces();
+    for (const account of this.accounts.values()) {
+      account.socket.init();
+    }
     await this.fs.makeDirectory(this.path.temp);
     await this.jobs.init();
     await this.initJobSchedules();
@@ -172,14 +175,16 @@ export class AppService {
     }
   }
 
-  private async initAccounts(): Promise<void> {
+  private async initAccounts(options?: {
+    deferSocket?: boolean;
+  }): Promise<void> {
     const accounts = await this.database
       .selectFrom('accounts')
       .selectAll()
       .execute();
 
     for (const account of accounts) {
-      await this.initAccount(mapAccount(account));
+      await this.initAccount(mapAccount(account), options);
     }
   }
 
@@ -217,11 +222,16 @@ export class AppService {
     }
   }
 
-  public async initAccount(account: Account): Promise<AccountService> {
+  public async initAccount(
+    account: Account,
+    options?: { deferSocket?: boolean }
+  ): Promise<AccountService> {
     if (this.accounts.has(account.id)) {
       const existing = this.accounts.get(account.id)!;
       existing.updateAccount(account);
-      existing.socket.checkConnection();
+      if (!options?.deferSocket) {
+        existing.socket.checkConnection();
+      }
       return existing;
     }
 
@@ -231,7 +241,7 @@ export class AppService {
     }
 
     const accountService = new AccountService(account, server, this);
-    await accountService.init();
+    await accountService.init(options);
 
     this.accounts.set(account.id, accountService);
     return accountService;

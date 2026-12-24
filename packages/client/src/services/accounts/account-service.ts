@@ -81,7 +81,7 @@ export class AccountService {
     return this.account.deviceId;
   }
 
-  public async init(): Promise<void> {
+  public async init(options?: { deferSocket?: boolean }): Promise<void> {
     await this.app.jobs.upsertJobSchedule(
       this.accountSyncJobScheduleId,
       {
@@ -97,7 +97,9 @@ export class AccountService {
       }
     );
 
-    this.socket.init();
+    if (!options?.deferSocket) {
+      this.socket.init();
+    }
   }
 
   public updateAccount(account: Account): void {
