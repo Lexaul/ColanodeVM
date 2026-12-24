@@ -305,6 +305,165 @@ export class FileService {
     );
   }
 
+  public async cloneFile(
+    sourceFileId: string,
+    targetParentId: string
+  ): Promise<string | null> {
+    const sourceNode = await this.workspace.database
+      .selectFrom('nodes')
+      .selectAll()
+      .where('id', '=', sourceFileId)
+      .executeTakeFirst();
+
+    if (!sourceNode) {
+      return null;
+    }
+
+    const sourceAttrs = JSON.parse(sourceNode.attributes) as FileAttributes;
+    if (sourceAttrs.type !== 'file') {
+      return null;
+    }
+
+    const newFileId = generateId(IdType.File);
+    const destinationFilePath = this.buildFilePath(
+      newFileId,
+      sourceAttrs.extension
+    );
+    await this.app.fs.makeDirectory(this.filesDir);
+
+    let copied = false;
+    const sourceLocal = await this.workspace.database
+      .selectFrom('local_files')
+      .selectAll()
+      .where('id', '=', sourceFileId)
+      .executeTakeFirst();
+
+    if (sourceLocal && (await this.app.fs.exists(sourceLocal.path))) {
+      await this.app.fs.copy(sourceLocal.path, destinationFilePath);
+      copied = true;
+    }
+
+    if (!copied) {
+      try {
+        const buffer = await this.workspace.account.client
+          .get(
+            `v1/workspaces/${this.workspace.workspaceId}/files/${encodeURIComponent(sourceFileId)}`
+          )
+          .arrayBuffer();
+        await this.app.fs.writeFile(
+          destinationFilePath,
+          new Uint8Array(buffer)
+        );
+        copied = true;
+      } catch (error) {
+        debug(`Failed to download file ${sourceFileId} for cloning: ${error}`);
+        return null;
+      }
+    }
+
+    const attributes: FileAttributes = {
+      type: 'file',
+      subtype: sourceAttrs.subtype,
+      parentId: targetParentId,
+      name: sourceAttrs.name,
+      originalName: sourceAttrs.originalName,
+      extension: sourceAttrs.extension,
+      mimeType: sourceAttrs.mimeType,
+      size: sourceAttrs.size,
+      status: FileStatus.Pending,
+      version: generateId(IdType.Version),
+    };
+
+    const createdNode = await this.workspace.nodes.createNode({
+      id: newFileId,
+      attributes,
+      parentId: targetParentId,
+    });
+
+    const createdLocalFile = await this.workspace.database
+      .insertInto('local_files')
+      .returningAll()
+      .values({
+        id: newFileId,
+        version: attributes.version,
+        created_at: new Date().toISOString(),
+        path: destinationFilePath,
+        opened_at: new Date().toISOString(),
+        download_status: DownloadStatus.Completed,
+        download_progress: 100,
+        download_completed_at: new Date().toISOString(),
+        download_error_code: null,
+        download_error_message: null,
+        download_retries: 0,
+      })
+      .executeTakeFirst();
+
+    if (!createdLocalFile) {
+      throw new MutationError(
+        MutationErrorCode.FileCreateFailed,
+        'Failed to create cloned file state'
+      );
+    }
+
+    const createdUpload = await this.workspace.database
+      .insertInto('uploads')
+      .returningAll()
+      .values({
+        file_id: newFileId,
+        status: UploadStatus.Pending,
+        retries: 0,
+        created_at: createdNode.created_at,
+        progress: 0,
+      })
+      .executeTakeFirst();
+
+    if (!createdUpload) {
+      throw new MutationError(
+        MutationErrorCode.FileCreateFailed,
+        'Failed to create cloned file upload'
+      );
+    }
+
+    const url = await this.app.fs.url(createdLocalFile.path);
+    eventBus.publish({
+      type: 'local.file.created',
+      workspace: {
+        workspaceId: this.workspace.workspaceId,
+        userId: this.workspace.userId,
+        accountId: this.workspace.accountId,
+      },
+      localFile: mapLocalFile(createdLocalFile, url),
+    });
+
+    eventBus.publish({
+      type: 'upload.created',
+      workspace: {
+        workspaceId: this.workspace.workspaceId,
+        userId: this.workspace.userId,
+        accountId: this.workspace.accountId,
+      },
+      upload: mapUpload(createdUpload),
+    });
+
+    this.markUploadProgress(newFileId);
+    this.app.jobs.addJob(
+      {
+        type: 'file.upload',
+        userId: this.workspace.userId,
+        fileId: newFileId,
+      },
+      {
+        deduplication: {
+          key: this.buildUploadJobDedupKey(newFileId),
+          replace: true,
+        },
+        delay: ms('2 seconds'),
+      }
+    );
+
+    return newFileId;
+  }
+
   public async deleteFile(node: SelectNode): Promise<void> {
     const file = mapNode(node);
 
