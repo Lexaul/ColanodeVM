@@ -8,6 +8,7 @@ import { resetRoute } from '@colanode/ui/routes/auth/reset';
 import { workspaceCreateRoute } from '@colanode/ui/routes/create';
 import { homeRoute } from '@colanode/ui/routes/home';
 import { rootRoute } from '@colanode/ui/routes/root';
+import { spaceInviteRoute } from '@colanode/ui/routes/space-invite';
 import {
   workspaceRoute,
   workspaceMaskRoute,
@@ -55,6 +56,7 @@ import {
 export const routeTree = rootRoute.addChildren([
   homeRoute,
   oidcCallbackRoute,
+  spaceInviteRoute,
   authRoute.addChildren([loginRoute, registerRoute, resetRoute]),
   workspaceCreateRoute,
   workspaceRoute.addChildren([

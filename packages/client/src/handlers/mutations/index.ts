@@ -39,6 +39,8 @@ import { ServerCreateMutationHandler } from './servers/server-create';
 import { ServerDeleteMutationHandler } from './servers/server-delete';
 import { ServerSyncMutationHandler } from './servers/server-sync';
 import { SpaceChildReorderMutationHandler } from './spaces/space-child-reorder';
+import { SpaceInvitationHandler } from './spaces/space-invitation';
+import { SpaceInvitationAcceptHandler } from './spaces/space-invitation-accept';
 import { UserRoleUpdateMutationHandler } from './users/user-role-update';
 import { UserStorageUpdateMutationHandler } from './users/user-storage-update';
 import { UsersCreateMutationHandler } from './users/users-create';
@@ -87,6 +89,8 @@ export const buildMutationHandlerMap = (
     'file.download': new FileDownloadMutationHandler(app),
     'local.file.retry': new LocalFileRetryMutationHandler(app),
     'space.child.reorder': new SpaceChildReorderMutationHandler(app),
+    'space.invitation': new SpaceInvitationHandler(app),
+    'space.invitation.accept': new SpaceInvitationAcceptHandler(app),
     'account.update': new AccountUpdateMutationHandler(app),
     'document.update': new DocumentUpdateMutationHandler(app),
     'metadata.update': new MetadataUpdateMutationHandler(app),

@@ -412,5 +412,32 @@
       "updatedAt": "Last Updated Date & Time",
       "updatedBy": "Last Updated By"
     }
+  },
+  "spaceInvitations": {
+    "title": "Invite to Space",
+    "description": "Existing workspace members receive access immediately. Send the invitation link to external guests. Links expire after 7 days.",
+    "emailLabel": "Invitee email",
+    "emailPlaceholder": "Email address",
+    "roleLabel": "Space access",
+    "canView": "Can view",
+    "canEdit": "Can edit",
+    "inviteButton": "Invite",
+    "linkReadyHint": "Share this link with the guest. They must sign in with the invited email address.",
+    "linkLabel": "Space invitation link",
+    "copyLink": "Copy link",
+    "linkCopied": "Invitation link copied",
+    "copyError": "Could not copy the link",
+    "accessUpdated": "Space access updated",
+    "pendingTitle": "Pending invitations",
+    "expiresOn": "Expires {{date}}",
+    "loadError": "Could not load invitations.",
+    "serverError": "Could not identify the invitation server.",
+    "updateError": "Could not update invitations.",
+    "invitePageTitle": "Space invitation",
+    "incompleteLink": "This invitation link is incomplete.",
+    "invitePageHint": "Accept using the account with the email address that was invited.",
+    "acceptAs": "Accept as {{email}}",
+    "acceptError": "Could not accept the invitation.",
+    "signInInNewTab": "Sign in or register in a new tab"
   }
 }

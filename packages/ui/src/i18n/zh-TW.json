@@ -412,5 +412,32 @@
       "updatedAt": "最後更新日期與時間",
       "updatedBy": "最後更新者"
     }
+  },
+  "spaceInvitations": {
+    "title": "邀請加入空間",
+    "description": "既有工作區成員會立即獲得權限；外部訪客請將邀請連結傳給對方。連結將於 7 天後過期。",
+    "emailLabel": "受邀者電子郵件",
+    "emailPlaceholder": "電子郵件地址",
+    "roleLabel": "空間權限",
+    "canView": "僅供檢視",
+    "canEdit": "可編輯",
+    "inviteButton": "邀請",
+    "linkReadyHint": "請將此連結傳給訪客，對方須使用受邀的電子郵件帳號登入後接受邀請。",
+    "linkLabel": "空間邀請連結",
+    "copyLink": "複製連結",
+    "linkCopied": "已複製邀請連結",
+    "copyError": "無法複製連結",
+    "accessUpdated": "已更新空間權限",
+    "pendingTitle": "待接受的邀請",
+    "expiresOn": "有效至 {{date}}",
+    "loadError": "無法載入邀請清單。",
+    "serverError": "無法識別邀請伺服器。",
+    "updateError": "無法更新邀請。",
+    "invitePageTitle": "空間邀請",
+    "incompleteLink": "此邀請連結不完整。",
+    "invitePageHint": "請使用受邀的電子郵件帳號接受邀請。",
+    "acceptAs": "以 {{email}} 接受邀請",
+    "acceptError": "無法接受此邀請。",
+    "signInInNewTab": "在新分頁登入或註冊"
   }
 }
