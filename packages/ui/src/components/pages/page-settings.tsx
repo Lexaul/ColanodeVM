@@ -1,12 +1,16 @@
-import { Copy, FileDown, Image, LetterText, Settings, Trash2 } from 'lucide-react';
+import { useNavigate } from '@tanstack/react-router';
+import { Copy, FileDown, FolderInput, Image, LetterText, Settings, Trash2 } from 'lucide-react';
 import { Fragment, useState } from 'react';
+import { toast } from 'sonner';
 
 import { LocalPageNode } from '@colanode/client/types';
 import { NodeRole, hasNodeRole } from '@colanode/core';
 import { NodeCollaboratorAudit } from '@colanode/ui/components/collaborators/node-collaborator-audit';
 import { NodeDeleteDialog } from '@colanode/ui/components/nodes/node-delete-dialog';
+import { NodeMoveDialog } from '@colanode/ui/components/nodes/node-move-dialog';
 import { PageUpdateDialog } from '@colanode/ui/components/pages/page-update-dialog';
 import { useI18n } from '@colanode/ui/contexts/i18n';
+import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,8 +27,33 @@ interface PageSettingsProps {
 
 export const PageSettings = ({ page, role }: PageSettingsProps) => {
   const { t } = useI18n();
+  const workspace = useWorkspace();
+  const navigate = useNavigate({ from: '/workspace/$userId' });
   const [showUpdateDialog, setShowUpdateDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteModal] = useState(false);
+  const [showMoveDialog, setShowMoveDialog] = useState(false);
+  const [showCopyDialog, setShowCopyDialog] = useState(false);
+  const [isDuplicating, setIsDuplicating] = useState(false);
+
+  const handleDuplicate = async () => {
+    if (!canEdit || isDuplicating) return;
+    setIsDuplicating(true);
+    try {
+      const res = await window.colanode.executeMutation({
+        type: 'node.duplicate',
+        userId: workspace.userId,
+        nodeId: page.id,
+      });
+      if (!res.success) {
+        toast.error(res.error.message || t('nodeActions.duplicateError'));
+        return;
+      }
+      toast.success(t('nodeActions.duplicated'));
+      void navigate({ to: '$nodeId', params: { nodeId: res.output.id } });
+    } finally {
+      setIsDuplicating(false);
+    }
+  };
 
   const canEdit = hasNodeRole(role, 'editor');
   const canDelete = hasNodeRole(role, 'editor');
@@ -95,10 +124,33 @@ export const PageSettings = ({ page, role }: PageSettingsProps) => {
           </DropdownMenuItem>
           <DropdownMenuItem
             className="flex items-center gap-2 cursor-pointer"
-            disabled
+            disabled={!canEdit || isDuplicating}
+            onClick={() => void handleDuplicate()}
           >
             <Copy className="size-4" />
             {t('common.duplicate')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="flex items-center gap-2 cursor-pointer"
+            disabled={!canEdit}
+            onClick={() => {
+              if (!canEdit) return;
+              setShowCopyDialog(true);
+            }}
+          >
+            <Copy className="size-4" />
+            {t('nodeActions.copyTo')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="flex items-center gap-2 cursor-pointer"
+            disabled={!canEdit}
+            onClick={() => {
+              if (!canEdit) return;
+              setShowMoveDialog(true);
+            }}
+          >
+            <FolderInput className="size-4" />
+            {t('nodeActions.moveTo')}
           </DropdownMenuItem>
           <DropdownMenuItem
             className="flex items-center gap-2 cursor-pointer"
@@ -155,6 +207,18 @@ export const PageSettings = ({ page, role }: PageSettingsProps) => {
         role={role}
         open={showUpdateDialog}
         onOpenChange={setShowUpdateDialog}
+      />
+      <NodeMoveDialog
+        node={page}
+        mode="move"
+        open={showMoveDialog}
+        onOpenChange={setShowMoveDialog}
+      />
+      <NodeMoveDialog
+        node={page}
+        mode="copy"
+        open={showCopyDialog}
+        onOpenChange={setShowCopyDialog}
       />
     </Fragment>
   );

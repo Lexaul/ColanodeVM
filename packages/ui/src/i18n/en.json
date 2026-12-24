@@ -439,5 +439,21 @@
     "acceptAs": "Accept as {{email}}",
     "acceptError": "Could not accept the invitation.",
     "signInInNewTab": "Sign in or register in a new tab"
+  },
+  "nodeActions": {
+    "moveTo": "Move to…",
+    "copyTo": "Copy to…",
+    "moveToTitle": "Move \"{{name}}\"",
+    "copyToTitle": "Copy \"{{name}}\"",
+    "moveToDesc": "Choose a Space, page, or folder to move this item into.",
+    "copyToDesc": "Choose a Space, page, or folder to create a copy in.",
+    "searchDestinations": "Search Spaces or pages…",
+    "noDestinations": "No matching destinations available.",
+    "currentLocation": "Current",
+    "spaceBadge": "Space",
+    "moved": "Moved successfully",
+    "moveError": "Could not move item",
+    "duplicated": "Page duplicated",
+    "duplicateError": "Could not duplicate page"
   }
 }

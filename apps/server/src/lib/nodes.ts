@@ -525,6 +525,14 @@ const tryUpdateNodeFromMutation = async (
   const attributes = ydoc.getObject<NodeAttributes>();
   const attributesJson = JSON.stringify(attributes);
 
+  if (
+    'parentId' in node.attributes &&
+    'parentId' in attributes &&
+    node.attributes.parentId !== attributes.parentId
+  ) {
+    return { type: 'success', output: MutationStatus.FORBIDDEN };
+  }
+
   const canUpdateNodeContext: CanUpdateAttributesContext = {
     user: {
       id: workspace.user.id,

@@ -1,5 +1,6 @@
 import {
   Copy,
+  FolderInput,
   Image,
   LetterText,
   Settings,
@@ -14,6 +15,7 @@ import { NodeRole, hasNodeRole } from '@colanode/core';
 import { NodeCollaboratorAudit } from '@colanode/ui/components/collaborators/node-collaborator-audit';
 import { DatabaseUpdateDialog } from '@colanode/ui/components/databases/database-update-dialog';
 import { NodeDeleteDialog } from '@colanode/ui/components/nodes/node-delete-dialog';
+import { NodeMoveDialog } from '@colanode/ui/components/nodes/node-move-dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -35,6 +37,7 @@ export const DatabaseSettings = ({ database, role }: DatabaseSettingsProps) => {
   const workspace = useWorkspace();
   const [showUpdateDialog, setShowUpdateDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteModal] = useState(false);
+  const [showMoveDialog, setShowMoveDialog] = useState(false);
 
   const canEdit = hasNodeRole(role, 'editor');
   const canDelete = hasNodeRole(role, 'admin');
@@ -117,6 +120,17 @@ export const DatabaseSettings = ({ database, role }: DatabaseSettingsProps) => {
             {t('common.duplicate')}
           </DropdownMenuItem>
           <DropdownMenuItem
+            className="flex items-center gap-2 cursor-pointer"
+            disabled={!canEdit}
+            onClick={() => {
+              if (!canEdit) return;
+              setShowMoveDialog(true);
+            }}
+          >
+            <FolderInput className="size-4" />
+            {t('nodeActions.moveTo')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
             className="flex items-center gap-2"
             onClick={() => {
               if (!canDelete) {
@@ -164,6 +178,12 @@ export const DatabaseSettings = ({ database, role }: DatabaseSettingsProps) => {
         role={role}
         open={showUpdateDialog}
         onOpenChange={setShowUpdateDialog}
+      />
+      <NodeMoveDialog
+        node={database}
+        mode="move"
+        open={showMoveDialog}
+        onOpenChange={setShowMoveDialog}
       />
     </Fragment>
   );

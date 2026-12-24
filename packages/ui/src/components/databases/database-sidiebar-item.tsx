@@ -1,6 +1,7 @@
 import { eq, useLiveQuery } from '@tanstack/react-db';
 import { ChevronRight } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useDrag } from 'react-dnd';
 
 import {
   LocalDatabaseNode,
@@ -15,6 +16,11 @@ import {
 } from '@colanode/ui/components/ui/collapsible';
 import { Link } from '@colanode/ui/components/ui/link';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
+import {
+  canEditInRoot,
+  SIDEBAR_NODE_DND_TYPE,
+  type SidebarDragItem,
+} from '@colanode/ui/lib/sidebar-dnd';
 import { cn } from '@colanode/ui/lib/utils';
 
 interface DatabaseSidebarItemProps {
@@ -24,6 +30,21 @@ interface DatabaseSidebarItemProps {
 export const DatabaseSidebarItem = ({ database }: DatabaseSidebarItemProps) => {
   const workspace = useWorkspace();
   const [open, setOpen] = useState(false);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const canDrag = canEditInRoot(workspace.collections, database.rootId, workspace.userId);
+  const [{ isDragging }, drag] = useDrag<SidebarDragItem, void, { isDragging: boolean }>({
+    type: SIDEBAR_NODE_DND_TYPE,
+    item: () => ({
+      id: database.id,
+      type: 'database',
+      parentId: database.parentId ?? null,
+      rootId: database.rootId,
+      name: database.name ?? 'Unnamed',
+    }),
+    canDrag: () => canDrag,
+    collect: (monitor) => ({ isDragging: monitor.isDragging() }),
+  });
+  drag(rowRef);
 
   const viewsQuery = useLiveQuery(
     (q) =>
@@ -54,10 +75,12 @@ export const DatabaseSidebarItem = ({ database }: DatabaseSidebarItemProps) => {
       >
         {({ isActive }) => (
           <div
+            ref={rowRef}
             className={cn(
               'group/database-row text-sm flex h-7 min-w-0 items-center gap-2 rounded-md px-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground cursor-pointer',
               isActive &&
-                'bg-sidebar-accent text-sidebar-accent-foreground font-medium'
+                'bg-sidebar-accent text-sidebar-accent-foreground font-medium',
+              isDragging && 'opacity-50'
             )}
           >
             {hasViews ? (

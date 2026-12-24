@@ -1,4 +1,5 @@
-import { Copy, Image, LetterText, Settings, Trash2 } from 'lucide-react';
+import { Copy,
+  FolderInput, Image, LetterText, Settings, Trash2 } from 'lucide-react';
 import { Fragment, useState } from 'react';
 
 import { LocalFolderNode } from '@colanode/client/types';
@@ -7,6 +8,7 @@ import { NodeCollaboratorAudit } from '@colanode/ui/components/collaborators/nod
 import { FolderUpdateDialog } from '@colanode/ui/components/folders/folder-update-dialog';
 import { useI18n } from '@colanode/ui/contexts/i18n';
 import { NodeDeleteDialog } from '@colanode/ui/components/nodes/node-delete-dialog';
+import { NodeMoveDialog } from '@colanode/ui/components/nodes/node-move-dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,6 +27,7 @@ export const FolderSettings = ({ folder, role }: FolderSettingsProps) => {
   const { t } = useI18n();
   const [showUpdateDialog, setShowUpdateDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteModal] = useState(false);
+  const [showMoveDialog, setShowMoveDialog] = useState(false);
 
   const canEdit = hasNodeRole(role, 'editor');
   const canDelete = hasNodeRole(role, 'editor');
@@ -69,6 +72,17 @@ export const FolderSettings = ({ folder, role }: FolderSettingsProps) => {
           <DropdownMenuItem className="flex items-center gap-2" disabled>
             <Copy className="size-4" />
             {t('common.duplicate')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="flex items-center gap-2 cursor-pointer"
+            disabled={!canEdit}
+            onClick={() => {
+              if (!canEdit) return;
+              setShowMoveDialog(true);
+            }}
+          >
+            <FolderInput className="size-4" />
+            {t('nodeActions.moveTo')}
           </DropdownMenuItem>
           <DropdownMenuItem
             className="flex items-center gap-2 cursor-pointer"
@@ -118,6 +132,12 @@ export const FolderSettings = ({ folder, role }: FolderSettingsProps) => {
         role={role}
         open={showUpdateDialog}
         onOpenChange={setShowUpdateDialog}
+      />
+      <NodeMoveDialog
+        node={folder}
+        mode="move"
+        open={showMoveDialog}
+        onOpenChange={setShowMoveDialog}
       />
     </Fragment>
   );

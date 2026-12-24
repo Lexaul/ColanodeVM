@@ -118,7 +118,7 @@ interface NodeTable {
   id: ColumnType<string, string, never>;
   type: ColumnType<NodeType, never, never>;
   parent_id: ColumnType<string | null, never, never>;
-  root_id: ColumnType<string, string, never>;
+  root_id: ColumnType<string, string, string>;
   workspace_id: ColumnType<string, string, never>;
   revision: ColumnType<string, string, string>;
   attributes: JSONColumnType<NodeAttributes, string | null, string | null>;
@@ -135,7 +135,7 @@ export type UpdateNode = Updateable<NodeTable>;
 interface NodeUpdateTable {
   id: ColumnType<string, string, never>;
   node_id: ColumnType<string, string, never>;
-  root_id: ColumnType<string, string, never>;
+  root_id: ColumnType<string, string, string>;
   workspace_id: ColumnType<string, string, never>;
   revision: ColumnType<string, never, never>;
   data: ColumnType<Uint8Array, Uint8Array, Uint8Array>;
@@ -155,7 +155,7 @@ export type UpdateNodeUpdate = Updateable<NodeUpdateTable>;
 interface NodeInteractionTable {
   node_id: ColumnType<string, string, never>;
   collaborator_id: ColumnType<string, string, never>;
-  root_id: ColumnType<string, string, never>;
+  root_id: ColumnType<string, string, string>;
   workspace_id: ColumnType<string, string, never>;
   revision: ColumnType<string, never, never>;
   first_seen_at: ColumnType<Date | null, Date | null, Date | null>;
@@ -171,7 +171,7 @@ export type UpdateNodeInteraction = Updateable<NodeInteractionTable>;
 interface NodeReactionTable {
   node_id: ColumnType<string, string, never>;
   collaborator_id: ColumnType<string, string, never>;
-  root_id: ColumnType<string, string, never>;
+  root_id: ColumnType<string, string, string>;
   workspace_id: ColumnType<string, string, never>;
   revision: ColumnType<string, never, never>;
   reaction: ColumnType<string, string, string>;
@@ -185,7 +185,7 @@ export type UpdateNodeReaction = Updateable<NodeReactionTable>;
 
 interface NodeTombstoneTable {
   id: ColumnType<string, string, never>;
-  root_id: ColumnType<string, string, never>;
+  root_id: ColumnType<string, string, string>;
   workspace_id: ColumnType<string, string, never>;
   revision: ColumnType<string, never, never>;
   deleted_at: ColumnType<Date, Date, Date>;
@@ -244,7 +244,7 @@ export type UpdateDocument = Updateable<DocumentTable>;
 interface DocumentUpdateTable {
   id: ColumnType<string, string, never>;
   document_id: ColumnType<string, string, never>;
-  root_id: ColumnType<string, string, never>;
+  root_id: ColumnType<string, string, string>;
   workspace_id: ColumnType<string, string, never>;
   revision: ColumnType<string, never, never>;
   data: ColumnType<Uint8Array, Uint8Array, Uint8Array>;
@@ -265,7 +265,7 @@ interface UploadTable {
   file_id: ColumnType<string, string, never>;
   upload_id: ColumnType<string, string, string>;
   workspace_id: ColumnType<string, string, never>;
-  root_id: ColumnType<string, string, never>;
+  root_id: ColumnType<string, string, string>;
   mime_type: ColumnType<string, string, string>;
   size: ColumnType<number, number, number>;
   path: ColumnType<string, string, string>;

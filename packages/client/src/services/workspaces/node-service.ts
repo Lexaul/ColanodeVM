@@ -938,6 +938,7 @@ export class NodeService {
           .returningAll()
           .set({
             attributes: JSON.stringify(attributes),
+            root_id: update.rootId,
             updated_at: update.createdAt,
             updated_by: update.createdBy,
             local_revision: localRevision.toString(),

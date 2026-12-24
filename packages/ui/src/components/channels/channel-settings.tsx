@@ -1,4 +1,5 @@
-import { Copy, Image, LetterText, Settings, Trash2 } from 'lucide-react';
+import { Copy,
+  FolderInput, Image, LetterText, Settings, Trash2 } from 'lucide-react';
 import { Fragment, useState } from 'react';
 
 import { LocalChannelNode } from '@colanode/client/types';
@@ -6,6 +7,7 @@ import { NodeRole, hasNodeRole } from '@colanode/core';
 import { ChannelUpdateDialog } from '@colanode/ui/components/channels/channel-update-dialog';
 import { NodeCollaboratorAudit } from '@colanode/ui/components/collaborators/node-collaborator-audit';
 import { NodeDeleteDialog } from '@colanode/ui/components/nodes/node-delete-dialog';
+import { NodeMoveDialog } from '@colanode/ui/components/nodes/node-move-dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,6 +27,7 @@ export const ChannelSettings = ({ channel, role }: ChannelSettingsProps) => {
   const { t } = useI18n();
   const [showUpdateDialog, setShowUpdateDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteModal] = useState(false);
+  const [showMoveDialog, setShowMoveDialog] = useState(false);
 
   const canEdit = hasNodeRole(role, 'editor');
   const canDelete = hasNodeRole(role, 'editor');
@@ -74,6 +77,17 @@ export const ChannelSettings = ({ channel, role }: ChannelSettingsProps) => {
             {t('common.duplicate')}
           </DropdownMenuItem>
           <DropdownMenuItem
+            className="flex items-center gap-2 cursor-pointer"
+            disabled={!canEdit}
+            onClick={() => {
+              if (!canEdit) return;
+              setShowMoveDialog(true);
+            }}
+          >
+            <FolderInput className="size-4" />
+            {t('nodeActions.moveTo')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
             className="flex items-center gap-2"
             onClick={() => {
               if (!canDelete) {
@@ -121,6 +135,12 @@ export const ChannelSettings = ({ channel, role }: ChannelSettingsProps) => {
         role={role}
         open={showUpdateDialog}
         onOpenChange={setShowUpdateDialog}
+      />
+      <NodeMoveDialog
+        node={channel}
+        mode="move"
+        open={showMoveDialog}
+        onOpenChange={setShowMoveDialog}
       />
     </Fragment>
   );
