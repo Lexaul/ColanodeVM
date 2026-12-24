@@ -23,6 +23,7 @@ import {
   ScrollViewport,
   ScrollBar,
 } from '@colanode/ui/components/ui/scroll-area';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { useQuery } from '@colanode/ui/hooks/use-query';
 
@@ -37,6 +38,7 @@ export const NodeCollaboratorSearch = ({
   value,
   onChange,
 }: NodeCollaboratorSearchProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
 
   const [query, setQuery] = useState('');
@@ -77,7 +79,7 @@ export const NodeCollaboratorSearch = ({
           ))}
           {value.length === 0 && (
             <span className="text-xs text-muted-foreground">
-              Add collaborators
+              {t('collaborators.addCollaborators')}
             </span>
           )}
         </Button>
@@ -87,10 +89,10 @@ export const NodeCollaboratorSearch = ({
           <CommandInput
             value={query}
             onValueChange={setQuery}
-            placeholder="Search collaborators..."
+            placeholder={t('collaborators.searchCollaborators')}
             className="h-9"
           />
-          <CommandEmpty>No collaborator found.</CommandEmpty>
+          <CommandEmpty>{t('collaborators.noCollaboratorFound')}</CommandEmpty>
           <ScrollArea className="h-80">
             <ScrollViewport>
               <CommandList className="max-h-none overflow-hidden">

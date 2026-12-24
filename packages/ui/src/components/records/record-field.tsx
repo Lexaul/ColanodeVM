@@ -12,12 +12,14 @@ import {
 } from '@colanode/ui/components/ui/popover';
 import { Separator } from '@colanode/ui/components/ui/separator';
 import { useDatabase } from '@colanode/ui/contexts/database';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface RecordFieldProps {
   field: FieldAttributes;
 }
 
 export const RecordField = ({ field }: RecordFieldProps) => {
+  const { t } = useI18n();
   const database = useDatabase();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
@@ -41,7 +43,7 @@ export const RecordField = ({ field }: RecordFieldProps) => {
               }}
             >
               <Trash2 className="size-4" />
-              <span>Delete field</span>
+              <span>{t('databases.deleteField')}</span>
             </div>
           )}
         </PopoverContent>

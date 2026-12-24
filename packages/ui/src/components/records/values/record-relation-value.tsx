@@ -16,6 +16,7 @@ import { Separator } from '@colanode/ui/components/ui/separator';
 import { useRecord } from '@colanode/ui/contexts/record';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { useRecordField } from '@colanode/ui/hooks/use-record-field';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface RecordRelationValueProps {
   field: RelationFieldAttributes;
@@ -36,6 +37,7 @@ export const RecordRelationValue = ({
   field,
   readOnly,
 }: RecordRelationValueProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const record = useRecord();
   const { value, setValue, clearValue } = useRecordField<StringArrayFieldValue>(
@@ -121,7 +123,7 @@ export const RecordRelationValue = ({
               <Separator className="w-full my-2" />
             </Fragment>
           ) : (
-            <p className="text-sm text-muted-foreground">No relations</p>
+            <p className="text-sm text-muted-foreground">{t('databases.noRelations')}</p>
           )}
         </div>
         {record.canEdit && !readOnly && (

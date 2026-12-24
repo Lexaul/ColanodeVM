@@ -5,11 +5,13 @@ import { Container } from '@colanode/ui/components/layouts/containers/container'
 import { Separator } from '@colanode/ui/components/ui/separator';
 import { WorkspaceUploadFile } from '@colanode/ui/components/workspaces/uploads/workspace-upload-file';
 import { WorkspaceUploadsBreadcrumb } from '@colanode/ui/components/workspaces/uploads/workspace-uploads-breadcrumb';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 
 const UPLOADS_PER_PAGE = 100;
 
 export const WorkspaceUploadsContainer = () => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
 
   const uploadsQuery = useLiveInfiniteQuery(
@@ -32,7 +34,7 @@ export const WorkspaceUploadsContainer = () => {
       <div className="overflow-y-auto">
         <div className="max-w-4xl space-y-10">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight">Uploads</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">{t('navigation.uploads')}</h2>
             <Separator className="mt-3" />
           </div>
           <div className="space-y-4 w-full">

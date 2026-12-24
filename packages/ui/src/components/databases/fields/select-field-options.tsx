@@ -22,6 +22,7 @@ import {
 import { useDatabase } from '@colanode/ui/contexts/database';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { getRandomSelectOptionColor } from '@colanode/ui/lib/databases';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface SelectFieldOptionsProps {
   field: SelectFieldAttributes | MultiSelectFieldAttributes;
@@ -36,6 +37,7 @@ export const SelectFieldOptions = ({
   onSelect,
   allowAdd,
 }: SelectFieldOptionsProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const database = useDatabase();
 
@@ -51,12 +53,12 @@ export const SelectFieldOptions = ({
   return (
     <Command className="min-h-min">
       <CommandInput
-        placeholder="Search options..."
+        placeholder={t('databases.searchOptions')}
         className="h-9"
         value={inputValue}
         onValueChange={setInputValue}
       />
-      <CommandEmpty>No options found.</CommandEmpty>
+      <CommandEmpty>{t('databases.noOptionsFound')}</CommandEmpty>
       <CommandList>
         <CommandGroup className="h-min">
           {selectOptions.map((option) => {
@@ -156,7 +158,7 @@ export const SelectFieldOptions = ({
               }}
               className="flex flex-row items-center gap-2"
             >
-              <span className="text-xs text-muted-foreground">Create</span>
+              <span className="text-xs text-muted-foreground">{t('common.create')}</span>
               <SelectOptionBadge name={inputValue} color={color} />
             </CommandItem>
           )}

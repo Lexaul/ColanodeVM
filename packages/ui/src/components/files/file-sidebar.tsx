@@ -5,6 +5,7 @@ import { LocalFileNode } from '@colanode/client/types';
 import { formatBytes, formatDate } from '@colanode/core';
 import { Avatar } from '@colanode/ui/components/avatars/avatar';
 import { FileThumbnail } from '@colanode/ui/components/files/file-thumbnail';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 
 interface FileSidebarProps {
@@ -21,6 +22,7 @@ const FileMeta = ({ title, value }: { title: string; value: string }) => {
 };
 
 export const FileSidebar = ({ file }: FileSidebarProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const userQuery = useLiveQuery(
     (q) =>
@@ -54,14 +56,14 @@ export const FileSidebar = ({ file }: FileSidebarProps) => {
       </div>
 
       <div className="mt-5 flex flex-col gap-4">
-        <FileMeta title="Name" value={file.name} />
-        <FileMeta title="Type" value={file.mimeType} />
-        <FileMeta title="Size" value={formatBytes(file.size)} />
-        <FileMeta title="Created at" value={formatDate(file.createdAt)} />
+        <FileMeta title={t('common.name')} value={file.name} />
+        <FileMeta title={t('files.type')} value={file.mimeType} />
+        <FileMeta title={t('files.size')} value={formatBytes(file.size)} />
+        <FileMeta title={t('files.createdAt')} value={formatDate(file.createdAt)} />
 
         {user && (
           <div>
-            <p className="text-xs text-muted-foreground">Created by</p>
+            <p className="text-xs text-muted-foreground">{t('common.createdBy')}</p>
             <div className="mt-1 flex flex-row items-center gap-2">
               <Avatar
                 id={user.id}

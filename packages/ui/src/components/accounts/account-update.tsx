@@ -15,6 +15,7 @@ import {
 } from '@colanode/ui/components/ui/field';
 import { Input } from '@colanode/ui/components/ui/input';
 import { Spinner } from '@colanode/ui/components/ui/spinner';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { useIsMobile } from '@colanode/ui/hooks/use-is-mobile';
 import { useMutation } from '@colanode/ui/hooks/use-mutation';
@@ -28,6 +29,7 @@ const formSchema = z.object({
 });
 
 export const AccountUpdate = () => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const accountQuery = useLiveQuery(
     (q) =>
@@ -69,7 +71,7 @@ export const AccountUpdate = () => {
           avatar: value.avatar,
         },
         onSuccess() {
-          toast.success('Account updated');
+          toast.success(t('accounts.accountUpdated'));
         },
         onError(error) {
           toast.error(error.message);
@@ -114,7 +116,7 @@ export const AccountUpdate = () => {
   };
 
   if (!accountData) {
-    return <p>Account not found</p>;
+    return <p>{t('accounts.accountNotFound')}</p>;
   }
 
   return (
@@ -176,7 +178,9 @@ export const AccountUpdate = () => {
                   field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid} className="flex-1">
-                    <FieldLabel htmlFor={field.name}>Name *</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>
+                      {t('common.nameRequired')}
+                    </FieldLabel>
                     <Input
                       id={field.name}
                       name={field.name}
@@ -184,7 +188,7 @@ export const AccountUpdate = () => {
                       onBlur={field.handleBlur}
                       onChange={(e) => field.handleChange(e.target.value)}
                       aria-invalid={isInvalid}
-                      placeholder="Name"
+                      placeholder={t('common.name')}
                     />
                     {isInvalid && (
                       <FieldError errors={field.state.meta.errors} />
@@ -200,7 +204,9 @@ export const AccountUpdate = () => {
                   field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid} className="flex-1">
-                    <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>
+                      {t('common.email')}
+                    </FieldLabel>
                     <Input
                       id={field.name}
                       name={field.name}
@@ -209,7 +215,7 @@ export const AccountUpdate = () => {
                       onChange={(e) => field.handleChange(e.target.value)}
                       aria-invalid={isInvalid}
                       readOnly
-                      placeholder="Email"
+                      placeholder={t('common.email')}
                       disabled
                     />
                     {isInvalid && (
@@ -230,7 +236,7 @@ export const AccountUpdate = () => {
           className="w-20"
         >
           {isUpdatingAccount && <Spinner className="mr-1" />}
-          Save
+          {t('common.save')}
         </Button>
       </div>
     </form>

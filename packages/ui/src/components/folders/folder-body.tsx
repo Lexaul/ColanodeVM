@@ -22,36 +22,37 @@ import {
   DropdownMenuTrigger,
 } from '@colanode/ui/components/ui/dropdown-menu';
 import { Dropzone } from '@colanode/ui/components/ui/dropzone';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { openFileDialog } from '@colanode/ui/lib/files';
 
 export type FolderLayoutOption = {
   value: FolderLayoutType;
-  name: string;
-  description: string;
+  nameKey: string;
+  descriptionKey: string;
   icon: React.FC<React.SVGProps<SVGSVGElement>>;
   enabled: boolean;
 };
 
 export const folderLayouts: FolderLayoutOption[] = [
   {
-    name: 'Grid',
+    nameKey: 'folders.grid',
     value: 'grid',
-    description: 'Show files in grid layout',
+    descriptionKey: 'folders.gridDesc',
     icon: LayoutGrid,
     enabled: true,
   },
   {
-    name: 'List',
+    nameKey: 'folders.list',
     value: 'list',
-    description: 'Show files in list layout',
+    descriptionKey: 'folders.listDesc',
     icon: List,
     enabled: false,
   },
   {
-    name: 'Gallery',
+    nameKey: 'folders.gallery',
     value: 'gallery',
-    description: 'Show files in gallery layout',
+    descriptionKey: 'folders.galleryDesc',
     icon: GalleryVertical,
     enabled: false,
   },
@@ -63,6 +64,7 @@ interface FolderBodyProps {
 }
 
 export const FolderBody = ({ folder }: FolderBodyProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
 
   const [layout, setLayout] = useState<FolderLayoutType>('grid');
@@ -95,7 +97,7 @@ export const FolderBody = ({ folder }: FolderBodyProps) => {
 
   return (
     <Dropzone
-      text="Drop files here to upload them in the folder"
+      text={t('folders.dropFilesHint')}
       onDrop={(files) => {
         files.forEach((file) => console.log(file));
       }}
@@ -104,7 +106,7 @@ export const FolderBody = ({ folder }: FolderBodyProps) => {
         <div className="flex flex-row justify-between">
           <div className="flex flex-row gap-2">
             <Button type="button" variant="outline" onClick={handleUploadClick}>
-              <Upload className="mr-2 size-4" /> Upload
+              <Upload className="mr-2 size-4" /> {t('common.upload')}
             </Button>
           </div>
           <div className="flex flex-row gap-2">
@@ -119,7 +121,7 @@ export const FolderBody = ({ folder }: FolderBodyProps) => {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="mr-5 w-56">
-                <DropdownMenuLabel>Layout</DropdownMenuLabel>
+                <DropdownMenuLabel>{t('folders.layout')}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {folderLayouts.map((item) => (
                   <DropdownMenuItem
@@ -129,7 +131,7 @@ export const FolderBody = ({ folder }: FolderBodyProps) => {
                   >
                     <div className="flex w-full flex-row items-center gap-2">
                       <item.icon className="size-4" />
-                      <p className="grow">{item.name}</p>
+                      <p className="grow">{t(item.nameKey)}</p>
                       {layout === item.value && <Check className="size-4" />}
                     </div>
                   </DropdownMenuItem>

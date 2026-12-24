@@ -30,6 +30,7 @@ import {
   HardBreakNode,
 } from '@colanode/ui/editor/extensions';
 import { ToolbarMenu } from '@colanode/ui/editor/menus';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface MessageEditorProps {
   userId: string;
@@ -51,6 +52,7 @@ export const MessageEditor = forwardRef<
   MessageEditorRefProps,
   MessageEditorProps
 >((props, ref) => {
+  const { t } = useI18n();
   const editor = useEditor(
     {
       extensions: [
@@ -62,7 +64,7 @@ export const MessageEditor = forwardRef<
         CodeBlockNode,
         TabKeymapExtension,
         PlaceholderExtension.configure({
-          message: 'Write a message',
+          message: t('chatChannels.writeMessage'),
         }),
         DividerNode,
         TrailingNode,

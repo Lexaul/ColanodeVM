@@ -19,12 +19,14 @@ import {
 import { useDatabase } from '@colanode/ui/contexts/database';
 import { useDatabaseView } from '@colanode/ui/contexts/database-view';
 import { isSortableField } from '@colanode/ui/lib/databases';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface ViewSortAddPopoverProps {
   children: React.ReactNode;
 }
 
 export const ViewSortAddPopover = ({ children }: ViewSortAddPopoverProps) => {
+  const { t } = useI18n();
   const database = useDatabase();
   const view = useDatabaseView();
 
@@ -48,8 +50,8 @@ export const ViewSortAddPopover = ({ children }: ViewSortAddPopoverProps) => {
       <PopoverTrigger asChild>{children}</PopoverTrigger>
       <PopoverContent className="w-96 p-1">
         <Command className="min-h-min">
-          <CommandInput placeholder="Search fields..." className="h-9" />
-          <CommandEmpty>No sortable field found.</CommandEmpty>
+          <CommandInput placeholder={t('databases.searchFields')} className="h-9" />
+          <CommandEmpty>{t('databases.noSortableFieldFound')}</CommandEmpty>
           <CommandList>
             <CommandGroup className="h-min">
               {!isSortedByName && (

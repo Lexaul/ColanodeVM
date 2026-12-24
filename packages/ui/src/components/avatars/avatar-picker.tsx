@@ -7,18 +7,20 @@ import {
   TabsList,
   TabsTrigger,
 } from '@colanode/ui/components/ui/tabs';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface AvatarPickerProps {
   onPick: (avatar: string) => void;
 }
 
 export const AvatarPicker = ({ onPick }: AvatarPickerProps) => {
+  const { t } = useI18n();
   return (
     <Tabs defaultValue="emojis" className="p-1">
       <TabsList className="grid w-full grid-cols-3">
-        <TabsTrigger value="emojis">Emojis</TabsTrigger>
-        <TabsTrigger value="icons">Icons</TabsTrigger>
-        <TabsTrigger value="custom">Custom</TabsTrigger>
+        <TabsTrigger value="emojis">{t('pickers.emojis')}</TabsTrigger>
+        <TabsTrigger value="icons">{t('pickers.icons')}</TabsTrigger>
+        <TabsTrigger value="custom">{t('pickers.custom')}</TabsTrigger>
       </TabsList>
       <TabsContent value="emojis">
         <EmojiPicker

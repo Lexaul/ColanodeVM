@@ -19,6 +19,7 @@ import {
   DialogTitle,
 } from '@colanode/ui/components/ui/dialog';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface DatabaseCreateDialogProps {
   spaceId: string;
@@ -31,6 +32,7 @@ export const DatabaseCreateDialog = ({
   open,
   onOpenChange,
 }: DatabaseCreateDialogProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const navigate = useNavigate({ from: '/workspace/$userId' });
 
@@ -101,7 +103,7 @@ export const DatabaseCreateDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create database</DialogTitle>
+          <DialogTitle>{t('databases.createDatabase')}</DialogTitle>
           <DialogDescription>
             Create a new database to store your data
           </DialogDescription>
@@ -111,7 +113,7 @@ export const DatabaseCreateDialog = ({
           values={{
             name: '',
           }}
-          submitText="Create"
+          submitText={t('common.create')}
           onCancel={() => {
             onOpenChange(false);
           }}

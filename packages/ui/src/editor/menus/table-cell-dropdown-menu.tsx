@@ -27,12 +27,14 @@ import {
 } from '@colanode/ui/components/ui/dropdown-menu';
 import { editorColors } from '@colanode/ui/lib/editor';
 import { cn } from '@colanode/ui/lib/utils';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 export const TableCellDropdownMenu = ({
   editor,
   node,
   updateAttributes,
 }: NodeViewProps) => {
+  const { t } = useI18n();
   const textAlign = node.attrs.textAlign ?? 'left';
   const backgroundColor = node.attrs.backgroundColor ?? 'default';
 
@@ -48,14 +50,14 @@ export const TableCellDropdownMenu = ({
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="right" className="w-52">
-        <DropdownMenuLabel>Cell Actions</DropdownMenuLabel>
+        <DropdownMenuLabel>{t('editor.menus.cellActions')}</DropdownMenuLabel>
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="flex gap-2">
             <AlignJustify className="size-4 text-muted-foreground" />
             Alignment
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="w-48">
-            <DropdownMenuLabel>Alignment</DropdownMenuLabel>
+            <DropdownMenuLabel>{t('editor.menus.alignment')}</DropdownMenuLabel>
             <DropdownMenuItem
               onClick={() => updateAttributes({ align: 'left' })}
               className="flex items-center justify-between"
@@ -94,7 +96,7 @@ export const TableCellDropdownMenu = ({
             Background Color
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="w-48">
-            <DropdownMenuLabel>Background Color</DropdownMenuLabel>
+            <DropdownMenuLabel>{t('editor.menus.backgroundColor')}</DropdownMenuLabel>
             {editorColors.map((color) => (
               <DropdownMenuItem
                 key={color.color}
@@ -120,7 +122,7 @@ export const TableCellDropdownMenu = ({
           </DropdownMenuSubContent>
         </DropdownMenuSub>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel>Column Actions</DropdownMenuLabel>
+        <DropdownMenuLabel>{t('editor.menus.columnActions')}</DropdownMenuLabel>
         <DropdownMenuItem
           onClick={() => {
             editor.chain().addColumnBefore().focus().run();
@@ -146,7 +148,7 @@ export const TableCellDropdownMenu = ({
           Delete column
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel>Row Actions</DropdownMenuLabel>
+        <DropdownMenuLabel>{t('editor.menus.rowActions')}</DropdownMenuLabel>
         <DropdownMenuItem
           onClick={() => {
             editor.chain().addRowBefore().focus().run();

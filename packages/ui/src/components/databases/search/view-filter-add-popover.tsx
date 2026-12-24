@@ -18,6 +18,7 @@ import {
 } from '@colanode/ui/components/ui/popover';
 import { useDatabase } from '@colanode/ui/contexts/database';
 import { useDatabaseView } from '@colanode/ui/contexts/database-view';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface ViewFilterAddPopoverProps {
   children: React.ReactNode;
@@ -26,6 +27,7 @@ interface ViewFilterAddPopoverProps {
 export const ViewFilterAddPopover = ({
   children,
 }: ViewFilterAddPopoverProps) => {
+  const { t } = useI18n();
   const database = useDatabase();
   const view = useDatabaseView();
 
@@ -50,8 +52,8 @@ export const ViewFilterAddPopover = ({
       <PopoverTrigger asChild>{children}</PopoverTrigger>
       <PopoverContent className="w-96 p-1">
         <Command className="min-h-min">
-          <CommandInput placeholder="Search fields..." className="h-9" />
-          <CommandEmpty>No field found.</CommandEmpty>
+          <CommandInput placeholder={t('databases.searchFields')} className="h-9" />
+          <CommandEmpty>{t('databases.noFieldFound')}</CommandEmpty>
           <CommandList>
             <CommandGroup className="h-min">
               {!isFilteredByName && (

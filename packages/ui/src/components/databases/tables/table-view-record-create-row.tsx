@@ -2,8 +2,10 @@ import { Plus } from 'lucide-react';
 
 import { useDatabase } from '@colanode/ui/contexts/database';
 import { useDatabaseView } from '@colanode/ui/contexts/database-view';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 export const TableViewRecordCreateRow = () => {
+  const { t } = useI18n();
   const database = useDatabase();
   const view = useDatabaseView();
 
@@ -18,7 +20,7 @@ export const TableViewRecordCreateRow = () => {
       onClick={() => view.createRecord()}
     >
       <Plus className="size-4" />
-      <span className="text-sm">Add record</span>
+      <span className="text-sm">{t('databases.addRecord')}</span>
     </button>
   );
 };

@@ -13,6 +13,7 @@ import {
 import { Button } from '@colanode/ui/components/ui/button';
 import { Spinner } from '@colanode/ui/components/ui/spinner';
 import { useMutation } from '@colanode/ui/hooks/use-mutation';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface ServerDeleteDialogProps {
   open: boolean;
@@ -25,6 +26,7 @@ export const ServerDeleteDialog = ({
   open,
   onOpenChange,
 }: ServerDeleteDialogProps) => {
+  const { t } = useI18n();
   const { mutate, isPending } = useMutation();
 
   return (
@@ -41,7 +43,7 @@ export const ServerDeleteDialog = ({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
           <Button
             variant="destructive"
             disabled={isPending}

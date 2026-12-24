@@ -13,6 +13,7 @@ import { useDatabase } from '@colanode/ui/contexts/database';
 import { useDatabaseView } from '@colanode/ui/contexts/database-view';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { useLiveQuery } from '@colanode/ui/hooks/use-live-query';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface BoardViewColumnsCreatedByProps {
   field: CreatedByFieldAttributes;
@@ -88,6 +89,7 @@ const BoardViewColumnCreatedByHeader = ({
   count,
 }: BoardViewColumnCreatedByHeaderProps) => {
   const workspace = useWorkspace();
+  const { t } = useI18n();
 
   const userQuery = useLiveQueryTanstack((q) =>
     q
@@ -105,7 +107,7 @@ const BoardViewColumnCreatedByHeader = ({
     return (
       <div className="flex flex-row gap-2 items-center">
         <Spinner className="size-5" />
-        <p className="text-muted-foreground">Loading...</p>
+        <p className="text-muted-foreground">{t('common.loading')}</p>
         <p className="text-muted-foreground text-sm ml-1">
           {count.toLocaleString()}
         </p>
@@ -118,7 +120,7 @@ const BoardViewColumnCreatedByHeader = ({
     return (
       <div className="flex flex-row gap-2 items-center">
         <CircleAlert className="size-5" />
-        <p className="text-muted-foreground">Unknown</p>
+        <p className="text-muted-foreground">{t('common.unknown')}</p>
         <p className="text-muted-foreground text-sm ml-1">
           {count.toLocaleString()}
         </p>

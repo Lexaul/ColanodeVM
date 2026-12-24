@@ -26,6 +26,7 @@ import {
 } from '@colanode/ui/components/ui/context-menu';
 import { editorColors } from '@colanode/ui/lib/editor';
 import { cn } from '@colanode/ui/lib/utils';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface TableCellContextMenuProps extends NodeViewProps {
   children: React.ReactNode;
@@ -37,6 +38,7 @@ export const TableCellContextMenu = ({
   updateAttributes,
   children,
 }: TableCellContextMenuProps) => {
+  const { t } = useI18n();
   const textAlign = node.attrs.align ?? 'left';
   const backgroundColor = node.attrs.backgroundColor ?? 'default';
 
@@ -44,14 +46,14 @@ export const TableCellContextMenu = ({
     <ContextMenu>
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
       <ContextMenuContent className="w-52">
-        <ContextMenuLabel>Cell Actions</ContextMenuLabel>
+        <ContextMenuLabel>{t('editor.menus.cellActions')}</ContextMenuLabel>
         <ContextMenuSub>
           <ContextMenuSubTrigger className="flex gap-2">
             <AlignJustify className="size-4 text-muted-foreground" />
             Alignment
           </ContextMenuSubTrigger>
           <ContextMenuSubContent className="w-48">
-            <ContextMenuLabel>Alignment</ContextMenuLabel>
+            <ContextMenuLabel>{t('editor.menus.alignment')}</ContextMenuLabel>
             <ContextMenuItem
               onSelect={() => updateAttributes({ align: 'left' })}
               className="flex items-center justify-between"
@@ -90,7 +92,7 @@ export const TableCellContextMenu = ({
             Background Color
           </ContextMenuSubTrigger>
           <ContextMenuSubContent className="w-48">
-            <ContextMenuLabel>Background Color</ContextMenuLabel>
+            <ContextMenuLabel>{t('editor.menus.backgroundColor')}</ContextMenuLabel>
             {editorColors.map((color) => (
               <ContextMenuItem
                 key={color.color}
@@ -116,7 +118,7 @@ export const TableCellContextMenu = ({
           </ContextMenuSubContent>
         </ContextMenuSub>
         <ContextMenuSeparator />
-        <ContextMenuLabel>Column Actions</ContextMenuLabel>
+        <ContextMenuLabel>{t('editor.menus.columnActions')}</ContextMenuLabel>
         <ContextMenuItem
           onSelect={() => {
             editor.chain().addColumnBefore().focus().run();
@@ -142,7 +144,7 @@ export const TableCellContextMenu = ({
           Delete column
         </ContextMenuItem>
         <ContextMenuSeparator />
-        <ContextMenuLabel>Row Actions</ContextMenuLabel>
+        <ContextMenuLabel>{t('editor.menus.rowActions')}</ContextMenuLabel>
         <ContextMenuItem
           onSelect={() => {
             editor.chain().addRowBefore().focus().run();

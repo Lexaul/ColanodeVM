@@ -11,12 +11,14 @@ import {
 import { useDatabase } from '@colanode/ui/contexts/database';
 import { useDatabaseView } from '@colanode/ui/contexts/database-view';
 import { useViewSort } from '@colanode/ui/hooks/use-view-sort';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface ViewSortNameRowProps {
   sort: DatabaseViewSortAttributes;
 }
 
 export const ViewSortNameRow = ({ sort }: ViewSortNameRowProps) => {
+  const { t } = useI18n();
   const database = useDatabase();
   const view = useDatabaseView();
 
@@ -48,7 +50,7 @@ export const ViewSortNameRow = ({ sort }: ViewSortNameRowProps) => {
               });
             }}
           >
-            <p>Ascending</p>
+            <p>{t('databases.ascending')}</p>
           </DropdownMenuItem>
           <DropdownMenuItem
             className="cursor-pointer"
@@ -59,7 +61,7 @@ export const ViewSortNameRow = ({ sort }: ViewSortNameRowProps) => {
               });
             }}
           >
-            <p>Descending</p>
+            <p>{t('databases.descending')}</p>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

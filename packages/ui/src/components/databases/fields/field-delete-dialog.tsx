@@ -10,6 +10,7 @@ import {
 import { Button } from '@colanode/ui/components/ui/button';
 import { useDatabase } from '@colanode/ui/contexts/database';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface FieldDeleteDialogProps {
   id: string;
@@ -22,6 +23,7 @@ export const FieldDeleteDialog = ({
   open,
   onOpenChange,
 }: FieldDeleteDialogProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const database = useDatabase();
 
@@ -38,7 +40,7 @@ export const FieldDeleteDialog = ({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
           <Button
             variant="destructive"
             onClick={async () => {

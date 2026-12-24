@@ -14,8 +14,10 @@ import {
 import { Separator } from '@colanode/ui/components/ui/separator';
 import { useDatabase } from '@colanode/ui/contexts/database';
 import { useDatabaseView } from '@colanode/ui/contexts/database-view';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 export const TableViewSettings = () => {
+  const { t } = useI18n();
   const database = useDatabase();
   const view = useDatabaseView();
 
@@ -49,7 +51,7 @@ export const TableViewSettings = () => {
             <Fragment>
               <Separator />
               <div className="flex flex-col gap-2 text-sm">
-                <p className="my-1 font-semibold">Settings</p>
+                <p className="my-1 font-semibold">{t('common.settings')}</p>
                 <div
                   className="flex cursor-pointer flex-row items-center gap-1 rounded-md p-0.5 hover:bg-accent"
                   onClick={() => {
@@ -74,7 +76,7 @@ export const TableViewSettings = () => {
                     }}
                   >
                     <Trash2 className="size-4" />
-                    <span>Delete view</span>
+                    <span>{t('databases.deleteView')}</span>
                   </div>
                 )}
               </div>
@@ -84,7 +86,7 @@ export const TableViewSettings = () => {
       </Popover>
       {openDelete && (
         <NodeDeleteDialog
-          title="Are you sure you want delete this view?"
+          title={t('databases.deleteViewConfirmTitle')}
           description="This action cannot be undone. This view will no longer be accessible and all data in the view will be lost."
           id={view.id}
           open={openDelete}

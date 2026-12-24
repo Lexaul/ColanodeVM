@@ -9,6 +9,7 @@ import {
 } from '@colanode/ui/components/ui/popover';
 import { editorColors } from '@colanode/ui/lib/editor';
 import { cn } from '@colanode/ui/lib/utils';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 export const HighlightButton = ({
   editor,
@@ -19,6 +20,7 @@ export const HighlightButton = ({
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
 }) => {
+  const { t } = useI18n();
   const state = useEditorState({
     editor,
     selector: ({ editor }) => {
@@ -55,7 +57,7 @@ export const HighlightButton = ({
         align="start"
         className="overflow-x-hidden overflow-y-auto rounded-md p-1"
       >
-        <div className="px-2 py-1.5 text-sm font-medium">Highlight</div>
+        <div className="px-2 py-1.5 text-sm font-medium">{t('editor.menus.highlight')}</div>
         <div>
           {editorColors.map((editorColor) => (
             <button

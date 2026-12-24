@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from '@colanode/ui/components/ui/dialog';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface ChannelUpdateDialogProps {
   channel: LocalChannelNode;
@@ -26,6 +27,7 @@ export const ChannelUpdateDialog = ({
   open,
   onOpenChange,
 }: ChannelUpdateDialogProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const canEdit = hasNodeRole(role, 'editor');
 
@@ -51,7 +53,7 @@ export const ChannelUpdateDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Update channel</DialogTitle>
+          <DialogTitle>{t('chatChannels.updateChannel')}</DialogTitle>
           <DialogDescription>
             Update the channel name and icon
           </DialogDescription>
@@ -62,7 +64,7 @@ export const ChannelUpdateDialog = ({
             name: channel.name,
             avatar: channel.avatar,
           }}
-          submitText="Update"
+          submitText={t('common.update')}
           readOnly={!canEdit}
           onCancel={() => {
             onOpenChange(false);

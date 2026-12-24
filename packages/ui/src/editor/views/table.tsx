@@ -8,8 +8,10 @@ import {
   TooltipContent,
 } from '@colanode/ui/components/ui/tooltip';
 import { defaultClasses } from '@colanode/ui/editor/classes';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 export const TableNodeView = ({ editor, getPos }: NodeViewProps) => {
+  const { t } = useI18n();
   const [isSideHovered, setIsSideHovered] = useState(false);
   const [isBottomHovered, setIsBottomHovered] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -130,7 +132,7 @@ export const TableNodeView = ({ editor, getPos }: NodeViewProps) => {
                   +
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="right">Add column</TooltipContent>
+              <TooltipContent side="right">{t('editor.addColumn')}</TooltipContent>
             </Tooltip>
           </div>
         )}
@@ -152,7 +154,7 @@ export const TableNodeView = ({ editor, getPos }: NodeViewProps) => {
                   +
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="bottom">Add row</TooltipContent>
+              <TooltipContent side="bottom">{t('editor.addRow')}</TooltipContent>
             </Tooltip>
           </div>
         )}

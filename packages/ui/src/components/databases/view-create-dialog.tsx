@@ -32,6 +32,7 @@ import { Spinner } from '@colanode/ui/components/ui/spinner';
 import { useDatabase } from '@colanode/ui/contexts/database';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { cn } from '@colanode/ui/lib/utils';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 const formSchema = z.object({
   name: z.string(),
@@ -53,17 +54,17 @@ interface ViewTypeOption {
 
 const viewTypes: ViewTypeOption[] = [
   {
-    name: 'Table',
+    name: 'databases.table',
     icon: Table,
     type: 'table',
   },
   {
-    name: 'Board',
+    name: 'databases.board',
     icon: Columns,
     type: 'board',
   },
   {
-    name: 'Calendar',
+    name: 'databases.calendar',
     icon: Calendar,
     type: 'calendar',
   },
@@ -78,6 +79,7 @@ export const ViewCreateDialog = ({
   open,
   onOpenChange,
 }: ViewCreateDialogProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const database = useDatabase();
 
@@ -155,7 +157,7 @@ export const ViewCreateDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create view</DialogTitle>
+          <DialogTitle>{t('databases.createView')}</DialogTitle>
           <DialogDescription>
             Create a new view to display your database records
           </DialogDescription>
@@ -176,7 +178,7 @@ export const ViewCreateDialog = ({
                     field.state.meta.isTouched && !field.state.meta.isValid;
                   return (
                     <Field data-invalid={isInvalid} className="flex-1">
-                      <FieldLabel htmlFor={field.name}>Name *</FieldLabel>
+                      <FieldLabel htmlFor={field.name}>{t('common.nameRequired')}</FieldLabel>
                       <Input
                         id={field.name}
                         name={field.name}
@@ -184,7 +186,7 @@ export const ViewCreateDialog = ({
                         onBlur={field.handleBlur}
                         onChange={(e) => field.handleChange(e.target.value)}
                         aria-invalid={isInvalid}
-                        placeholder="Name"
+                        placeholder={t('common.name')}
                       />
                       {isInvalid && (
                         <FieldError errors={field.state.meta.errors} />

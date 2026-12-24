@@ -26,11 +26,13 @@ import {
 import { defaultClasses } from '@colanode/ui/editor/classes';
 import { languages } from '@colanode/ui/lib/lowlight';
 import { cn } from '@colanode/ui/lib/utils';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 export const CodeBlockNodeView = ({
   node,
   updateAttributes,
 }: NodeViewProps) => {
+  const { t } = useI18n();
   const language = node.attrs?.language ?? 'plaintext';
   const languageItem = languages.find((item) => item.code === language);
   const code = node.textContent ?? '';
@@ -52,8 +54,8 @@ export const CodeBlockNodeView = ({
           </PopoverTrigger>
           <PopoverContent className="p-2 overflow-hidden">
             <Command className="min-h-min">
-              <CommandInput placeholder="Search language..." />
-              <CommandEmpty>No languages found.</CommandEmpty>
+              <CommandInput placeholder={t('editor.searchLanguage')} />
+              <CommandEmpty>{t('editor.noLanguagesFound')}</CommandEmpty>
               <ScrollArea className="h-80">
                 <ScrollViewport>
                   <CommandList className="max-h-none overflow-hidden">

@@ -18,6 +18,7 @@ import {
   PopoverTrigger,
 } from '@colanode/ui/components/ui/popover';
 import { cn } from '@colanode/ui/lib/utils';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface FieldSelectProps {
   fields: FieldAttributes[];
@@ -26,6 +27,7 @@ interface FieldSelectProps {
 }
 
 export const FieldSelect = ({ fields, value, onChange }: FieldSelectProps) => {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const selectedField = fields.find((field) => field.id === value);
 
@@ -51,8 +53,8 @@ export const FieldSelect = ({ fields, value, onChange }: FieldSelectProps) => {
       </PopoverTrigger>
       <PopoverContent className="w-96 p-1">
         <Command className="min-h-min">
-          <CommandInput placeholder="Search field types..." className="h-9" />
-          <CommandEmpty>No field type found.</CommandEmpty>
+          <CommandInput placeholder={t('databases.searchFieldTypes')} className="h-9" />
+          <CommandEmpty>{t('databases.noFieldTypeFound')}</CommandEmpty>
           <CommandList>
             <CommandGroup className="h-min">
               {fields.map((field) => (

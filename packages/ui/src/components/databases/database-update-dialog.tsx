@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from '@colanode/ui/components/ui/dialog';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface DatabaseUpdateDialogProps {
   database: LocalDatabaseNode;
@@ -26,6 +27,7 @@ export const DatabaseUpdateDialog = ({
   open,
   onOpenChange,
 }: DatabaseUpdateDialogProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const canEdit = hasNodeRole(role, 'editor');
 
@@ -51,7 +53,7 @@ export const DatabaseUpdateDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Update database</DialogTitle>
+          <DialogTitle>{t('databases.updateDatabase')}</DialogTitle>
           <DialogDescription>
             Update the database name and icon
           </DialogDescription>
@@ -62,7 +64,7 @@ export const DatabaseUpdateDialog = ({
             name: database.name,
             avatar: database.avatar,
           }}
-          submitText="Update"
+          submitText={t('common.update')}
           readOnly={!canEdit}
           onCancel={() => {
             onOpenChange(false);

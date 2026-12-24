@@ -5,12 +5,14 @@ import {
   ScrollBar,
 } from '@colanode/ui/components/ui/scroll-area';
 import { useQuery } from '@colanode/ui/hooks/use-query';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface IconSearchProps {
   query: string;
 }
 
 export const IconSearch = ({ query }: IconSearchProps) => {
+  const { t } = useI18n();
   const iconSearchQuery = useQuery({
     type: 'icon.search',
     query,
@@ -24,7 +26,7 @@ export const IconSearch = ({ query }: IconSearchProps) => {
       <ScrollViewport>
         <div className="grid w-full min-w-full grid-cols-10 gap-1">
           <div className="col-span-full flex items-center py-1 pl-1 text-sm text-muted-foreground">
-            <p>Search results for &quot;{query}&quot;</p>
+            <p>{t('pickers.searchResults', { query })}</p>
           </div>
           {icons.map((icon) => (
             <IconPickerItem key={icon.id} icon={icon} />

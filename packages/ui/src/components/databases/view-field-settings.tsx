@@ -12,6 +12,7 @@ import { useDatabase } from '@colanode/ui/contexts/database';
 import { useDatabaseView } from '@colanode/ui/contexts/database-view';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { cn } from '@colanode/ui/lib/utils';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface MutationInput {
   id: string;
@@ -19,6 +20,7 @@ interface MutationInput {
 }
 
 export const ViewFieldSettings = () => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const database = useDatabase();
   const view = useDatabaseView();
@@ -57,7 +59,7 @@ export const ViewFieldSettings = () => {
   return (
     <Fragment>
       <div className="flex flex-col gap-2 text-sm">
-        <p className="my-1 font-semibold">Fields</p>
+        <p className="my-1 font-semibold">{t('databases.fields')}</p>
         {database.fields.map((field) => {
           const isDisplayed =
             view.fields.find((f) => f.field.id === field.id)?.display ?? false;
