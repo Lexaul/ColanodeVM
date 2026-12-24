@@ -8,6 +8,7 @@ import { NodeRole, hasNodeRole } from '@colanode/core';
 import { NodeCollaboratorAudit } from '@colanode/ui/components/collaborators/node-collaborator-audit';
 import { NodeDeleteDialog } from '@colanode/ui/components/nodes/node-delete-dialog';
 import { NodeMoveDialog } from '@colanode/ui/components/nodes/node-move-dialog';
+import { RoleBadge } from '@colanode/ui/components/ui/role-badge';
 import { PageUpdateDialog } from '@colanode/ui/components/pages/page-update-dialog';
 import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
@@ -92,7 +93,13 @@ export const PageSettings = ({ page, role }: PageSettingsProps) => {
           <Settings className="size-4 cursor-pointer text-muted-foreground hover:text-foreground" />
         </DropdownMenuTrigger>
         <DropdownMenuContent side="bottom" className="mr-2 w-80 max-w-[calc(100vw-2rem)]">
-          <DropdownMenuLabel>{page.name}</DropdownMenuLabel>
+          <DropdownMenuLabel className="flex items-center justify-between gap-2">
+            <span className="truncate">{page.name}</span>
+            <RoleBadge
+              role={role}
+              title={!canDelete ? t('permissions.adminOnlyDelete') : undefined}
+            />
+          </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             className="flex items-center gap-2 cursor-pointer"
@@ -159,17 +166,22 @@ export const PageSettings = ({ page, role }: PageSettingsProps) => {
             <FileDown className="size-4" />
             {t('common.exportPdf')}
           </DropdownMenuItem>
-          {canDelete && (
+          <span
+            className="block"
+            title={!canDelete ? t('permissions.adminOnlyDelete') : undefined}
+          >
             <DropdownMenuItem
               className="flex items-center gap-2 cursor-pointer"
+              disabled={!canDelete}
               onClick={() => {
+                if (!canDelete) return;
                 setShowDeleteModal(true);
               }}
             >
               <Trash2 className="size-4" />
               {t('common.delete')}
             </DropdownMenuItem>
-          )}
+          </span>
           <DropdownMenuSeparator />
           <DropdownMenuLabel>{t('common.createdBy')}</DropdownMenuLabel>
           <DropdownMenuItem>

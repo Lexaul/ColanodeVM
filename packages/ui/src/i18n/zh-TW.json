@@ -455,5 +455,20 @@
     "moveError": "無法移動項目",
     "duplicated": "已複製頁面",
     "duplicateError": "無法複製頁面"
+  },
+  "permissions": {
+    "adminOnlyDelete": "僅空間管理員（Admin / Owner）可刪除頁面。",
+    "workspaceAdminRequiredInvite": "需要工作區管理員（Owner / Admin）權限才能邀請外部訪客。",
+    "yourWorkspaceRole": "工作區身分",
+    "yourSpaceRole": "此空間身分",
+    "roles": {
+      "owner": "擁有者",
+      "admin": "管理員",
+      "editor": "編輯者",
+      "collaborator": "協作者",
+      "viewer": "檢視者",
+      "guest": "訪客",
+      "none": "無權限"
+    }
   }
 }

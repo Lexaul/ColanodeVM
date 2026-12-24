@@ -455,5 +455,20 @@
     "moveError": "Could not move item",
     "duplicated": "Page duplicated",
     "duplicateError": "Could not duplicate page"
+  },
+  "permissions": {
+    "adminOnlyDelete": "Only Space admins (Admin / Owner) can delete pages.",
+    "workspaceAdminRequiredInvite": "Workspace Owner or Admin permission is required to invite external guests.",
+    "yourWorkspaceRole": "Workspace role",
+    "yourSpaceRole": "Space role",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "editor": "Editor",
+      "collaborator": "Collaborator",
+      "viewer": "Viewer",
+      "guest": "Guest",
+      "none": "None"
+    }
   }
 }

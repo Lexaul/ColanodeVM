@@ -8,6 +8,7 @@ import { ChannelUpdateDialog } from '@colanode/ui/components/channels/channel-up
 import { NodeCollaboratorAudit } from '@colanode/ui/components/collaborators/node-collaborator-audit';
 import { NodeDeleteDialog } from '@colanode/ui/components/nodes/node-delete-dialog';
 import { NodeMoveDialog } from '@colanode/ui/components/nodes/node-move-dialog';
+import { RoleBadge } from '@colanode/ui/components/ui/role-badge';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,7 +40,10 @@ export const ChannelSettings = ({ channel, role }: ChannelSettingsProps) => {
           <Settings className="size-4 cursor-pointer text-muted-foreground hover:text-foreground" />
         </DropdownMenuTrigger>
         <DropdownMenuContent side="bottom" className="mr-2 w-80 max-w-[calc(100vw-2rem)]">
-          <DropdownMenuLabel>{channel.name}</DropdownMenuLabel>
+          <DropdownMenuLabel className="flex items-center justify-between gap-2">
+            <span className="truncate">{channel.name}</span>
+            <RoleBadge role={role} />
+          </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             className="flex items-center gap-2 cursor-pointer"

@@ -16,6 +16,7 @@ import { NodeCollaboratorAudit } from '@colanode/ui/components/collaborators/nod
 import { DatabaseUpdateDialog } from '@colanode/ui/components/databases/database-update-dialog';
 import { NodeDeleteDialog } from '@colanode/ui/components/nodes/node-delete-dialog';
 import { NodeMoveDialog } from '@colanode/ui/components/nodes/node-move-dialog';
+import { RoleBadge } from '@colanode/ui/components/ui/role-badge';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -70,7 +71,10 @@ export const DatabaseSettings = ({ database, role }: DatabaseSettingsProps) => {
           <Settings className="size-4 cursor-pointer text-muted-foreground hover:text-foreground" />
         </DropdownMenuTrigger>
         <DropdownMenuContent side="bottom" className="mr-2 w-80 max-w-[calc(100vw-2rem)]">
-          <DropdownMenuLabel>{database.name}</DropdownMenuLabel>
+          <DropdownMenuLabel className="flex items-center justify-between gap-2">
+            <span className="truncate">{database.name}</span>
+            <RoleBadge role={role} />
+          </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             className="flex items-center gap-2 cursor-pointer"

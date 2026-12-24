@@ -11,6 +11,7 @@ import {
 } from '@colanode/ui/components/spaces/space-form';
 import { SpaceInvitationDialog } from '@colanode/ui/components/spaces/space-invitation-dialog';
 import { Button } from '@colanode/ui/components/ui/button';
+import { RoleBadge } from '@colanode/ui/components/ui/role-badge';
 import { Separator } from '@colanode/ui/components/ui/separator';
 import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
@@ -27,8 +28,9 @@ export const SpaceContainer = ({ space, role }: SpaceContainerProps) => {
   const [openInviteDialog, setOpenInviteDialog] = useState(false);
   const canEdit = hasNodeRole(role, 'admin');
   const canDelete = hasNodeRole(role, 'admin');
+  const isSpaceAdmin = hasNodeRole(role, 'admin');
   const canInviteGuest =
-    hasNodeRole(role, 'admin') && hasWorkspaceRole(workspace.role, 'admin');
+    isSpaceAdmin && hasWorkspaceRole(workspace.role, 'admin');
 
   const handleSubmit = (values: SpaceFormValues) => {
     const nodes = workspace.collections.nodes;
@@ -74,18 +76,41 @@ export const SpaceContainer = ({ space, role }: SpaceContainerProps) => {
             <h2 className="text-2xl font-semibold tracking-tight">
               {t('common.collaborators')}
             </h2>
-            {canInviteGuest && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="gap-1.5"
-                onClick={() => setOpenInviteDialog(true)}
+            {isSpaceAdmin && (
+              <span
+                title={
+                  !canInviteGuest
+                    ? t('permissions.workspaceAdminRequiredInvite')
+                    : undefined
+                }
               >
-                <UserPlus className="size-4" />
-                {t('spaceInvitations.title')}
-              </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5"
+                  disabled={!canInviteGuest}
+                  onClick={() => {
+                    if (!canInviteGuest) return;
+                    setOpenInviteDialog(true);
+                  }}
+                >
+                  <UserPlus className="size-4" />
+                  {t('spaceInvitations.title')}
+                </Button>
+              </span>
             )}
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              {t('permissions.yourWorkspaceRole')}:
+              <RoleBadge role={workspace.role} />
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1.5">
+              {t('permissions.yourSpaceRole')}:
+              <RoleBadge role={role} />
+            </span>
           </div>
           <Separator className="mt-3" />
         </div>
