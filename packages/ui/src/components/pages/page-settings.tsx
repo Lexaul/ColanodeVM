@@ -56,7 +56,7 @@ export const PageSettings = ({ page, role }: PageSettingsProps) => {
   };
 
   const canEdit = hasNodeRole(role, 'editor');
-  const canDelete = hasNodeRole(role, 'editor');
+  const canDelete = hasNodeRole(role, 'admin');
 
   const handleExportPdf = () => {
     const previousTitle = document.title;
@@ -159,20 +159,17 @@ export const PageSettings = ({ page, role }: PageSettingsProps) => {
             <FileDown className="size-4" />
             {t('common.exportPdf')}
           </DropdownMenuItem>
-          <DropdownMenuItem
-            className="flex items-center gap-2 cursor-pointer"
-            onClick={() => {
-              if (!canDelete) {
-                return;
-              }
-
-              setShowDeleteModal(true);
-            }}
-            disabled={!canDelete}
-          >
-            <Trash2 className="size-4" />
-            {t('common.delete')}
-          </DropdownMenuItem>
+          {canDelete && (
+            <DropdownMenuItem
+              className="flex items-center gap-2 cursor-pointer"
+              onClick={() => {
+                setShowDeleteModal(true);
+              }}
+            >
+              <Trash2 className="size-4" />
+              {t('common.delete')}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuLabel>{t('common.createdBy')}</DropdownMenuLabel>
           <DropdownMenuItem>

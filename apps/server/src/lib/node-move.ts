@@ -137,6 +137,15 @@ export const moveNode = async ({
       };
     }
 
+    // Prevent privilege escalation: moving an item to a different Space requires admin on the source
+    if (sourceNode.root_id !== targetNode.root_id && !hasNodeRole(sourceRole, 'admin')) {
+      return {
+        ok: false as const,
+        status: 403 as const,
+        message: 'Only Space admins can move items to a different Space.',
+      };
+    }
+
     if (sourceNode.parent_id === targetParentId) {
       return {
         ok: true as const,

@@ -27,6 +27,19 @@ export const canEditInRoot = (
   return role ? hasNodeRole(role, 'editor') : false;
 };
 
+export const canAdminInRoot = (
+  collections: WorkspaceCollections,
+  rootId: string,
+  userId: string
+): boolean => {
+  const root = collections.nodes.get(rootId) as LocalSpaceNode | undefined;
+  if (!root || root.type !== 'space') {
+    return false;
+  }
+  const role = extractNodeRole(root, userId);
+  return role ? hasNodeRole(role, 'admin') : false;
+};
+
 export const isNodeDescendantOf = (
   collections: WorkspaceCollections,
   candidateId: string,
@@ -63,6 +76,9 @@ export const canDropSidebarNode = (
     return false;
   }
   if (!canEditInRoot(collections, targetRootId, userId)) {
+    return false;
+  }
+  if (item.rootId !== targetRootId && !canAdminInRoot(collections, item.rootId, userId)) {
     return false;
   }
   if (isNodeDescendantOf(collections, targetId, item.id)) {

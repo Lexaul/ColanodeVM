@@ -18,7 +18,7 @@ import {
 import { Input } from '@colanode/ui/components/ui/input';
 import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
-import { isNodeDescendantOf } from '@colanode/ui/lib/sidebar-dnd';
+import { canAdminInRoot, isNodeDescendantOf } from '@colanode/ui/lib/sidebar-dnd';
 
 interface NodeMoveDialogProps {
   node: LocalNode & { name: string };
@@ -90,6 +90,12 @@ export const NodeMoveDialog = ({
 
       if (mode === 'move') {
         if (isNodeDescendantOf(workspace.collections, item.id, node.id)) {
+          continue;
+        }
+        if (
+          item.rootId !== node.rootId &&
+          !canAdminInRoot(workspace.collections, node.rootId, workspace.userId)
+        ) {
           continue;
         }
       }
