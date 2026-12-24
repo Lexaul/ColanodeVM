@@ -23,13 +23,15 @@ interface NodeContainerProps {
   type: ContainerType;
   nodeId: string;
   onFullscreen?: () => void;
+  onClose?: () => void;
 }
 interface NodeContentProps {
   type: ContainerType;
   onFullscreen?: () => void;
+  onClose?: () => void;
 }
 
-const NodeContent = ({ type, onFullscreen }: NodeContentProps) => {
+const NodeContent = ({ type, onFullscreen, onClose }: NodeContentProps) => {
   const data = useNode();
   useNodeRadar(data.node);
 
@@ -45,6 +47,7 @@ const NodeContent = ({ type, onFullscreen }: NodeContentProps) => {
           </div>
         }
         onFullscreen={onFullscreen}
+        onClose={onClose}
       >
       {data.node.type === 'space' && (
         <SpaceContainer space={data.node} role={data.role} />
@@ -80,11 +83,16 @@ export const NodeContainer = ({
   type,
   nodeId,
   onFullscreen,
+  onClose,
 }: NodeContainerProps) => {
   return (
     <>
       <NodeProvider nodeId={nodeId}>
-        <NodeContent type={type} onFullscreen={onFullscreen} />
+        <NodeContent
+          type={type}
+          onFullscreen={onFullscreen}
+          onClose={onClose}
+        />
       </NodeProvider>
       <Outlet />
     </>

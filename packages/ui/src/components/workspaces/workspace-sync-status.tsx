@@ -8,6 +8,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@colanode/ui/components/ui/tooltip';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { useLiveQuery } from '@colanode/ui/hooks/use-live-query';
 import { useMutation } from '@colanode/ui/hooks/use-mutation';
@@ -24,6 +25,7 @@ const WorkspaceSyncStatusInner = ({
 }: WorkspaceSyncStatusInnerProps) => {
   const [now, setNow] = useState(() => Date.now());
   const [lastManualRetryAt, setLastManualRetryAt] = useState(0);
+  const { t } = useI18n();
   const { mutate, isPending: isRetrying } = useMutation();
 
   const syncStatusQuery = useLiveQuery({
@@ -95,7 +97,7 @@ const WorkspaceSyncStatusInner = ({
         userId,
       },
       onError(error) {
-        toast.error(error.message || '手動上傳失敗');
+        toast.error(error.message || t('syncStatus.retryFailed'));
       },
     });
   };
@@ -156,8 +158,10 @@ const WorkspaceSyncStatusInner = ({
 
   if (totalPending === 0) {
     const lastSyncedText = status.lastSyncedAt
-      ? `最後同步：${new Date(status.lastSyncedAt).toLocaleTimeString()}`
-      : '所有文字與檔案變更皆已與伺服器同步';
+      ? t('syncStatus.lastSynced', {
+          time: new Date(status.lastSyncedAt).toLocaleTimeString(),
+        })
+      : t('syncStatus.allSavedTooltip');
 
     return (
       <Tooltip>
@@ -167,7 +171,7 @@ const WorkspaceSyncStatusInner = ({
               <Cloud className="size-3.5 text-emerald-600 dark:text-emerald-400" />
               <Check className="size-2 absolute text-emerald-600 dark:text-emerald-400 stroke-[3]" />
             </span>
-            <span className="hidden sm:inline">所有變更都已儲存</span>
+            <span className="hidden sm:inline">{t('syncStatus.allSaved')}</span>
           </div>
         </TooltipTrigger>
         <TooltipContent side="bottom">{lastSyncedText}</TooltipContent>
@@ -178,17 +182,23 @@ const WorkspaceSyncStatusInner = ({
   if (isUnsynced) {
     const details: string[] = [];
     if (pendingMutations > 0) {
-      details.push(`待同步文字/變更：${pendingMutations} 筆`);
+      details.push(
+        t('syncStatus.pendingMutations', { count: pendingMutations })
+      );
     }
     if (activeUploads + failedUploads > 0) {
-      details.push(`待上傳圖片/檔案：${activeUploads + failedUploads} 個`);
+      details.push(
+        t('syncStatus.pendingUploads', {
+          count: activeUploads + failedUploads,
+        })
+      );
     }
     if (!status.isServerAvailable) {
-      details.push('目前無法連線至伺服器');
+      details.push(t('syncStatus.serverUnavailable'));
     } else if (status.lastSyncError) {
-      details.push(`原因：${status.lastSyncError}`);
+      details.push(t('syncStatus.errorReason', { error: status.lastSyncError }));
     } else if (isTimedOut) {
-      details.push('上傳逾時，系統將自動重試');
+      details.push(t('syncStatus.timeoutHint'));
     }
 
     return (
@@ -198,7 +208,9 @@ const WorkspaceSyncStatusInner = ({
             <div className="flex items-center gap-1.5 rounded-md bg-amber-500/10 px-2 py-1 text-xs font-medium text-amber-700 dark:text-amber-400 select-none">
               <CloudOff className="size-3.5 shrink-0" />
               <span>
-                尚未上傳{totalPending > 1 ? ` (${totalPending})` : ''}
+                {totalPending > 1
+                  ? t('syncStatus.unsyncedCount', { count: totalPending })
+                  : t('syncStatus.unsynced')}
               </span>
             </div>
           </TooltipTrigger>
@@ -206,7 +218,7 @@ const WorkspaceSyncStatusInner = ({
             {details.map((line, index) => (
               <p key={index}>{line}</p>
             ))}
-            <p className="opacity-80">系統將定期自動重試，或按「手動上傳」立即重試</p>
+            <p className="opacity-80">{t('syncStatus.retryHint')}</p>
           </TooltipContent>
         </Tooltip>
         <Button
@@ -218,7 +230,7 @@ const WorkspaceSyncStatusInner = ({
           disabled={isRetrying}
         >
           <Upload className="size-3" />
-          手動上傳
+          {t('syncStatus.retryButton')}
         </Button>
       </div>
     );
@@ -226,8 +238,10 @@ const WorkspaceSyncStatusInner = ({
 
   const savingLabel =
     activeUploads > 0 && status.activeUploadProgress !== null
-      ? `儲存中 (${status.activeUploadProgress}%)…`
-      : '儲存中…';
+      ? t('syncStatus.savingProgress', {
+          progress: status.activeUploadProgress,
+        })
+      : t('syncStatus.saving');
 
   return (
     <Tooltip>
@@ -238,7 +252,7 @@ const WorkspaceSyncStatusInner = ({
         </div>
       </TooltipTrigger>
       <TooltipContent side="bottom">
-        正在將變更同步至伺服器…
+        {t('syncStatus.savingTooltip')}
       </TooltipContent>
     </Tooltip>
   );

@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '@colanode/ui/components/ui/dropdown-menu';
 import { useDocumentEditorRegistry } from '@colanode/ui/contexts/document-editor';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import {
   BlockquoteCommand,
   BulletListCommand,
@@ -38,11 +39,11 @@ interface CommandSection {
 
 const COMMAND_SECTIONS: CommandSection[] = [
   {
-    label: 'Blocks',
+    label: 'insertMenu.blocksSection',
     commands: [TodoCommand, CodeBlockCommand, TableCommand, DividerCommand],
   },
   {
-    label: 'Text & Lists',
+    label: 'insertMenu.textSection',
     commands: [
       Heading1Command,
       Heading2Command,
@@ -54,7 +55,7 @@ const COMMAND_SECTIONS: CommandSection[] = [
     ],
   },
   {
-    label: 'Nested',
+    label: 'insertMenu.nestedSection',
     commands: [
       PageCommand,
       DatabaseInlineCommand,
@@ -65,6 +66,7 @@ const COMMAND_SECTIONS: CommandSection[] = [
 ];
 
 export const DocumentInsertMenu = () => {
+  const { t } = useI18n();
   const registry = useDocumentEditorRegistry();
   const activeEditor = registry?.activeEditor ?? null;
   const preventCloseFocusRef = useRef(false);
@@ -113,8 +115,8 @@ export const DocumentInsertMenu = () => {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label="Insert block or image"
-          title="Insert block or image"
+          aria-label={t('insertMenu.triggerLabel')}
+          title={t('insertMenu.triggerLabel')}
           className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
         >
           <Plus className="size-4" />
@@ -131,7 +133,7 @@ export const DocumentInsertMenu = () => {
           }
         }}
       >
-        <DropdownMenuLabel>Media &amp; Files</DropdownMenuLabel>
+        <DropdownMenuLabel>{t('insertMenu.mediaSection')}</DropdownMenuLabel>
         <DropdownMenuItem
           className="flex items-center gap-2.5 py-2 cursor-pointer"
           onSelect={handleUploadPhotos}
@@ -139,10 +141,10 @@ export const DocumentInsertMenu = () => {
           <ImagePlus className="size-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0">
             <div className="text-sm font-medium leading-tight">
-              Upload Photo
+              {t('insertMenu.uploadPhoto')}
             </div>
             <div className="text-xs text-muted-foreground truncate">
-              Choose from Photo Library
+              {t('insertMenu.uploadPhotoDesc')}
             </div>
           </div>
         </DropdownMenuItem>
@@ -152,7 +154,9 @@ export const DocumentInsertMenu = () => {
         >
           <FileCommand.icon className="size-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0">
-            <div className="text-sm font-medium leading-tight">Upload File</div>
+            <div className="text-sm font-medium leading-tight">
+              {t('insertMenu.uploadFile')}
+            </div>
             <div className="text-xs text-muted-foreground truncate">
               {FileCommand.description}
             </div>
@@ -162,7 +166,7 @@ export const DocumentInsertMenu = () => {
         {COMMAND_SECTIONS.map((section) => (
           <Fragment key={section.label}>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>{section.label}</DropdownMenuLabel>
+            <DropdownMenuLabel>{t(section.label)}</DropdownMenuLabel>
             {section.commands.map((command) => {
               const Icon = command.icon;
               return (

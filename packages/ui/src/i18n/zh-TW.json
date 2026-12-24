@@ -1,0 +1,37 @@
+{
+  "syncStatus": {
+    "allSaved": "所有變更都已儲存",
+    "allSavedTooltip": "所有文字與檔案變更皆已與伺服器同步",
+    "lastSynced": "最後同步：{{time}}",
+    "saving": "儲存中…",
+    "savingProgress": "儲存中 ({{progress}}%)…",
+    "savingTooltip": "正在將變更同步至伺服器…",
+    "unsynced": "尚未上傳",
+    "unsyncedCount": "尚未上傳 ({{count}})",
+    "pendingMutations": "待同步文字/變更：{{count}} 筆",
+    "pendingUploads": "待上傳圖片/檔案：{{count}} 個",
+    "serverUnavailable": "目前無法連線至伺服器",
+    "errorReason": "原因：{{error}}",
+    "timeoutHint": "上傳逾時，系統將自動重試",
+    "retryHint": "系統將定期自動重試，或按「手動上傳」立即重試",
+    "retryButton": "手動上傳",
+    "retryFailed": "手動上傳失敗"
+  },
+  "insertMenu": {
+    "triggerLabel": "插入區塊或圖片",
+    "mediaSection": "媒體與檔案",
+    "uploadPhoto": "上傳圖片",
+    "uploadPhotoDesc": "從相簿選取照片",
+    "uploadFile": "上傳檔案",
+    "blocksSection": "區塊",
+    "textSection": "文字與清單",
+    "nestedSection": "巢狀項目"
+  },
+  "settings": {
+    "language": {
+      "title": "語言",
+      "description": "選擇支援的介面顯示語言。",
+      "downloadTemplate": "下載語言範本 (en.json)"
+    }
+  }
+}

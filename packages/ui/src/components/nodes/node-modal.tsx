@@ -43,6 +43,12 @@ export const NodeModal = ({ nodeId }: NodeModalProps) => {
           <NodeContainer
             type="modal"
             nodeId={nodeId}
+            onClose={() => {
+              navigate({
+                from: '/workspace/$userId/$nodeId/modal/$modalNodeId',
+                to: '/workspace/$userId/$nodeId',
+              });
+            }}
             onFullscreen={() => {
               navigate({
                 from: '/workspace/$userId/$nodeId/modal/$modalNodeId',

@@ -1,10 +1,15 @@
-import { Check, Laptop, Moon, Sun } from 'lucide-react';
+import { Check, Download, Laptop, Moon, Sun } from 'lucide-react';
 
 import { ThemeColor, ThemeMode } from '@colanode/client/types';
 import { AppAppearanceBreadcrumb } from '@colanode/ui/components/app/app-appearance-breadcrumb';
 import { Container } from '@colanode/ui/components/layouts/containers/container';
 import { Button } from '@colanode/ui/components/ui/button';
 import { Separator } from '@colanode/ui/components/ui/separator';
+import {
+  downloadLocaleTemplate,
+  LOCALE_OPTIONS,
+  useI18n,
+} from '@colanode/ui/contexts/i18n';
 import { useMetadata } from '@colanode/ui/hooks/use-metadata';
 import { cn } from '@colanode/ui/lib/utils';
 
@@ -54,6 +59,7 @@ const themeColorOptions = [
 export const AppAppearanceContainer = () => {
   const [themeMode, setThemeMode] = useMetadata('app', 'theme.mode');
   const [themeColor, setThemeColor] = useMetadata('app', 'theme.color');
+  const { locale, setLocale, t } = useI18n();
 
   return (
     <Container type="full" breadcrumb={<AppAppearanceBreadcrumb />}>
@@ -131,6 +137,51 @@ export const AppAppearanceContainer = () => {
               </Button>
             );
           })}
+        </div>
+
+        <div className="space-y-3">
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight">
+              {t('settings.language.title')}
+            </h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              {t('settings.language.description')}
+            </p>
+            <Separator className="mt-3" />
+          </div>
+          <div className="flex flex-wrap gap-3 max-w-2xl">
+            {LOCALE_OPTIONS.map((option) => {
+              const isActive = locale === option.code;
+              return (
+                <Button
+                  key={option.code}
+                  variant="outline"
+                  onClick={() => setLocale(option.code)}
+                  className={cn(
+                    'h-10 min-w-36 justify-start gap-2 relative',
+                    isActive && 'ring-1 ring-ring border-primary'
+                  )}
+                >
+                  {option.label}
+                  {isActive && (
+                    <Check className="size-5 absolute -top-2 -right-2 text-background bg-primary rounded-full p-0.5" />
+                  )}
+                </Button>
+              );
+            })}
+          </div>
+          <div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="gap-2"
+              onClick={downloadLocaleTemplate}
+            >
+              <Download className="size-4" />
+              {t('settings.language.downloadTemplate')}
+            </Button>
+          </div>
         </div>
       </div>
     </Container>

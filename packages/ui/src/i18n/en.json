@@ -1,0 +1,37 @@
+{
+  "syncStatus": {
+    "allSaved": "All changes saved",
+    "allSavedTooltip": "All text and file changes are synced with the server",
+    "lastSynced": "Last synced: {{time}}",
+    "saving": "Saving…",
+    "savingProgress": "Saving ({{progress}}%)…",
+    "savingTooltip": "Syncing changes to the server…",
+    "unsynced": "Not uploaded",
+    "unsyncedCount": "Not uploaded ({{count}})",
+    "pendingMutations": "Pending text/changes: {{count}}",
+    "pendingUploads": "Pending images/files: {{count}}",
+    "serverUnavailable": "Unable to connect to the server",
+    "errorReason": "Reason: {{error}}",
+    "timeoutHint": "Upload timed out. It will retry automatically.",
+    "retryHint": "Changes will retry automatically, or click \"Retry upload\" to try now.",
+    "retryButton": "Retry upload",
+    "retryFailed": "Manual upload failed"
+  },
+  "insertMenu": {
+    "triggerLabel": "Insert block or image",
+    "mediaSection": "Media & Files",
+    "uploadPhoto": "Upload Photo",
+    "uploadPhotoDesc": "Choose from Photo Library",
+    "uploadFile": "Upload File",
+    "blocksSection": "Blocks",
+    "textSection": "Text & Lists",
+    "nestedSection": "Nested"
+  },
+  "settings": {
+    "language": {
+      "title": "Language",
+      "description": "Choose the display language for supported UI elements.",
+      "downloadTemplate": "Download language template (en.json)"
+    }
+  }
+}
