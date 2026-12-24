@@ -15,12 +15,14 @@ import {
   DropdownMenuTrigger,
 } from '@colanode/ui/components/ui/dropdown-menu';
 import { UnreadBadge } from '@colanode/ui/components/ui/unread-badge';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useRadar } from '@colanode/ui/contexts/radar';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { getAccountWorkspaceUserId } from '@colanode/ui/routes/utils';
 
 export function SidebarMenuFooter() {
   const workspace = useWorkspace();
+  const { t } = useI18n();
   const radar = useRadar();
   const navigate = useNavigate();
 
@@ -74,7 +76,7 @@ export function SidebarMenuFooter() {
         align="end"
         sideOffset={4}
       >
-        <DropdownMenuLabel className="mb-1">Accounts</DropdownMenuLabel>
+        <DropdownMenuLabel className="mb-1">{t('navigation.accounts')}</DropdownMenuLabel>
         {accounts.map((accountItem) => {
           const state = accountUnreadStates[accountItem.id] ?? {
             unreadCount: 0,
@@ -129,7 +131,7 @@ export function SidebarMenuFooter() {
           }}
         >
           <Plus className="size-4" />
-          <p className="font-medium">Add account</p>
+          <p className="font-medium">{t('navigation.addAccount')}</p>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

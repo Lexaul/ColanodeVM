@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@colanode/ui/components/ui/dialog';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 
 interface PageUpdateDialogProps {
@@ -27,6 +28,7 @@ export const PageUpdateDialog = ({
   onOpenChange,
 }: PageUpdateDialogProps) => {
   const workspace = useWorkspace();
+  const { t } = useI18n();
   const canEdit = hasNodeRole(role, 'editor');
 
   const handleSubmit = (values: PageFormValues) => {
@@ -51,8 +53,8 @@ export const PageUpdateDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Update page</DialogTitle>
-          <DialogDescription>Update the page name and icon</DialogDescription>
+          <DialogTitle>{t('pages.updatePage')}</DialogTitle>
+          <DialogDescription>{t('pages.updatePageDesc')}</DialogDescription>
         </DialogHeader>
         <PageForm
           id={page.id}
@@ -60,7 +62,7 @@ export const PageUpdateDialog = ({
             name: page.name,
             avatar: page.avatar,
           }}
-          submitText="Update"
+          submitText={t('common.update')}
           readOnly={!canEdit}
           onCancel={() => {
             onOpenChange(false);

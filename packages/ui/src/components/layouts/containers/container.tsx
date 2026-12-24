@@ -9,6 +9,7 @@ import {
   ScrollViewport,
 } from '@colanode/ui/components/ui/scroll-area';
 import { useApp } from '@colanode/ui/contexts/app';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import {
   ContainerContext,
   ContainerType,
@@ -45,6 +46,7 @@ export const Container = ({
   onClose,
 }: ContainerProps) => {
   const app = useApp();
+  const { t } = useI18n();
   const isMobile = useIsMobile();
   const [headerOffsetY, setHeaderOffsetY] = useState(0);
 
@@ -110,8 +112,8 @@ export const Container = ({
               {type === 'modal' && onClose && (
                 <button
                   type="button"
-                  aria-label="Close"
-                  title="Close"
+                  aria-label={t('common.close')}
+                  title={t('common.close')}
                   onClick={onClose}
                   className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
                 >

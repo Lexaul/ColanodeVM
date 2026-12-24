@@ -16,6 +16,7 @@ import {
 import { Input } from '@colanode/ui/components/ui/input';
 import { Spinner } from '@colanode/ui/components/ui/spinner';
 import { Textarea } from '@colanode/ui/components/ui/textarea';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { useIsMobile } from '@colanode/ui/hooks/use-is-mobile';
 import { useMutation } from '@colanode/ui/hooks/use-mutation';
@@ -54,6 +55,7 @@ export const WorkspaceForm = ({
   readOnly = false,
 }: WorkspaceFormProps) => {
   const workspace = useWorkspace();
+  const { t } = useI18n();
   const isMobile = useIsMobile();
 
   const id = useRef(generateId(IdType.Workspace));
@@ -132,7 +134,7 @@ export const WorkspaceForm = ({
               children={({ avatar, name }) => (
                 <Avatar
                   id={id.current}
-                  name={name.length > 0 ? name : 'New workspace'}
+                  name={name.length > 0 ? name : t('workspaces.newWorkspace')}
                   avatar={avatar}
                   className={isMobile ? 'size-24' : 'size-32'}
                 />
@@ -165,7 +167,9 @@ export const WorkspaceForm = ({
                   field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid} className="flex-1">
-                    <FieldLabel htmlFor={field.name}>Name *</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>
+                      {t('common.nameRequired')}
+                    </FieldLabel>
                     <Input
                       id={field.name}
                       name={field.name}
@@ -174,7 +178,7 @@ export const WorkspaceForm = ({
                       onChange={(e) => field.handleChange(e.target.value)}
                       aria-invalid={isInvalid}
                       readOnly={readOnly}
-                      placeholder="Name"
+                      placeholder={t('common.name')}
                     />
                     {isInvalid && (
                       <FieldError errors={field.state.meta.errors} />
@@ -190,7 +194,9 @@ export const WorkspaceForm = ({
                   field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid}>
-                    <FieldLabel htmlFor={field.name}>Description</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>
+                      {t('common.description')}
+                    </FieldLabel>
                     <Textarea
                       id={field.name}
                       name={field.name}
@@ -199,7 +205,7 @@ export const WorkspaceForm = ({
                       onChange={(e) => field.handleChange(e.target.value)}
                       aria-invalid={isInvalid}
                       readOnly={readOnly}
-                      placeholder="Write a short description about the workspace"
+                      placeholder={t('workspaces.descriptionPlaceholder')}
                     />
                     {isInvalid && (
                       <FieldError errors={field.state.meta.errors} />
@@ -222,7 +228,7 @@ export const WorkspaceForm = ({
                 onCancel();
               }}
             >
-              Cancel
+              {t('common.cancel')}
             </Button>
           )}
 

@@ -11,6 +11,7 @@ import {
   CollapsibleTrigger,
 } from '@colanode/ui/components/ui/collapsible';
 import { Link } from '@colanode/ui/components/ui/link';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { cn } from '@colanode/ui/lib/utils';
 
@@ -20,6 +21,7 @@ interface PageSidebarItemProps {
 
 export const PageSidebarItem = ({ page }: PageSidebarItemProps) => {
   const workspace = useWorkspace();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
 
   const childrenQuery = useLiveQuery(
@@ -80,7 +82,7 @@ export const PageSidebarItem = ({ page }: PageSidebarItemProps) => {
               />
             )}
             <span className="line-clamp-1 w-full grow text-left">
-              {page.name ?? 'Unnamed'}
+              {page.name ?? t('common.unnamed')}
             </span>
           </div>
         )}

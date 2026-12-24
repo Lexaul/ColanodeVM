@@ -2,6 +2,7 @@ import * as Comlink from 'comlink';
 import { createRoot } from 'react-dom/client';
 
 import { eventBus } from '@colanode/client/lib';
+import { I18nProvider } from '@colanode/ui/contexts/i18n';
 import { BrowserNotSupported } from '@colanode/web/components/browser-not-supported';
 import { ColanodeWorkerApi } from '@colanode/web/lib/types';
 import { isOpfsSupported } from '@colanode/web/lib/utils';
@@ -12,7 +13,11 @@ const initializeApp = async () => {
   const hasOpfsSupport = await isOpfsSupported();
   if (!hasOpfsSupport) {
     const root = createRoot(document.getElementById('root') as HTMLElement);
-    root.render(<BrowserNotSupported />);
+    root.render(
+      <I18nProvider>
+        <BrowserNotSupported />
+      </I18nProvider>
+    );
     return;
   }
 
@@ -60,10 +65,18 @@ const initializeApp = async () => {
   );
 
   const root = createRoot(document.getElementById('root') as HTMLElement);
-  root.render(<Root />);
+  root.render(
+    <I18nProvider>
+      <Root />
+    </I18nProvider>
+  );
 };
 
 initializeApp().catch(() => {
   const root = createRoot(document.getElementById('root') as HTMLElement);
-  root.render(<BrowserNotSupported />);
+  root.render(
+    <I18nProvider>
+      <BrowserNotSupported />
+    </I18nProvider>
+  );
 });

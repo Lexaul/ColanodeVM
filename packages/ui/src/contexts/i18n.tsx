@@ -103,6 +103,8 @@ interface I18nContextValue {
   t: (key: string, vars?: Record<string, string | number>) => string;
 }
 
+const I18nProvidedContext = createContext<boolean>(false);
+
 const I18nContext = createContext<I18nContextValue>({
   locale: 'en',
   setLocale: () => {},
@@ -113,6 +115,15 @@ const I18nContext = createContext<I18nContextValue>({
 });
 
 export const I18nProvider = ({ children }: { children: ReactNode }) => {
+  const hasParentProvider = useContext(I18nProvidedContext);
+  if (hasParentProvider) {
+    return <>{children}</>;
+  }
+
+  return <I18nProviderInner>{children}</I18nProviderInner>;
+};
+
+const I18nProviderInner = ({ children }: { children: ReactNode }) => {
   const [locale, setLocaleState] = useState<LocaleCode>(() =>
     readStoredLocale()
   );
@@ -147,7 +158,11 @@ export const I18nProvider = ({ children }: { children: ReactNode }) => {
     [locale, setLocale, t]
   );
 
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+  return (
+    <I18nProvidedContext.Provider value={true}>
+      <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
+    </I18nProvidedContext.Provider>
+  );
 };
 
 export const useI18n = () => {

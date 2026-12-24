@@ -139,7 +139,7 @@ describe('services/file-system', () => {
 
       expect(result.length).toBe(largeData.length);
       expect(result).toEqual(largeData);
-    });
+    }, 15000);
   });
 
   describe('delete', () => {

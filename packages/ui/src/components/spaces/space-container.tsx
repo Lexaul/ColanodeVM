@@ -7,6 +7,7 @@ import {
   SpaceFormValues,
 } from '@colanode/ui/components/spaces/space-form';
 import { Separator } from '@colanode/ui/components/ui/separator';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 
 interface SpaceContainerProps {
@@ -16,6 +17,7 @@ interface SpaceContainerProps {
 
 export const SpaceContainer = ({ space, role }: SpaceContainerProps) => {
   const workspace = useWorkspace();
+  const { t } = useI18n();
 
   const canEdit = hasNodeRole(role, 'admin');
   const canDelete = hasNodeRole(role, 'admin');
@@ -41,7 +43,9 @@ export const SpaceContainer = ({ space, role }: SpaceContainerProps) => {
     <div className="max-w-4xl space-y-8 w-full pb-10">
       <div className="space-y-6">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">General</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">
+            {t('common.general')}
+          </h2>
           <Separator className="mt-3" />
         </div>
         <SpaceForm
@@ -52,14 +56,14 @@ export const SpaceContainer = ({ space, role }: SpaceContainerProps) => {
           }}
           readOnly={!canEdit}
           onSubmit={handleSubmit}
-          submitText="Update"
+          submitText={t('common.update')}
         />
       </div>
 
       <div className="space-y-6">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">
-            Collaborators
+            {t('common.collaborators')}
           </h2>
           <Separator className="mt-3" />
         </div>
@@ -70,7 +74,7 @@ export const SpaceContainer = ({ space, role }: SpaceContainerProps) => {
         <div className="space-y-6">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">
-              Danger Zone
+              {t('common.dangerZone')}
             </h2>
             <Separator className="mt-3" />
           </div>
