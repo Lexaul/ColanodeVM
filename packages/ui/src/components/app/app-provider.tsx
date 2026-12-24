@@ -10,6 +10,7 @@ import { AppReset } from '@colanode/ui/components/app/app-reset';
 import { AppThemeProvider } from '@colanode/ui/components/app/app-theme-provider';
 import { RadarProvider } from '@colanode/ui/components/app/radar-provider';
 import { AppContext } from '@colanode/ui/contexts/app';
+import { I18nProvider } from '@colanode/ui/contexts/i18n';
 
 interface AppProviderProps {
   type: AppType;
@@ -42,6 +43,7 @@ export const AppProvider = ({ type }: AppProviderProps) => {
 
   return (
     <AppContext.Provider value={{ type }}>
+      <I18nProvider>
       <AppThemeProvider init={initOutput}>
         <AppAssets />
         {initOutput === null && <AppLoading />}
@@ -52,6 +54,7 @@ export const AppProvider = ({ type }: AppProviderProps) => {
           </RadarProvider>
         )}
       </AppThemeProvider>
+      </I18nProvider>
     </AppContext.Provider>
   );
 };

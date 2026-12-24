@@ -18,6 +18,7 @@ import {
 } from 'kysely';
 
 import { KyselyBuildOptions, KyselyService } from '@colanode/client/services';
+import { isMobileDevice } from '@colanode/web/lib/utils';
 import { WebFileSystem } from '@colanode/web/services/file-system';
 
 const configureSqliteWasmUrl = () => {
@@ -60,9 +61,16 @@ export class WebKyselyService implements KyselyService {
 
   public async buildPool(path: string): Promise<SAHPoolUtil> {
     const sqlite3 = await this.getSqlite3();
-    const pool = await sqlite3.installOpfsSAHPoolVfs({
-      name: this.buildVfsName(path),
-    });
+    const pool = await sqlite3.installOpfsSAHPoolVfs(
+      isMobileDevice()
+        ? {
+            name: this.buildVfsName(path),
+            initialCapacity: 3,
+          }
+        : {
+            name: this.buildVfsName(path),
+          }
+    );
 
     this.pools.set(path, pool);
     return pool;

@@ -32,7 +32,7 @@ export const RecordSettings = ({ record, role }: RecordSettingsProps) => {
         <DropdownMenuTrigger asChild>
           <Settings className="size-4 cursor-pointer text-muted-foreground hover:text-foreground" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="bottom" className="mr-2 w-80">
+        <DropdownMenuContent side="bottom" className="mr-2 w-80 max-w-[calc(100vw-2rem)]">
           <DropdownMenuLabel>{record.name}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem className="flex items-center gap-2" disabled>

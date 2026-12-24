@@ -38,7 +38,11 @@ export const openFileDialog = (
 
     const input = document.createElement('input');
     input.type = 'file';
-    input.style.display = 'none';
+    input.style.position = 'fixed';
+    input.style.top = '-9999px';
+    input.style.left = '-9999px';
+    input.style.opacity = '0';
+    input.style.pointerEvents = 'none';
     input.accept = options?.accept || '';
     input.multiple = options?.multiple || false;
 
@@ -56,10 +60,11 @@ export const openFileDialog = (
 
       try {
         const files = Array.from(input.files);
-        const fileNames = await Promise.all(
-          files.map((file) => window.colanode.saveTempFile(file))
-        );
-        resolve({ type: 'success', files: fileNames });
+        const savedFiles: TempFile[] = [];
+        for (const file of files) {
+          savedFiles.push(await window.colanode.saveTempFile(file));
+        }
+        resolve({ type: 'success', files: savedFiles });
       } catch (error) {
         if (error instanceof Error) {
           resolve({ type: 'error', error: error.message });
