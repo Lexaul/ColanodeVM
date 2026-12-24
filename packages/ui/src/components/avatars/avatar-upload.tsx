@@ -7,12 +7,14 @@ import { Spinner } from '@colanode/ui/components/ui/spinner';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { useMutation } from '@colanode/ui/hooks/use-mutation';
 import { openFileDialog } from '@colanode/ui/lib/files';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface AvatarUploadProps {
   onUpload: (id: string) => void;
 }
 
 export const AvatarUpload = ({ onUpload }: AvatarUploadProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const { mutate, isPending } = useMutation();
 
@@ -38,7 +40,7 @@ export const AvatarUpload = ({ onUpload }: AvatarUploadProps) => {
         <Input
           type="text"
           name="url"
-          placeholder="Paste link to an image..."
+          placeholder={t('pickers.pasteImageLink')}
           onChange={(e) => setUrl(e.target.value)}
           autoComplete="off"
         />
@@ -92,8 +94,8 @@ export const AvatarUpload = ({ onUpload }: AvatarUploadProps) => {
         Upload file
       </Button>
       <div className="mt-4 flex flex-col gap-2 text-center text-xs text-muted-foreground">
-        <div>Recommended size is 280px x 280px</div>
-        <div>The maximum size per file is 5MB.</div>
+        <div>{t('pickers.recommendedSize')}</div>
+        <div>{t('pickers.maxFileSize')}</div>
       </div>
     </div>
   );

@@ -21,6 +21,7 @@ import {
 import { useDatabaseView } from '@colanode/ui/contexts/database-view';
 import { useViewFilter } from '@colanode/ui/hooks/use-view-filter';
 import { createdAtFieldFilterOperators } from '@colanode/ui/lib/databases';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface ViewCreatedAtFieldFilterProps {
   field: CreatedAtFieldAttributes;
@@ -31,6 +32,7 @@ export const ViewCreatedAtFieldFilter = ({
   field,
   filter,
 }: ViewCreatedAtFieldFilterProps) => {
+  const { t } = useI18n();
   const view = useDatabaseView();
   const { updateFilter, removeFilter } = useViewFilter({
     viewId: view.id,
@@ -120,7 +122,7 @@ export const ViewCreatedAtFieldFilter = ({
               });
             }
           }}
-          placeholder="Select date"
+          placeholder={t('databases.selectDate')}
           className="flex h-full w-full cursor-pointer flex-row items-center gap-1 rounded-md border border-input p-2 text-sm"
         />
       </PopoverContent>

@@ -6,8 +6,10 @@ import { Input } from '@colanode/ui/components/ui/input';
 import { useRecord } from '@colanode/ui/contexts/record';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { applyNodeTransaction } from '@colanode/ui/lib/nodes';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 export const RecordName = () => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const record = useRecord();
 
@@ -49,7 +51,7 @@ export const RecordName = () => {
         mutate(newValue);
       }}
       className="font-heading border-b border-none pl-1 md:text-4xl text-2xl font-bold shadow-none focus-visible:ring-0"
-      placeholder="Unnamed"
+      placeholder={t('common.unnamed')}
     />
   );
 };

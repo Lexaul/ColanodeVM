@@ -6,6 +6,7 @@ import { formatBytes, timeAgo } from '@colanode/core';
 import { FileThumbnail } from '@colanode/ui/components/files/file-thumbnail';
 import { Link } from '@colanode/ui/components/ui/link';
 import { WorkspaceUploadStatus } from '@colanode/ui/components/workspaces/uploads/workspace-upload-status';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 
 interface WorkspaceUploadFileProps {
@@ -13,6 +14,7 @@ interface WorkspaceUploadFileProps {
 }
 
 export const WorkspaceUploadFile = ({ upload }: WorkspaceUploadFileProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
 
   const fileQuery = useLiveQuery(
@@ -33,7 +35,7 @@ export const WorkspaceUploadFile = ({ upload }: WorkspaceUploadFileProps) => {
 
         <div className="grow flex flex-col gap-2 justify-center items-start min-w-0">
           <p className="font-medium text-sm truncate w-full">
-            File not found or has been deleted
+            {t('transfers.fileNotFoundOrDeleted')}
           </p>
           {upload.errorMessage && (
             <p className="text-xs text-red-500">{upload.errorMessage}</p>

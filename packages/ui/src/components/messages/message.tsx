@@ -18,6 +18,7 @@ import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { useIsMobile } from '@colanode/ui/hooks/use-is-mobile';
 import { useLongPress } from '@colanode/ui/hooks/use-long-press';
 import { cn } from '@colanode/ui/lib/utils';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface MessageProps {
   message: LocalMessageNode;
@@ -43,6 +44,7 @@ const shouldDisplayAuthor = (
 };
 
 export const Message = ({ message, previousMessage }: MessageProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const conversation = useConversation();
 
@@ -138,7 +140,7 @@ export const Message = ({ message, previousMessage }: MessageProps) => {
         {openDeleteDialog && (
           <NodeDeleteDialog
             id={message.id}
-            title="Are you sure you want delete this message?"
+            title={t('chatChannels.deleteMessageConfirmTitle')}
             description="This action cannot be undone. This message will no longer be accessible by you or others you've shared it with."
             open={openDeleteDialog}
             onOpenChange={setOpenDeleteDialog}

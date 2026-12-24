@@ -11,6 +11,7 @@ import {
 import { Input } from '@colanode/ui/components/ui/input';
 import { Spinner } from '@colanode/ui/components/ui/spinner';
 import { useCountdown } from '@colanode/ui/hooks/use-countdown';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 const formSchema = z.object({
   otp: z.string().min(2),
@@ -27,6 +28,7 @@ export const EmailVerifyForm = ({
   isPending,
   onSubmit,
 }: EmailVerifyFormProps) => {
+  const { t } = useI18n();
   const form = useForm({
     defaultValues: {
       otp: '',
@@ -56,7 +58,7 @@ export const EmailVerifyForm = ({
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
             <Field data-invalid={isInvalid}>
-              <FieldLabel htmlFor={field.name}>Code</FieldLabel>
+              <FieldLabel htmlFor={field.name}>{t('auth.code')}</FieldLabel>
               <Input
                 id={field.name}
                 name={field.name}

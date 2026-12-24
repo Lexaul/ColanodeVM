@@ -10,6 +10,7 @@ import {
 import { Button } from '@colanode/ui/components/ui/button';
 import { useDatabase } from '@colanode/ui/contexts/database';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface SelectOptionDeleteDialogProps {
   fieldId: string;
@@ -24,6 +25,7 @@ export const SelectOptionDeleteDialog = ({
   open,
   onOpenChange,
 }: SelectOptionDeleteDialogProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const database = useDatabase();
 
@@ -40,7 +42,7 @@ export const SelectOptionDeleteDialog = ({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
           <Button
             variant="destructive"
             onClick={() => {

@@ -3,9 +3,11 @@ import { InfoBreadcrumb } from '@colanode/ui/components/app/info-breadcrumb';
 import { Container } from '@colanode/ui/components/layouts/containers/container';
 import { ServerAvatar } from '@colanode/ui/components/servers/server-avatar';
 import { Separator } from '@colanode/ui/components/ui/separator';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useServer } from '@colanode/ui/contexts/server';
 
 export const InfoContainer = () => {
+  const { t } = useI18n();
   const server = useServer();
 
   return (
@@ -13,22 +15,28 @@ export const InfoContainer = () => {
       <div className="max-w-xl space-y-6">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">
-            App information
+            {t('appSettings.infoTitle')}
           </h2>
           <Separator className="mt-3" />
         </div>
 
         <div className="space-y-8">
           <div className="grid grid-cols-[120px_1fr] gap-x-4 gap-y-3 items-baseline">
-            <span className="text-sm text-muted-foreground">Version</span>
+            <span className="text-sm text-muted-foreground">
+              {t('common.version')}
+            </span>
             <span className="text-sm">{build.version}</span>
-            <span className="text-sm text-muted-foreground">SHA</span>
+            <span className="text-sm text-muted-foreground">
+              {t('common.sha')}
+            </span>
             <span className="text-sm font-mono break-all">{build.sha}</span>
           </div>
 
           <div className="space-y-6">
             <div>
-              <h2 className="text-lg font-semibold tracking-tight">Server</h2>
+              <h2 className="text-lg font-semibold tracking-tight">
+                {t('common.server')}
+              </h2>
               <Separator className="mt-2" />
             </div>
             <div className="flex items-center gap-3">
@@ -45,17 +53,27 @@ export const InfoContainer = () => {
               </div>
             </div>
             <div className="grid grid-cols-[120px_1fr] gap-x-4 gap-y-3 items-baseline">
-              <span className="text-sm text-muted-foreground">Status</span>
+              <span className="text-sm text-muted-foreground">
+                {t('common.status')}
+              </span>
               <span className="text-sm">
-                {server.state?.isAvailable ? 'Available' : 'Unavailable'}
+                {server.state?.isAvailable
+                  ? t('common.available')
+                  : t('common.unavailable')}
               </span>
-              <span className="text-sm text-muted-foreground">Version</span>
+              <span className="text-sm text-muted-foreground">
+                {t('common.version')}
+              </span>
               <span className="text-sm">{server.version}</span>
-              <span className="text-sm text-muted-foreground">SHA</span>
-              <span className="text-sm font-mono break-all">
-                {server.attributes.sha ?? 'Unknown'}
+              <span className="text-sm text-muted-foreground">
+                {t('common.sha')}
               </span>
-              <span className="text-sm text-muted-foreground">Domain</span>
+              <span className="text-sm font-mono break-all">
+                {server.attributes.sha ?? t('common.unknown')}
+              </span>
+              <span className="text-sm text-muted-foreground">
+                {t('common.domain')}
+              </span>
               <span className="text-sm font-mono break-all">
                 {server.domain}
               </span>
@@ -68,17 +86,23 @@ export const InfoContainer = () => {
               >
                 {server.configUrl}
               </a>
-              <span className="text-sm text-muted-foreground">Last sync</span>
-              <span className="text-sm">
-                {server.syncedAt ? timeAgo(server.syncedAt) : 'Never'}
+              <span className="text-sm text-muted-foreground">
+                {t('appSettings.lastSync')}
               </span>
-              <span className="text-sm text-muted-foreground">Last ping</span>
+              <span className="text-sm">
+                {server.syncedAt ? timeAgo(server.syncedAt) : t('common.never')}
+              </span>
+              <span className="text-sm text-muted-foreground">
+                {t('appSettings.lastPing')}
+              </span>
               <span className="text-sm">
                 {server.state?.lastCheckedAt
                   ? timeAgo(server.state.lastCheckedAt)
-                  : 'Never'}
+                  : t('common.never')}
               </span>
-              <span className="text-sm text-muted-foreground">Added</span>
+              <span className="text-sm text-muted-foreground">
+                {t('common.added')}
+              </span>
               <span className="text-sm">{formatDate(server.createdAt)}</span>
             </div>
           </div>

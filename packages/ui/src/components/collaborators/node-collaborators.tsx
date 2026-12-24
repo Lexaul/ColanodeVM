@@ -4,6 +4,7 @@ import { Node, NodeRole, extractNodeName, hasNodeRole } from '@colanode/core';
 import { NodeCollaborator } from '@colanode/ui/components/collaborators/node-collaborator';
 import { NodeCollaboratorCreate } from '@colanode/ui/components/collaborators/node-collaborator-create';
 import { Separator } from '@colanode/ui/components/ui/separator';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { buildNodeCollaborators } from '@colanode/ui/lib/nodes';
 
 interface NodeCollaboratorsProps {
@@ -17,6 +18,7 @@ export const NodeCollaborators = ({
   nodes,
   role,
 }: NodeCollaboratorsProps) => {
+  const { t } = useI18n();
   const collaborators = buildNodeCollaborators(nodes);
   const directCollaborators = collaborators.filter(
     (collaborator) => collaborator.nodeId === node.id
@@ -41,7 +43,7 @@ export const NodeCollaborators = ({
         </Fragment>
       )}
       <div className="space-y-3">
-        <h4 className="text-sm font-medium">Direct access</h4>
+        <h4 className="text-sm font-medium">{t('collaborators.directAccess')}</h4>
         <div className="flex flex-col gap-3">
           {directCollaborators.length > 0 ? (
             <Fragment>
@@ -74,7 +76,7 @@ export const NodeCollaborators = ({
             </Fragment>
           ) : (
             <span className="text-xs text-muted-foreground">
-              No direct access.
+              {t('collaborators.noDirectAccess')}
             </span>
           )}
         </div>
@@ -88,12 +90,12 @@ export const NodeCollaborators = ({
           return null;
         }
 
-        const name = extractNodeName(node) ?? 'Unknown';
+        const name = extractNodeName(node) ?? t('common.unknown');
         return (
           <div key={node.id}>
             <Separator className="my-3" />
             <div className="space-y-3">
-              <h4 className="text-sm font-medium">Inherit from {name}</h4>
+              <h4 className="text-sm font-medium">{t('collaborators.inheritFrom', { name })}</h4>
               <div className="flex flex-col gap-3">
                 {inheritCollaborators.map((collaborator) => {
                   const canEdit = isAdmin && collaborator.role !== 'admin';

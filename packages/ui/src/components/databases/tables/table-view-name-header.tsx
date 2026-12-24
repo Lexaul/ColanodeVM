@@ -18,8 +18,10 @@ import { useDatabaseView } from '@colanode/ui/contexts/database-view';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { applyNodeTransaction } from '@colanode/ui/lib/nodes';
 import { cn } from '@colanode/ui/lib/utils';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 export const TableViewNameHeader = () => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const database = useDatabase();
   const view = useDatabaseView();
@@ -138,7 +140,7 @@ export const TableViewNameHeader = () => {
                 }}
               >
                 <ArrowDownAz className="size-4" />
-                <span>Sort ascending</span>
+                <span>{t('databases.sortAscending')}</span>
               </div>
 
               <div
@@ -149,7 +151,7 @@ export const TableViewNameHeader = () => {
                 }}
               >
                 <ArrowDownZa className="size-4" />
-                <span>Sort descending</span>
+                <span>{t('databases.sortDescending')}</span>
               </div>
             </Fragment>
           )}
@@ -161,7 +163,7 @@ export const TableViewNameHeader = () => {
             }}
           >
             <Filter className="size-4" />
-            <span>Filter</span>
+            <span>{t('databases.filter')}</span>
           </div>
         </PopoverContent>
       </Popover>

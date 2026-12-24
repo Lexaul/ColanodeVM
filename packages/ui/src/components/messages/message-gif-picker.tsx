@@ -6,8 +6,10 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@colanode/ui/components/ui/popover';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 export const MessageGifPicker = () => {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
 
   return (
@@ -21,7 +23,7 @@ export const MessageGifPicker = () => {
         className="mr-6 h-128 w-128 overflow-hidden p-2"
         side="bottom"
       >
-        <p>coming soon.</p>
+        <p>{t('chatChannels.comingSoon')}</p>
       </PopoverContent>
     </Popover>
   );

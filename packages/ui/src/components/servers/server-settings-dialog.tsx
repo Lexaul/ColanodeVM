@@ -19,6 +19,7 @@ import {
   TooltipTrigger,
 } from '@colanode/ui/components/ui/tooltip';
 import { cn } from '@colanode/ui/lib/utils';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface ServerSettingsDialogProps {
   open: boolean;
@@ -33,6 +34,7 @@ export const ServerSettingsDialog = ({
   server,
   onDelete,
 }: ServerSettingsDialogProps) => {
+  const { t } = useI18n();
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -70,10 +72,10 @@ export const ServerSettingsDialog = ({
 
         <div className="space-y-6">
           <div className="border rounded-lg p-4">
-            <h3 className="text-sm font-semibold mb-3">Server Status</h3>
+            <h3 className="text-sm font-semibold mb-3">{t('servers.serverStatus')}</h3>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Status</span>
+                <span className="text-sm text-muted-foreground">{t('common.status')}</span>
                 <Tooltip delayDuration={200}>
                   <TooltipTrigger asChild>
                     <Badge
@@ -96,7 +98,7 @@ export const ServerSettingsDialog = ({
                 </Tooltip>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Version</span>
+                <span className="text-sm text-muted-foreground">{t('common.version')}</span>
                 <div className="flex items-center gap-2">
                   <span className="text-sm">{server.version}</span>
                   {isOutdated && (
@@ -118,11 +120,11 @@ export const ServerSettingsDialog = ({
                 </div>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">SHA</span>
+                <span className="text-sm text-muted-foreground">{t('common.sha')}</span>
                 <span className="text-sm">{server.attributes.sha}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Last ping</span>
+                <span className="text-sm text-muted-foreground">{t('appSettings.lastPing')}</span>
                 <span className="text-sm">
                   {server.state?.lastCheckedAt
                     ? timeAgo(server.state?.lastCheckedAt)
@@ -146,14 +148,14 @@ export const ServerSettingsDialog = ({
           </div>
 
           <div className="border rounded-lg p-4">
-            <h3 className="text-sm font-semibold mb-3">Server Details</h3>
+            <h3 className="text-sm font-semibold mb-3">{t('servers.serverDetails')}</h3>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Domain</span>
+                <span className="text-sm text-muted-foreground">{t('common.domain')}</span>
                 <span className="text-sm font-mono">{server.domain}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Created</span>
+                <span className="text-sm text-muted-foreground">{t('servers.created')}</span>
                 <span className="text-sm">{formatDate(server.createdAt)}</span>
               </div>
               <div className="flex items-center justify-between">

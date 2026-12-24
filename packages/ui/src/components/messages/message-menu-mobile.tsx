@@ -17,6 +17,7 @@ import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { defaultEmojis } from '@colanode/ui/lib/assets';
 import { buildNodeReactionKey } from '@colanode/ui/lib/nodes';
 import { cn } from '@colanode/ui/lib/utils';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface MessageMenuMobileProps {
   message: LocalMessageNode;
@@ -50,6 +51,7 @@ export const MessageMenuMobile = ({
   isOpen,
   onOpenChange,
 }: MessageMenuMobileProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const conversation = useConversation();
   const message = useMessage();
@@ -88,8 +90,8 @@ export const MessageMenuMobile = ({
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <VisuallyHidden>
-        <SheetTitle>Message Actions</SheetTitle>
-        <SheetDescription>Actions for the selected message</SheetDescription>
+        <SheetTitle>{t('chatChannels.messageActions')}</SheetTitle>
+        <SheetDescription>{t('chatChannels.messageActionsDesc')}</SheetDescription>
       </VisuallyHidden>
       <SheetContent
         side="bottom"
@@ -133,14 +135,14 @@ export const MessageMenuMobile = ({
             {canReplyInThread && (
               <MenuAction onClick={handleReply}>
                 <MessagesSquare className="size-5 text-muted-foreground" />
-                <span>Reply in thread</span>
+                <span>{t('chatChannels.replyInThread')}</span>
               </MenuAction>
             )}
 
             {conversation.canCreateMessage && (
               <MenuAction onClick={handleReply}>
                 <Reply className="size-5 text-muted-foreground" />
-                <span>Reply</span>
+                <span>{t('chatChannels.reply')}</span>
               </MenuAction>
             )}
 
@@ -152,7 +154,7 @@ export const MessageMenuMobile = ({
                 className="text-destructive hover:bg-destructive/10"
               >
                 <Trash2 className="size-5" />
-                <span>Delete message</span>
+                <span>{t('chatChannels.deleteMessage')}</span>
               </MenuAction>
             )}
           </div>

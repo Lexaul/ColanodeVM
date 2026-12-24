@@ -5,12 +5,14 @@ import { IconBrowser } from '@colanode/ui/components/icons/icon-browser';
 import { IconSearch } from '@colanode/ui/components/icons/icon-search';
 import { Input } from '@colanode/ui/components/ui/input';
 import { IconPickerContext } from '@colanode/ui/contexts/icon-picker';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface IconPickerProps {
   onPick: (icon: Icon) => void;
 }
 
 export const IconPicker = ({ onPick }: IconPickerProps) => {
+  const { t } = useI18n();
   const [query, setQuery] = useState('');
 
   return (
@@ -18,7 +20,7 @@ export const IconPicker = ({ onPick }: IconPickerProps) => {
       <div className="flex flex-col gap-1 p-1">
         <Input
           type="text"
-          placeholder="Search icons..."
+          placeholder={t('pickers.searchIcons')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />

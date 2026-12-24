@@ -4,10 +4,12 @@ import { LocalChatNode } from '@colanode/client/types';
 import { ChatCreatePopover } from '@colanode/ui/components/chats/chat-create-popover';
 import { ChatSidebarItem } from '@colanode/ui/components/chats/chat-sidebar-item';
 import { SidebarHeader } from '@colanode/ui/components/layouts/sidebars/sidebar-header';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 
 export const SidebarChats = () => {
   const workspace = useWorkspace();
+  const { t } = useI18n();
 
   const chatListQuery = useLiveQuery(
     (q) =>
@@ -22,7 +24,7 @@ export const SidebarChats = () => {
 
   return (
     <div className="flex flex-col group/sidebar h-full px-2">
-      <SidebarHeader title="Chats" actions={<ChatCreatePopover />} />
+      <SidebarHeader title={t('navigation.chats')} actions={<ChatCreatePopover />} />
       <div className="flex w-full min-w-0 flex-col gap-0.5">
         {chats.map((chat) => (
           <ChatSidebarItem key={chat.id} chat={chat} />

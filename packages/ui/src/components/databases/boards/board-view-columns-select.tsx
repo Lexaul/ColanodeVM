@@ -13,6 +13,7 @@ import { useDatabaseView } from '@colanode/ui/contexts/database-view';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { useLiveQuery } from '@colanode/ui/hooks/use-live-query';
 import { getSelectOptionLightColorClass } from '@colanode/ui/lib/databases';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface BoardViewColumnsSelectProps {
   field: SelectFieldAttributes;
@@ -171,11 +172,12 @@ const BoardViewColumnSelectHeader = ({
   option,
   count,
 }: BoardViewColumnSelectHeaderProps) => {
+  const { t } = useI18n();
   if (!option) {
     return (
       <div className="flex flex-row gap-2 items-center">
         <CircleDashed className="size-5" />
-        <p className="text-muted-foreground">No {field.name}</p>
+        <p className="text-muted-foreground">{t('databases.noValue', { field: field.name })}</p>
         <p className="text-muted-foreground text-sm ml-1">
           {count.toLocaleString()}
         </p>

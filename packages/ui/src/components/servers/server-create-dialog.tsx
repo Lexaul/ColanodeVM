@@ -14,12 +14,14 @@ import { Input } from '@colanode/ui/components/ui/input';
 import { Label } from '@colanode/ui/components/ui/label';
 import { Spinner } from '@colanode/ui/components/ui/spinner';
 import { useMutation } from '@colanode/ui/hooks/use-mutation';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface ServerCreateDialogProps {
   onCancel: () => void;
 }
 
 export const ServerCreateDialog = ({ onCancel }: ServerCreateDialogProps) => {
+  const { t } = useI18n();
   const [open, setOpen] = useState(true);
   const { mutate, isPending } = useMutation();
   const [url, setUrl] = useState('');
@@ -34,11 +36,11 @@ export const ServerCreateDialog = ({ onCancel }: ServerCreateDialogProps) => {
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add a server</DialogTitle>
-          <DialogDescription>Add a custom server to login to</DialogDescription>
+          <DialogTitle>{t('servers.addServer')}</DialogTitle>
+          <DialogDescription>{t('servers.addCustomServerDesc')}</DialogDescription>
         </DialogHeader>
         <div className="grow space-y-2 py-2 pb-4">
-          <Label>Server URL</Label>
+          <Label>{t('servers.serverUrl')}</Label>
           <Input
             placeholder="https://us.colanode.com/config"
             value={url}

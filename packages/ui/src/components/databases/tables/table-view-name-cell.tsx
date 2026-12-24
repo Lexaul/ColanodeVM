@@ -5,6 +5,7 @@ import React, { Fragment } from 'react';
 import { RecordNode } from '@colanode/core';
 import { Link } from '@colanode/ui/components/ui/link';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface NameEditorProps {
   initialValue: string;
@@ -55,6 +56,7 @@ interface TableViewNameCellProps {
 }
 
 export const TableViewNameCell = ({ record }: TableViewNameCellProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const [isEditing, setIsEditing] = React.useState(false);
 
@@ -92,7 +94,7 @@ export const TableViewNameCell = ({ record }: TableViewNameCellProps) => {
             {hasName ? (
               <span className="truncate">{record.name}</span>
             ) : (
-              <span className="text-muted-foreground">Unnamed</span>
+              <span className="text-muted-foreground">{t('common.unnamed')}</span>
             )}
           </div>
           <Link
@@ -101,7 +103,7 @@ export const TableViewNameCell = ({ record }: TableViewNameCellProps) => {
             params={{ modalNodeId: record.id }}
             className="absolute right-2 flex h-6 cursor-pointer flex-row items-center gap-1 rounded-md border p-1 text-sm text-muted-foreground opacity-0 hover:bg-accent group-hover:opacity-100"
           >
-            <SquareArrowOutUpRight className="mr-1 size-4" /> <p>Open</p>
+            <SquareArrowOutUpRight className="mr-1 size-4" /> <p>{t('common.open')}</p>
           </Link>
         </Fragment>
       )}

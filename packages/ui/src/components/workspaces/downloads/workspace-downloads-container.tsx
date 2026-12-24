@@ -5,11 +5,13 @@ import { Container } from '@colanode/ui/components/layouts/containers/container'
 import { Separator } from '@colanode/ui/components/ui/separator';
 import { WorkspaceDownloadFile } from '@colanode/ui/components/workspaces/downloads/workspace-download-file';
 import { WorkspaceDownloadsBreadcrumb } from '@colanode/ui/components/workspaces/downloads/workspace-downloads-breadcrumb';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 
 const DOWNLOADS_PER_PAGE = 100;
 
 export const WorkspaceDownloadsContainer = () => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
 
   const downloadsQuery = useLiveInfiniteQuery(
@@ -32,7 +34,7 @@ export const WorkspaceDownloadsContainer = () => {
       <div className="overflow-y-auto">
         <div className="max-w-4xl space-y-10">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight">Downloads</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">{t('navigation.downloads')}</h2>
             <Separator className="mt-3" />
           </div>
           <div className="space-y-4 w-full">

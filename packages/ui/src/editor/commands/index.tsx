@@ -36,3 +36,38 @@ export {
   DatabaseCommand,
   DatabaseInlineCommand,
 };
+
+const COMMAND_KEY_MAP: Record<string, { nameKey: string; descriptionKey: string }> = {
+  blockquote: { nameKey: 'editor.commands.blockquote', descriptionKey: 'editor.commands.blockquoteDesc' },
+  'bullet-list': { nameKey: 'editor.commands.bulletList', descriptionKey: 'editor.commands.bulletListDesc' },
+  'code-block': { nameKey: 'editor.commands.code', descriptionKey: 'editor.commands.codeDesc' },
+  'database-inline': { nameKey: 'editor.commands.databaseInline', descriptionKey: 'editor.commands.databaseInlineDesc' },
+  database: { nameKey: 'editor.commands.database', descriptionKey: 'editor.commands.databaseDesc' },
+  divider: { nameKey: 'editor.commands.divider', descriptionKey: 'editor.commands.dividerDesc' },
+  file: { nameKey: 'editor.commands.file', descriptionKey: 'editor.commands.fileDesc' },
+  folder: { nameKey: 'editor.commands.folder', descriptionKey: 'editor.commands.folderDesc' },
+  heading1: { nameKey: 'editor.commands.heading1', descriptionKey: 'editor.commands.heading1Desc' },
+  heading2: { nameKey: 'editor.commands.heading2', descriptionKey: 'editor.commands.heading2Desc' },
+  heading3: { nameKey: 'editor.commands.heading3', descriptionKey: 'editor.commands.heading3Desc' },
+  'ordered-list': { nameKey: 'editor.commands.orderedList', descriptionKey: 'editor.commands.orderedListDesc' },
+  page: { nameKey: 'editor.commands.page', descriptionKey: 'editor.commands.pageDesc' },
+  paragraph: { nameKey: 'editor.commands.paragraph', descriptionKey: 'editor.commands.paragraphDesc' },
+  table: { nameKey: 'editor.commands.table', descriptionKey: 'editor.commands.tableDesc' },
+  todo: { nameKey: 'editor.commands.todo', descriptionKey: 'editor.commands.todoDesc' },
+};
+
+export const getCommandLabel = (
+  command: EditorCommand,
+  t: (key: string) => string
+): string => {
+  const mapped = COMMAND_KEY_MAP[command.key];
+  return mapped ? t(mapped.nameKey) : command.name;
+};
+
+export const getCommandDescription = (
+  command: EditorCommand,
+  t: (key: string) => string
+): string => {
+  const mapped = COMMAND_KEY_MAP[command.key];
+  return mapped ? t(mapped.descriptionKey) : command.description;
+};

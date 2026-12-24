@@ -19,6 +19,7 @@ import { useDatabase } from '@colanode/ui/contexts/database';
 import { useDatabaseView } from '@colanode/ui/contexts/database-view';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { useLiveQuery } from '@colanode/ui/hooks/use-live-query';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface CalendarViewNoValueCountProps {
   field: FieldAttributes;
@@ -27,6 +28,7 @@ interface CalendarViewNoValueCountProps {
 export const CalendarViewNoValueCount = ({
   field,
 }: CalendarViewNoValueCountProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const database = useDatabase();
   const view = useDatabaseView();
@@ -62,7 +64,7 @@ export const CalendarViewNoValueCount = ({
           role="presentation"
         >
           <CircleDashed className="size-4" />
-          <p>No {field.name}</p>
+          <p>{t('databases.noValue', { field: field.name })}</p>
           <p>({noValueCount.toLocaleString()})</p>
         </div>
       </DialogTrigger>

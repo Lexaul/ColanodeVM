@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@colanode/ui/components/ui/dialog';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 
 interface PageCreateDialogProps {
@@ -29,6 +30,7 @@ export const PageCreateDialog = ({
   onOpenChange,
 }: PageCreateDialogProps) => {
   const workspace = useWorkspace();
+  const { t } = useI18n();
   const navigate = useNavigate({ from: '/workspace/$userId' });
   const { mutate } = useMutation({
     mutationFn: async (values: PageFormValues) => {
@@ -71,17 +73,15 @@ export const PageCreateDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create page</DialogTitle>
-          <DialogDescription>
-            Create a new page to collaborate with your peers
-          </DialogDescription>
+          <DialogTitle>{t('pages.createPage')}</DialogTitle>
+          <DialogDescription>{t('pages.createPageDesc')}</DialogDescription>
         </DialogHeader>
         <PageForm
           id={generateId(IdType.Page)}
           values={{
             name: '',
           }}
-          submitText="Create"
+          submitText={t('common.create')}
           onCancel={() => {
             onOpenChange(false);
           }}

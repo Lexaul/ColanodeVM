@@ -8,12 +8,14 @@ import { Separator } from '@colanode/ui/components/ui/separator';
 import { WorkspaceUserInvite } from '@colanode/ui/components/workspaces/workspace-user-invite';
 import { WorkspaceUserRoleDropdown } from '@colanode/ui/components/workspaces/workspace-user-role-dropdown';
 import { WorkspaceUsersBreadcrumb } from '@colanode/ui/components/workspaces/workspace-users-breadcrumb';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 
 const USERS_PER_PAGE = 50;
 
 export const WorkspaceUsersContainer = () => {
   const workspace = useWorkspace();
+  const { t } = useI18n();
   const canEditUsers = workspace.role === 'owner' || workspace.role === 'admin';
 
   const usersQuery = useLiveInfiniteQuery(
@@ -37,7 +39,9 @@ export const WorkspaceUsersContainer = () => {
         {canEditUsers && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-2xl font-semibold tracking-tight">Invite</h2>
+              <h2 className="text-2xl font-semibold tracking-tight">
+                {t('workspaces.invite')}
+              </h2>
               <Separator className="mt-3" />
             </div>
             <WorkspaceUserInvite />
@@ -46,15 +50,17 @@ export const WorkspaceUsersContainer = () => {
 
         <div className="space-y-6">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight">Users</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">
+              {t('navigation.users')}
+            </h2>
             <p className="text-sm text-muted-foreground mt-1">
-              The list of all users on the workspace
+              {t('workspaces.usersListDesc')}
             </p>
             <Separator className="mt-3" />
           </div>
           <div className="flex flex-col gap-3">
             {users.map((user) => {
-              const name: string = user.name ?? 'Unknown';
+              const name: string = user.name ?? t('common.unknown');
               const email: string = user.email ?? ' ';
               const avatar: string | null | undefined = user.avatar;
               const role: WorkspaceRole = user.role;

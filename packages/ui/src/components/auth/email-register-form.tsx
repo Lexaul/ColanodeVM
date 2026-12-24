@@ -10,6 +10,7 @@ import {
 } from '@colanode/ui/components/ui/field';
 import { Input } from '@colanode/ui/components/ui/input';
 import { Spinner } from '@colanode/ui/components/ui/spinner';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 const formSchema = z
   .object({
@@ -37,6 +38,7 @@ interface RegisterFormProps {
 }
 
 export const RegisterForm = ({ isPending, onSubmit }: RegisterFormProps) => {
+  const { t } = useI18n();
   const form = useForm({
     defaultValues: {
       name: '',
@@ -67,7 +69,7 @@ export const RegisterForm = ({ isPending, onSubmit }: RegisterFormProps) => {
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
             <Field data-invalid={isInvalid}>
-              <FieldLabel htmlFor={field.name}>Name</FieldLabel>
+              <FieldLabel htmlFor={field.name}>{t('common.name')}</FieldLabel>
               <Input
                 id={field.name}
                 name={field.name}
@@ -90,7 +92,7 @@ export const RegisterForm = ({ isPending, onSubmit }: RegisterFormProps) => {
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
             <Field data-invalid={isInvalid}>
-              <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+              <FieldLabel htmlFor={field.name}>{t('common.email')}</FieldLabel>
               <Input
                 id={field.name}
                 name={field.name}
@@ -113,7 +115,7 @@ export const RegisterForm = ({ isPending, onSubmit }: RegisterFormProps) => {
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
             <Field data-invalid={isInvalid}>
-              <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+              <FieldLabel htmlFor={field.name}>{t('auth.password')}</FieldLabel>
               <Input
                 id={field.name}
                 name={field.name}
@@ -137,7 +139,7 @@ export const RegisterForm = ({ isPending, onSubmit }: RegisterFormProps) => {
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
             <Field data-invalid={isInvalid}>
-              <FieldLabel htmlFor={field.name}>Confirm Password</FieldLabel>
+              <FieldLabel htmlFor={field.name}>{t('auth.confirmPassword')}</FieldLabel>
               <Input
                 id={field.name}
                 name={field.name}

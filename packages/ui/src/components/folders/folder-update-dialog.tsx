@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@colanode/ui/components/ui/dialog';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 
 interface FolderUpdateDialogProps {
@@ -26,6 +27,7 @@ export const FolderUpdateDialog = ({
   open,
   onOpenChange,
 }: FolderUpdateDialogProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const canEdit = hasNodeRole(role, 'editor');
 
@@ -51,8 +53,8 @@ export const FolderUpdateDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Update folder</DialogTitle>
-          <DialogDescription>Update the folder name and icon</DialogDescription>
+          <DialogTitle>{t('folders.updateFolder')}</DialogTitle>
+          <DialogDescription>{t('folders.updateFolderDesc')}</DialogDescription>
         </DialogHeader>
         <FolderForm
           id={folder.id}
@@ -60,7 +62,7 @@ export const FolderUpdateDialog = ({
             name: folder.name,
             avatar: folder.avatar,
           }}
-          submitText="Update"
+          submitText={t('common.update')}
           readOnly={!canEdit}
           onCancel={() => {
             onOpenChange(false);

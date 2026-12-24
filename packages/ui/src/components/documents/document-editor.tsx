@@ -88,6 +88,7 @@ import {
   Markdown,
 } from '@colanode/ui/editor/extensions';
 import { ToolbarMenu, ActionMenu } from '@colanode/ui/editor/menus';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface DocumentEditorProps {
   node: LocalNode;
@@ -193,6 +194,7 @@ export const DocumentEditor = ({
   canEdit,
   autoFocus,
 }: DocumentEditorProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
 
   const hasPendingChanges = useRef(false);
@@ -280,7 +282,7 @@ export const DocumentEditor = ({
         ListKeymapExtension,
         OrderedListNode,
         PlaceholderExtension.configure({
-          message: "Write something or '/' for commands",
+          message: t('editor.placeholder'),
         }),
         TaskListNode,
         TaskItemNode,

@@ -10,6 +10,7 @@ import {
   AlertDialogTitle,
 } from '@colanode/ui/components/ui/alert-dialog';
 import { Button } from '@colanode/ui/components/ui/button';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 
 interface NodeDeleteDialogProps {
@@ -28,6 +29,7 @@ export const NodeDeleteDialog = ({
   onOpenChange,
 }: NodeDeleteDialogProps) => {
   const workspace = useWorkspace();
+  const { t } = useI18n();
   const router = useRouter();
 
   // if the current node is opened in a modal we just navigate to the node route
@@ -74,9 +76,9 @@ export const NodeDeleteDialog = ({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
           <Button variant="destructive" onClick={handleDelete}>
-            Delete
+            {t('common.delete')}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

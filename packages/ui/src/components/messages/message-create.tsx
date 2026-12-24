@@ -27,12 +27,14 @@ import { useConversation } from '@colanode/ui/contexts/conversation';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { useMutation } from '@colanode/ui/hooks/use-mutation';
 import { openFileDialog } from '@colanode/ui/lib/files';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 export interface MessageCreateRefProps {
   setReplyTo: (replyTo: LocalMessageNode) => void;
 }
 
 export const MessageCreate = forwardRef<MessageCreateRefProps>((_, ref) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const conversation = useConversation();
 
@@ -137,13 +139,13 @@ export const MessageCreate = forwardRef<MessageCreateRefProps>((_, ref) => {
               <DropdownMenuItem disabled={true}>
                 <div className="flex flex-row items-center gap-2 text-sm">
                   <Search className="size-4" />
-                  <span>Browse</span>
+                  <span>{t('chatChannels.browse')}</span>
                 </div>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={handleUploadClick}>
                 <div className="flex cursor-pointer flex-row items-center gap-2 text-sm">
                   <Upload className="size-4" />
-                  <span>Upload</span>
+                  <span>{t('common.upload')}</span>
                 </div>
               </DropdownMenuItem>
             </DropdownMenuContent>

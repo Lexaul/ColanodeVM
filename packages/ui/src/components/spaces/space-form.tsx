@@ -15,6 +15,7 @@ import {
 } from '@colanode/ui/components/ui/field';
 import { Input } from '@colanode/ui/components/ui/input';
 import { Textarea } from '@colanode/ui/components/ui/textarea';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useIsMobile } from '@colanode/ui/hooks/use-is-mobile';
 import { cn } from '@colanode/ui/lib/utils';
 
@@ -48,6 +49,7 @@ export const SpaceForm = ({
   readOnly = false,
 }: SpaceFormProps) => {
   const id = useRef(generateId(IdType.Space));
+  const { t } = useI18n();
   const isMobile = useIsMobile();
 
   const form = useForm({
@@ -89,7 +91,7 @@ export const SpaceForm = ({
             <div className="group relative cursor-pointer">
               <Avatar
                 id={id.current}
-                name={name.length > 0 ? name : 'New space'}
+                name={name.length > 0 ? name : t('spaces.newSpace')}
                 avatar={avatar}
                 className={isMobile ? 'size-24' : 'size-32'}
               />
@@ -116,7 +118,9 @@ export const SpaceForm = ({
                   field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid} className="flex-1">
-                    <FieldLabel htmlFor={field.name}>Name *</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>
+                      {t('common.nameRequired')}
+                    </FieldLabel>
                     <Input
                       id={field.name}
                       name={field.name}
@@ -125,7 +129,7 @@ export const SpaceForm = ({
                       onChange={(e) => field.handleChange(e.target.value)}
                       aria-invalid={isInvalid}
                       readOnly={readOnly}
-                      placeholder="Name"
+                      placeholder={t('common.name')}
                     />
                     {isInvalid && (
                       <FieldError errors={field.state.meta.errors} />
@@ -141,7 +145,9 @@ export const SpaceForm = ({
                   field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid}>
-                    <FieldLabel htmlFor={field.name}>Description</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>
+                      {t('common.description')}
+                    </FieldLabel>
                     <Textarea
                       id={field.name}
                       name={field.name}
@@ -150,7 +156,7 @@ export const SpaceForm = ({
                       onChange={(e) => field.handleChange(e.target.value)}
                       aria-invalid={isInvalid}
                       readOnly={readOnly}
-                      placeholder="Write a short description about the space"
+                      placeholder={t('spaces.descriptionPlaceholder')}
                     />
                     {isInvalid && (
                       <FieldError errors={field.state.meta.errors} />
@@ -172,7 +178,7 @@ export const SpaceForm = ({
                 onCancel();
               }}
             >
-              Cancel
+              {t('common.cancel')}
             </Button>
           )}
 

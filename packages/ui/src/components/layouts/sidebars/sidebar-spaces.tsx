@@ -4,10 +4,12 @@ import { LocalSpaceNode } from '@colanode/client/types';
 import { SidebarHeader } from '@colanode/ui/components/layouts/sidebars/sidebar-header';
 import { SpaceCreateButton } from '@colanode/ui/components/spaces/space-create-button';
 import { SpaceSidebarItem } from '@colanode/ui/components/spaces/space-sidebar-item';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 
 export const SidebarSpaces = () => {
   const workspace = useWorkspace();
+  const { t } = useI18n();
   const canCreateSpace =
     workspace.role !== 'guest' && workspace.role !== 'none';
 
@@ -25,7 +27,7 @@ export const SidebarSpaces = () => {
   return (
     <div className="flex flex-col group/sidebar h-full px-2">
       <SidebarHeader
-        title="Spaces"
+        title={t('navigation.spaces')}
         actions={canCreateSpace && <SpaceCreateButton />}
       />
       <div className="flex w-full min-w-0 flex-col gap-1">

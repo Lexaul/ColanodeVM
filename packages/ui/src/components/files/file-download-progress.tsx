@@ -3,6 +3,7 @@ import type { MouseEvent } from 'react';
 
 import { Button } from '@colanode/ui/components/ui/button';
 import { Spinner } from '@colanode/ui/components/ui/spinner';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface FileDownloadProgressProps {
   progress: number;
@@ -17,6 +18,7 @@ export const FileDownloadProgress = ({
   onRetry,
   isRetrying,
 }: FileDownloadProgressProps) => {
+  const { t } = useI18n();
   const showProgress = progress > 0;
 
   return (
@@ -30,7 +32,7 @@ export const FileDownloadProgress = ({
         </div>
         <div className="text-center">
           <p className="text-sm font-medium text-muted-foreground">
-            Downloading file
+            {t('files.downloadingFile')}
           </p>
           {showProgress && (
             <p className="mt-1 text-xs text-muted-foreground">
@@ -53,7 +55,7 @@ export const FileDownloadProgress = ({
             disabled={isRetrying}
           >
             <RefreshCw className="size-3" />
-            重新載入
+            {t('common.reload')}
           </Button>
         )}
       </div>

@@ -14,11 +14,13 @@ import {
   DropdownMenuTrigger,
 } from '@colanode/ui/components/ui/dropdown-menu';
 import { UnreadBadge } from '@colanode/ui/components/ui/unread-badge';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useRadar } from '@colanode/ui/contexts/radar';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 
 export const SidebarMenuHeader = () => {
   const workspace = useWorkspace();
+  const { t } = useI18n();
   const radar = useRadar();
   const navigate = useNavigate();
 
@@ -77,7 +79,7 @@ export const SidebarMenuHeader = () => {
         side="right"
         sideOffset={4}
       >
-        <DropdownMenuLabel className="mb-1">Workspaces</DropdownMenuLabel>
+        <DropdownMenuLabel className="mb-1">{t('navigation.workspaces')}</DropdownMenuLabel>
         {workspaces.map((workspaceItem) => {
           const workspaceUnreadState = radar.getWorkspaceState(
             workspaceItem.userId
@@ -127,7 +129,7 @@ export const SidebarMenuHeader = () => {
           }}
         >
           <Plus className="size-4" />
-          <p className="font-medium">Create workspace</p>
+          <p className="font-medium">{t('navigation.createWorkspace')}</p>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

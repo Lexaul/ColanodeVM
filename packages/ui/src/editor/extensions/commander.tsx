@@ -30,6 +30,8 @@ import {
   ScrollBar,
 } from '@colanode/ui/components/ui/scroll-area';
 import { updateScrollView } from '@colanode/ui/lib/utils';
+import { useI18n } from '@colanode/ui/contexts/i18n';
+import { getCommandDescription, getCommandLabel } from '@colanode/ui/editor/commands';
 
 interface CommanderOptions {
   commands: EditorCommand[];
@@ -69,6 +71,7 @@ const CommandList = ({
   range: Range;
   props: SuggestionProps<EditorCommand>;
 }) => {
+  const { t } = useI18n();
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   const { refs, floatingStyles, update } = useFloating({
@@ -174,9 +177,9 @@ const CommandList = ({
                       <item.icon className="size-4 text-foreground" />
                     </div>
                     <div className="flex-1">
-                      <p className="font-medium">{item.name}</p>
+                      <p className="font-medium">{getCommandLabel(item, t)}</p>
                       <p className="text-sm text-muted-foreground">
-                        {item.description}
+                        {getCommandDescription(item, t)}
                       </p>
                     </div>
                   </button>

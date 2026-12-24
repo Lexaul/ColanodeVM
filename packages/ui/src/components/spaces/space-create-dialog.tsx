@@ -14,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@colanode/ui/components/ui/dialog';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 
 interface SpaceCreateDialogProps {
@@ -26,6 +27,7 @@ export const SpaceCreateDialog = ({
   onOpenChange,
 }: SpaceCreateDialogProps) => {
   const workspace = useWorkspace();
+  const { t } = useI18n();
 
   const { mutate } = useMutation({
     mutationFn: async (values: SpaceFormValues) => {
@@ -82,14 +84,12 @@ export const SpaceCreateDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-xl max-w-full">
         <DialogHeader>
-          <DialogTitle>Create space</DialogTitle>
-          <DialogDescription>
-            Create a new space to collaborate with your peers
-          </DialogDescription>
+          <DialogTitle>{t('spaces.createSpace')}</DialogTitle>
+          <DialogDescription>{t('spaces.createSpaceDesc')}</DialogDescription>
         </DialogHeader>
         <SpaceForm
           onSubmit={(values) => mutate(values)}
-          submitText="Create"
+          submitText={t('common.create')}
           onCancel={() => onOpenChange(false)}
         />
       </DialogContent>

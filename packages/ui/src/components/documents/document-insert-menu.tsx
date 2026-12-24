@@ -13,6 +13,8 @@ import {
 import { useDocumentEditorRegistry } from '@colanode/ui/contexts/document-editor';
 import { useI18n } from '@colanode/ui/contexts/i18n';
 import {
+  getCommandDescription,
+  getCommandLabel,
   BlockquoteCommand,
   BulletListCommand,
   CodeBlockCommand,
@@ -179,10 +181,10 @@ export const DocumentInsertMenu = () => {
                   <Icon className="size-4 shrink-0 text-muted-foreground" />
                   <div className="min-w-0">
                     <div className="text-sm font-medium leading-tight">
-                      {command.name}
+                      {getCommandLabel(command, t)}
                     </div>
                     <div className="text-xs text-muted-foreground truncate">
-                      {command.description}
+                      {getCommandDescription(command, t)}
                     </div>
                   </div>
                 </DropdownMenuItem>

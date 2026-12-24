@@ -84,13 +84,19 @@ const interpolate = (
   });
 };
 
-export const downloadLocaleTemplate = () => {
-  const content = JSON.stringify(enMessages, null, 2);
+export const downloadLocaleTemplate = (locale: LocaleCode = 'en') => {
+  const safeLocale: LocaleCode = Object.prototype.hasOwnProperty.call(
+    MESSAGES,
+    locale
+  )
+    ? locale
+    : 'en';
+  const content = JSON.stringify(MESSAGES[safeLocale], null, 2);
   const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'en.json';
+  link.download = `${safeLocale}.json`;
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -103,6 +109,8 @@ interface I18nContextValue {
   t: (key: string, vars?: Record<string, string | number>) => string;
 }
 
+const I18nProvidedContext = createContext<boolean>(false);
+
 const I18nContext = createContext<I18nContextValue>({
   locale: 'en',
   setLocale: () => {},
@@ -113,6 +121,15 @@ const I18nContext = createContext<I18nContextValue>({
 });
 
 export const I18nProvider = ({ children }: { children: ReactNode }) => {
+  const hasParentProvider = useContext(I18nProvidedContext);
+  if (hasParentProvider) {
+    return <>{children}</>;
+  }
+
+  return <I18nProviderInner>{children}</I18nProviderInner>;
+};
+
+const I18nProviderInner = ({ children }: { children: ReactNode }) => {
   const [locale, setLocaleState] = useState<LocaleCode>(() =>
     readStoredLocale()
   );
@@ -147,7 +164,11 @@ export const I18nProvider = ({ children }: { children: ReactNode }) => {
     [locale, setLocale, t]
   );
 
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+  return (
+    <I18nProvidedContext.Provider value={true}>
+      <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
+    </I18nProvidedContext.Provider>
+  );
 };
 
 export const useI18n = () => {

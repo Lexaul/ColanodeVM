@@ -23,6 +23,7 @@ import {
   ScrollBar,
 } from '@colanode/ui/components/ui/scroll-area';
 import { cn } from '@colanode/ui/lib/utils';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface FieldTypeOption {
   name: string;
@@ -31,63 +32,63 @@ interface FieldTypeOption {
 
 const fieldTypes: FieldTypeOption[] = [
   {
-    name: 'Boolean',
+    name: 'databases.fieldTypes.boolean',
     type: 'boolean',
   },
   {
-    name: 'Collaborator',
+    name: 'databases.fieldTypes.collaborator',
     type: 'collaborator',
   },
   {
-    name: 'Created Date & Time',
+    name: 'databases.fieldTypes.createdAt',
     type: 'created_at',
   },
   {
-    name: 'Created by user',
+    name: 'databases.fieldTypes.createdBy',
     type: 'created_by',
   },
   {
-    name: 'Date',
+    name: 'databases.fieldTypes.date',
     type: 'date',
   },
   {
-    name: 'Email',
+    name: 'databases.fieldTypes.email',
     type: 'email',
   },
   {
-    name: 'Multi Select',
+    name: 'databases.fieldTypes.multiSelect',
     type: 'multi_select',
   },
   {
-    name: 'Number',
+    name: 'databases.fieldTypes.number',
     type: 'number',
   },
   {
-    name: 'Phone',
+    name: 'databases.fieldTypes.phone',
     type: 'phone',
   },
   {
-    name: 'Select',
+    name: 'databases.fieldTypes.select',
     type: 'select',
   },
   {
-    name: 'Relation',
+    name: 'databases.fieldTypes.relation',
     type: 'relation',
   },
   {
-    name: 'Text',
+    name: 'databases.fieldTypes.text',
     type: 'text',
   },
   {
-    name: 'Url',
+    name: 'databases.fieldTypes.url',
     type: 'url',
   },
   {
-    name: 'Last Updated Date & Time',
+    name: 'databases.fieldTypes.updatedAt',
     type: 'updated_at',
   },
   {
-    name: 'Last Updated By',
+    name: 'databases.fieldTypes.updatedBy',
     type: 'updated_by',
   },
 ];
@@ -103,6 +104,7 @@ export const FieldTypeSelect = ({
   onChange,
   types,
 }: FieldTypeSelectProps) => {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const filteredFieldTypes = fieldTypes.filter((fieldType) =>
     types ? types.includes(fieldType.type) : true
@@ -129,8 +131,8 @@ export const FieldTypeSelect = ({
       </PopoverTrigger>
       <PopoverContent className="w-96 p-1 overflow-hidden">
         <Command className="min-h-min">
-          <CommandInput placeholder="Search field types..." className="h-9" />
-          <CommandEmpty>No field type found.</CommandEmpty>
+          <CommandInput placeholder={t('databases.searchFieldTypes')} className="h-9" />
+          <CommandEmpty>{t('databases.noFieldTypeFound')}</CommandEmpty>
           <ScrollArea className="h-80">
             <ScrollViewport>
               <CommandList className="max-h-none overflow-hidden">
@@ -138,7 +140,7 @@ export const FieldTypeSelect = ({
                   {filteredFieldTypes.map((fieldType) => (
                     <CommandItem
                       key={fieldType.type}
-                      value={`${fieldType.type} - ${fieldType.name}`}
+                      value={`${fieldType.type} - ${t(fieldType.name)}`}
                       onSelect={() => {
                         onChange(fieldType.type);
                         setOpen(false);
@@ -149,7 +151,7 @@ export const FieldTypeSelect = ({
                           type={fieldType.type}
                           className="size-4 text-foreground"
                         />
-                        <p>{fieldType.name}</p>
+                        <p>{t(fieldType.name)}</p>
                         <Check
                           className={cn(
                             'ml-auto size-4',

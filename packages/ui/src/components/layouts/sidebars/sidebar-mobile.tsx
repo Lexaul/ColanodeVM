@@ -4,6 +4,7 @@ import { Menu } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { Sidebar } from '@colanode/ui/components/layouts/sidebars/sidebar';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import {
   Sheet,
   SheetContent,
@@ -13,6 +14,7 @@ import {
 } from '@colanode/ui/components/ui/sheet';
 
 export const SidebarMobile = () => {
+  const { t } = useI18n();
   const location = useLocation();
   const [open, setOpen] = useState(false);
 
@@ -23,11 +25,11 @@ export const SidebarMobile = () => {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <VisuallyHidden>
-        <SheetTitle>Sidebar</SheetTitle>
-        <SheetDescription>Colanode sidebar for mobile devices</SheetDescription>
+        <SheetTitle>{t('navigation.sidebar')}</SheetTitle>
+        <SheetDescription>{t('navigation.mobileSidebarDesc')}</SheetDescription>
       </VisuallyHidden>
       <SheetTrigger asChild>
-        <button className="px-2 outline-none" aria-label="Open sidebar">
+        <button className="px-2 outline-none" aria-label={t('navigation.openSidebar')}>
           <Menu className="size-4 text-muted-foreground" />
         </button>
       </SheetTrigger>

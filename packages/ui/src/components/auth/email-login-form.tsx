@@ -11,6 +11,7 @@ import {
 } from '@colanode/ui/components/ui/field';
 import { Input } from '@colanode/ui/components/ui/input';
 import { Spinner } from '@colanode/ui/components/ui/spinner';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 const formSchema = z.object({
   email: z.string().min(2).email(),
@@ -23,6 +24,7 @@ interface LoginFormProps {
 }
 
 export const LoginForm = ({ isPending, onSubmit }: LoginFormProps) => {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const form = useForm({
     defaultValues: {
@@ -52,7 +54,7 @@ export const LoginForm = ({ isPending, onSubmit }: LoginFormProps) => {
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
             <Field data-invalid={isInvalid}>
-              <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+              <FieldLabel htmlFor={field.name}>{t('common.email')}</FieldLabel>
               <Input
                 id={field.name}
                 name={field.name}
@@ -76,7 +78,7 @@ export const LoginForm = ({ isPending, onSubmit }: LoginFormProps) => {
           return (
             <Field data-invalid={isInvalid}>
               <div className="flex flex-row gap-2 items-center">
-                <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                <FieldLabel htmlFor={field.name}>{t('auth.password')}</FieldLabel>
                 <p
                   className="text-xs text-muted-foreground cursor-pointer hover:underline w-full text-right"
                   onClick={() => {

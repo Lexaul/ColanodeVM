@@ -6,6 +6,7 @@ import { NodeRole, hasNodeRole } from '@colanode/core';
 import { NodeCollaboratorAudit } from '@colanode/ui/components/collaborators/node-collaborator-audit';
 import { NodeDeleteDialog } from '@colanode/ui/components/nodes/node-delete-dialog';
 import { PageUpdateDialog } from '@colanode/ui/components/pages/page-update-dialog';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +22,7 @@ interface PageSettingsProps {
 }
 
 export const PageSettings = ({ page, role }: PageSettingsProps) => {
+  const { t } = useI18n();
   const [showUpdateDialog, setShowUpdateDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteModal] = useState(false);
 
@@ -75,7 +77,7 @@ export const PageSettings = ({ page, role }: PageSettingsProps) => {
             disabled={!canEdit}
           >
             <LetterText className="size-4" />
-            Rename
+            {t('common.rename')}
           </DropdownMenuItem>
           <DropdownMenuItem
             className="flex items-center gap-2 cursor-pointer"
@@ -89,21 +91,21 @@ export const PageSettings = ({ page, role }: PageSettingsProps) => {
             }}
           >
             <Image className="size-4" />
-            Update icon
+            {t('common.updateIcon')}
           </DropdownMenuItem>
           <DropdownMenuItem
             className="flex items-center gap-2 cursor-pointer"
             disabled
           >
             <Copy className="size-4" />
-            Duplicate
+            {t('common.duplicate')}
           </DropdownMenuItem>
           <DropdownMenuItem
             className="flex items-center gap-2 cursor-pointer"
             onClick={handleExportPdf}
           >
             <FileDown className="size-4" />
-            Export as PDF
+            {t('common.exportPdf')}
           </DropdownMenuItem>
           <DropdownMenuItem
             className="flex items-center gap-2 cursor-pointer"
@@ -117,10 +119,10 @@ export const PageSettings = ({ page, role }: PageSettingsProps) => {
             disabled={!canDelete}
           >
             <Trash2 className="size-4" />
-            Delete
+            {t('common.delete')}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuLabel>Created by</DropdownMenuLabel>
+          <DropdownMenuLabel>{t('common.createdBy')}</DropdownMenuLabel>
           <DropdownMenuItem>
             <NodeCollaboratorAudit
               collaboratorId={page.createdBy}
@@ -130,7 +132,7 @@ export const PageSettings = ({ page, role }: PageSettingsProps) => {
           {page.updatedBy && page.updatedAt && (
             <Fragment>
               <DropdownMenuSeparator />
-              <DropdownMenuLabel>Last updated by</DropdownMenuLabel>
+              <DropdownMenuLabel>{t('common.lastUpdatedBy')}</DropdownMenuLabel>
               <DropdownMenuItem>
                 <NodeCollaboratorAudit
                   collaboratorId={page.updatedBy}
@@ -143,8 +145,8 @@ export const PageSettings = ({ page, role }: PageSettingsProps) => {
       </DropdownMenu>
       <NodeDeleteDialog
         id={page.id}
-        title="Are you sure you want delete this page?"
-        description="This action cannot be undone. This page will no longer be accessible by you or others you've shared it with."
+        title={t('pages.deleteConfirmTitle')}
+        description={t('pages.deleteConfirmDesc')}
         open={showDeleteDialog}
         onOpenChange={setShowDeleteModal}
       />

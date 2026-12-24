@@ -18,6 +18,7 @@ import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { selectOptionColors } from '@colanode/ui/lib/databases';
 import { applyNodeTransaction } from '@colanode/ui/lib/nodes';
 import { cn } from '@colanode/ui/lib/utils';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface SelectOptionSettingsPopoverProps {
   fieldId: string;
@@ -28,6 +29,7 @@ export const SelectOptionSettingsPopover = ({
   fieldId,
   option,
 }: SelectOptionSettingsPopoverProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const database = useDatabase();
 
@@ -131,7 +133,7 @@ export const SelectOptionSettingsPopover = ({
             />
           </div>
           <Separator className="my-1" />
-          <Label>Color</Label>
+          <Label>{t('databases.color')}</Label>
           {selectOptionColors.map((color) => {
             return (
               <div
@@ -155,7 +157,7 @@ export const SelectOptionSettingsPopover = ({
             }}
           >
             <Trash2 className="size-4" />
-            <span>Delete option</span>
+            <span>{t('databases.deleteOption')}</span>
           </div>
         </PopoverContent>
       </Popover>

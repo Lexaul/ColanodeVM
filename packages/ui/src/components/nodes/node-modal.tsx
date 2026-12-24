@@ -8,11 +8,13 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@colanode/ui/components/ui/dialog';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface NodeModalProps {
   nodeId: string;
 }
 export const NodeModal = ({ nodeId }: NodeModalProps) => {
+  const { t } = useI18n();
   const navigate = useNavigate();
 
   return (
@@ -33,7 +35,7 @@ export const NodeModal = ({ nodeId }: NodeModalProps) => {
         showCloseButton={false}
       >
         <VisuallyHidden>
-          <DialogTitle>Modal</DialogTitle>
+          <DialogTitle>{t('nodes.modal')}</DialogTitle>
           <DialogDescription>
             This is a modal window. It is used to display a node in a modal
             window.

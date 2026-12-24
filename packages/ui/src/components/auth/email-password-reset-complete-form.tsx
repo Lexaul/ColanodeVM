@@ -11,6 +11,7 @@ import {
 import { Input } from '@colanode/ui/components/ui/input';
 import { Spinner } from '@colanode/ui/components/ui/spinner';
 import { useCountdown } from '@colanode/ui/hooks/use-countdown';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 const formSchema = z
   .object({
@@ -42,6 +43,7 @@ export const PasswordResetCompleteForm = ({
   isPending,
   onSubmit,
 }: PasswordResetCompleteFormProps) => {
+  const { t } = useI18n();
   const form = useForm({
     defaultValues: {
       otp: '',
@@ -73,7 +75,7 @@ export const PasswordResetCompleteForm = ({
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
             <Field data-invalid={isInvalid}>
-              <FieldLabel htmlFor={field.name}>New Password</FieldLabel>
+              <FieldLabel htmlFor={field.name}>{t('auth.newPassword')}</FieldLabel>
               <Input
                 id={field.name}
                 name={field.name}
@@ -97,7 +99,7 @@ export const PasswordResetCompleteForm = ({
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
             <Field data-invalid={isInvalid}>
-              <FieldLabel htmlFor={field.name}>Confirm New Password</FieldLabel>
+              <FieldLabel htmlFor={field.name}>{t('auth.confirmNewPassword')}</FieldLabel>
               <Input
                 id={field.name}
                 name={field.name}
@@ -121,7 +123,7 @@ export const PasswordResetCompleteForm = ({
             field.state.meta.isTouched && !field.state.meta.isValid;
           return (
             <Field data-invalid={isInvalid}>
-              <FieldLabel htmlFor={field.name}>Code</FieldLabel>
+              <FieldLabel htmlFor={field.name}>{t('auth.code')}</FieldLabel>
               <Input
                 id={field.name}
                 name={field.name}

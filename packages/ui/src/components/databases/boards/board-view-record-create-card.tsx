@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { DatabaseViewFilterAttributes } from '@colanode/core';
 import { useDatabase } from '@colanode/ui/contexts/database';
 import { useDatabaseView } from '@colanode/ui/contexts/database-view';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface BoardViewRecordCreateCardProps {
   filters: DatabaseViewFilterAttributes[];
@@ -11,6 +12,7 @@ interface BoardViewRecordCreateCardProps {
 export const BoardViewRecordCreateCard = ({
   filters,
 }: BoardViewRecordCreateCardProps) => {
+  const { t } = useI18n();
   const database = useDatabase();
   const view = useDatabaseView();
 
@@ -25,7 +27,7 @@ export const BoardViewRecordCreateCard = ({
       onClick={() => view.createRecord(filters)}
     >
       <Plus className="size-4" />
-      <span className="text-sm">Add record</span>
+      <span className="text-sm">{t('databases.addRecord')}</span>
     </button>
   );
 };

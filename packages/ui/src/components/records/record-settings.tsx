@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@colanode/ui/components/ui/dropdown-menu';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 interface RecordSettingsProps {
   record: LocalRecordNode;
@@ -21,6 +22,7 @@ interface RecordSettingsProps {
 }
 
 export const RecordSettings = ({ record, role }: RecordSettingsProps) => {
+  const { t } = useI18n();
   const workspace = useWorkspace();
   const [showDeleteDialog, setShowDeleteModal] = useState(false);
   const canDelete =
@@ -37,7 +39,7 @@ export const RecordSettings = ({ record, role }: RecordSettingsProps) => {
           <DropdownMenuSeparator />
           <DropdownMenuItem className="flex items-center gap-2" disabled>
             <Copy className="size-4" />
-            Duplicate
+            {t('common.duplicate')}
           </DropdownMenuItem>
           <DropdownMenuItem
             className="flex items-center gap-2 cursor-pointer"
@@ -51,10 +53,10 @@ export const RecordSettings = ({ record, role }: RecordSettingsProps) => {
             disabled={!canDelete}
           >
             <Trash2 className="size-4" />
-            Delete
+            {t('common.delete')}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuLabel>Created by</DropdownMenuLabel>
+          <DropdownMenuLabel>{t('common.createdBy')}</DropdownMenuLabel>
           <DropdownMenuItem>
             <NodeCollaboratorAudit
               collaboratorId={record.createdBy}
@@ -64,7 +66,7 @@ export const RecordSettings = ({ record, role }: RecordSettingsProps) => {
           {record.updatedBy && record.updatedAt && (
             <Fragment>
               <DropdownMenuSeparator />
-              <DropdownMenuLabel>Last updated by</DropdownMenuLabel>
+              <DropdownMenuLabel>{t('common.lastUpdatedBy')}</DropdownMenuLabel>
               <DropdownMenuItem>
                 <NodeCollaboratorAudit
                   collaboratorId={record.updatedBy}
@@ -77,7 +79,7 @@ export const RecordSettings = ({ record, role }: RecordSettingsProps) => {
       </DropdownMenu>
       <NodeDeleteDialog
         id={record.id}
-        title="Are you sure you want delete this record?"
+        title={t('databases.deleteRecordConfirmTitle')}
         description="This action cannot be undone. This record will no longer be accessible by you or others you've shared it with."
         open={showDeleteDialog}
         onOpenChange={setShowDeleteModal}

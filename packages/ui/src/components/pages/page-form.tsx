@@ -7,6 +7,7 @@ import { AvatarPopover } from '@colanode/ui/components/avatars/avatar-popover';
 import { Button } from '@colanode/ui/components/ui/button';
 import { Field, FieldError } from '@colanode/ui/components/ui/field';
 import { Input } from '@colanode/ui/components/ui/input';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 
 const formSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters long.'),
@@ -32,6 +33,7 @@ export const PageForm = ({
   onSubmit,
   readOnly = false,
 }: PageFormProps) => {
+  const { t } = useI18n();
   const nameInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm({
@@ -99,7 +101,7 @@ export const PageForm = ({
                   onChange={(e) => field.handleChange(e.target.value)}
                   aria-invalid={isInvalid}
                   readOnly={readOnly}
-                  placeholder="Name"
+                  placeholder={t('common.name')}
                 />
                 {isInvalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
@@ -109,7 +111,7 @@ export const PageForm = ({
       </div>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={onCancel}>
-          Cancel
+          {t('common.cancel')}
         </Button>
         <Button type="submit" disabled={readOnly}>
           {submitText}

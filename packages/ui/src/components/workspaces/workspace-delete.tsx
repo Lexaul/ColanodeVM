@@ -15,11 +15,13 @@ import {
 } from '@colanode/ui/components/ui/alert-dialog';
 import { Button } from '@colanode/ui/components/ui/button';
 import { Spinner } from '@colanode/ui/components/ui/spinner';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { useMutation } from '@colanode/ui/hooks/use-mutation';
 
 export const WorkspaceDelete = () => {
   const workspace = useWorkspace();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const { mutate, isPending } = useMutation();
 
@@ -29,10 +31,9 @@ export const WorkspaceDelete = () => {
     <>
       <div className="flex items-center justify-between gap-6">
         <div className="flex-1 space-y-1">
-          <h3 className="font-semibold">Delete workspace</h3>
+          <h3 className="font-semibold">{t('workspaces.deleteWorkspace')}</h3>
           <p className="text-sm text-muted-foreground">
-            Once you delete a workspace, there is no going back. Please be
-            certain.
+            {t('workspaces.deleteWorkspaceWarning')}
           </p>
         </div>
         <div className="shrink-0">
@@ -43,7 +44,7 @@ export const WorkspaceDelete = () => {
             }}
             className="w-20"
           >
-            Delete
+            {t('common.delete')}
           </Button>
         </div>
       </div>
@@ -51,15 +52,14 @@ export const WorkspaceDelete = () => {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Are you sure you want delete this workspace?
+              {t('workspaces.deleteConfirmTitle')}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This workspace will no longer be
-              accessible by you or other users that are part of it.
+              {t('workspaces.deleteConfirmDesc')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
             <Button
               variant="destructive"
               disabled={isPending}
@@ -71,7 +71,7 @@ export const WorkspaceDelete = () => {
                   },
                   onSuccess() {
                     setShowDeleteModal(false);
-                    toast.success('Workspace was deleted successfully');
+                    toast.success(t('workspaces.workspaceDeleted'));
 
                     const nextWorkspace = Array.from(
                       collections.workspaces.values()
@@ -101,7 +101,7 @@ export const WorkspaceDelete = () => {
               }}
             >
               {isPending && <Spinner className="mr-1" />}
-              Delete
+              {t('common.delete')}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
