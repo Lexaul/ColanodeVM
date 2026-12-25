@@ -475,5 +475,14 @@
       "guest": "訪客",
       "none": "無權限"
     }
+  },
+  "transfer": {
+    "exportButton": "匯出轉移檔",
+    "importButton": "匯入轉移檔",
+    "exported": "已匯出轉移檔",
+    "exportedWithSkipped": "已匯出（略過 {{count}} 個附件）",
+    "exportError": "無法匯出轉移檔",
+    "imported": "已匯入 {{nodes}} 個頁面與 {{files}} 個檔案",
+    "importError": "無法匯入轉移檔"
   }
 }

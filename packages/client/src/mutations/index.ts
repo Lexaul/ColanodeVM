@@ -32,6 +32,7 @@ export * from './workspaces/workspace-create';
 export * from './workspaces/workspace-delete';
 export * from './workspaces/workspace-update';
 export * from './workspaces/workspace-sync-retry';
+export * from './workspaces/transfer';
 export * from './users/user-role-update';
 export * from './users/user-storage-update';
 export * from './users/users-create';

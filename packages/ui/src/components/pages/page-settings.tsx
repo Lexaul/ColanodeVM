@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { Copy, FileDown, FolderInput, Image, LetterText, Settings, Trash2 } from 'lucide-react';
+import { Copy, Download, FileDown, FolderInput, Image, LetterText, Settings, Trash2 } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -58,6 +58,35 @@ export const PageSettings = ({ page, role }: PageSettingsProps) => {
 
   const canEdit = hasNodeRole(role, 'editor');
   const canDelete = hasNodeRole(role, 'admin');
+
+  const handleExportTransfer = async () => {
+    const res = await window.colanode.executeMutation({
+      type: 'workspace.transfer.export',
+      userId: workspace.userId,
+      nodeId: page.id,
+    });
+    if (!res.success) {
+      toast.error(res.error.message || t('transfer.exportError'));
+      return;
+    }
+    const content = JSON.stringify(res.output.bundle);
+    const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = res.output.filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (res.output.skippedFiles > 0) {
+      toast.warning(
+        t('transfer.exportedWithSkipped', { count: res.output.skippedFiles })
+      );
+    } else {
+      toast.success(t('transfer.exported'));
+    }
+  };
 
   const handleExportPdf = () => {
     const previousTitle = document.title;
@@ -165,6 +194,13 @@ export const PageSettings = ({ page, role }: PageSettingsProps) => {
           >
             <FileDown className="size-4" />
             {t('common.exportPdf')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="flex items-center gap-2 cursor-pointer"
+            onClick={() => void handleExportTransfer()}
+          >
+            <Download className="size-4" />
+            {t('transfer.exportButton')}
           </DropdownMenuItem>
           <span
             className="block"

@@ -475,5 +475,14 @@
       "guest": "Guest",
       "none": "None"
     }
+  },
+  "transfer": {
+    "exportButton": "Export transfer file",
+    "importButton": "Import transfer file",
+    "exported": "Transfer file exported",
+    "exportedWithSkipped": "Exported ({{count}} attachment(s) skipped)",
+    "exportError": "Could not export transfer file",
+    "imported": "Imported {{nodes}} page(s) and {{files}} file(s)",
+    "importError": "Could not import transfer file"
   }
 }
