@@ -44,7 +44,7 @@ export const SpaceCreateDialog = ({
         collaborators: {
           [workspace.userId]: 'admin',
         },
-        visibility: 'private',
+        visibility: values.visibility,
         rootId: spaceId,
         createdAt: new Date().toISOString(),
         createdBy: workspace.userId,

@@ -29,6 +29,7 @@ import {
 } from '@colanode/server/lib/collaborations';
 import { eventBus } from '@colanode/server/lib/event-bus';
 import { createLogger } from '@colanode/server/lib/logger';
+import { syncPublicSpaceMembers } from '@colanode/server/lib/public-spaces';
 import { storage } from '@colanode/server/lib/storage';
 import { jobService } from '@colanode/server/services/job-service';
 import { WorkspaceContext } from '@colanode/server/types/api';
@@ -463,6 +464,14 @@ export const createNodeFromMutation = async (
       });
     }
 
+    if (attributes.type === 'space' && attributes.visibility === 'public') {
+      void syncPublicSpaceMembers({
+        spaceId: mutation.nodeId,
+        workspaceId: workspace.id,
+        actorId: workspace.user.id,
+      });
+    }
+
     return MutationStatus.CREATED;
   } catch (error) {
     logger.error(error, `Failed to create node transaction`);
@@ -632,6 +641,19 @@ const tryUpdateNodeFromMutation = async (
         collaboratorId: updatedCollaboration.collaborator_id,
         nodeId: mutation.nodeId,
         workspaceId: workspace.id,
+      });
+    }
+
+    if (
+      attributes.type === 'space' &&
+      attributes.visibility === 'public' &&
+      (node.attributes.type !== 'space' ||
+        node.attributes.visibility !== 'public')
+    ) {
+      void syncPublicSpaceMembers({
+        spaceId: mutation.nodeId,
+        workspaceId: workspace.id,
+        actorId: workspace.user.id,
       });
     }
 

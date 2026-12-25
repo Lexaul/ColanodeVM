@@ -1,5 +1,5 @@
 import { useForm, useStore } from '@tanstack/react-form';
-import { Edit } from 'lucide-react';
+import { Edit, Globe, Lock } from 'lucide-react';
 import { useRef } from 'react';
 import { z } from 'zod/v4';
 
@@ -23,6 +23,7 @@ const formSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters long.'),
   description: z.string(),
   avatar: z.string().optional().nullable(),
+  visibility: z.enum(['private', 'public']),
 });
 
 export type SpaceFormValues = z.infer<typeof formSchema>;
@@ -31,6 +32,7 @@ const defaultValues: SpaceFormValues = {
   name: '',
   description: '',
   avatar: null,
+  visibility: 'private',
 };
 
 interface SpaceFormProps {
@@ -164,6 +166,50 @@ export const SpaceForm = ({
                   </Field>
                 );
               }}
+            />
+            <form.Field
+              name="visibility"
+              children={(field) => (
+                <Field>
+                  <FieldLabel>{t('spaces.visibility')}</FieldLabel>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <Button
+                      type="button"
+                      variant={field.state.value === 'private' ? 'default' : 'outline'}
+                      disabled={readOnly}
+                      className="justify-start gap-2 h-auto py-2 px-3 text-left"
+                      onClick={() => field.handleChange('private')}
+                    >
+                      <Lock className="size-4 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium leading-tight">
+                          {t('spaces.visibilityPrivate')}
+                        </div>
+                        <div className="text-[11px] font-normal opacity-80 leading-tight mt-0.5">
+                          {t('spaces.visibilityPrivateDesc')}
+                        </div>
+                      </div>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={field.state.value === 'public' ? 'default' : 'outline'}
+                      disabled={readOnly}
+                      className="justify-start gap-2 h-auto py-2 px-3 text-left"
+                      onClick={() => field.handleChange('public')}
+                    >
+                      <Globe className="size-4 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium leading-tight">
+                          {t('spaces.visibilityPublic')}
+                        </div>
+                        <div className="text-[11px] font-normal opacity-80 leading-tight mt-0.5">
+                          {t('spaces.visibilityPublicDesc')}
+                        </div>
+                      </div>
+                    </Button>
+                  </div>
+                </Field>
+              )}
             />
           </FieldGroup>
         </div>

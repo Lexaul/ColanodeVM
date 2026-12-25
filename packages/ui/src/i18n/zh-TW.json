@@ -111,7 +111,12 @@
     "deleteConfirmTitle": "確定要刪除此空間嗎？",
     "deleteConfirmDesc": "此操作無法復原。您與其他共享成員將無法再存取此空間。",
     "notFoundTitle": "找不到空間",
-    "notFoundDesc": "您要尋找的空間不存在，可能已被刪除或您的存取權限已被移除。"
+    "notFoundDesc": "您要尋找的空間不存在，可能已被刪除或您的存取權限已被移除。",
+    "visibility": "可見性",
+    "visibilityPrivate": "私人（Private）",
+    "visibilityPrivateDesc": "僅受邀的協作者可檢視此空間。",
+    "visibilityPublic": "公開（Public）",
+    "visibilityPublicDesc": "工作區正式成員自動可見（不含訪客）。"
   },
   "pages": {
     "createPage": "建立頁面",

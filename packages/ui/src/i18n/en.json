@@ -111,7 +111,12 @@
     "deleteConfirmTitle": "Are you sure you want delete this space?",
     "deleteConfirmDesc": "This action cannot be undone. This space will no longer be accessible by you or others you've shared it with.",
     "notFoundTitle": "Space not found",
-    "notFoundDesc": "The space you are looking for does not exist. It may have been deleted or your access has been removed."
+    "notFoundDesc": "The space you are looking for does not exist. It may have been deleted or your access has been removed.",
+    "visibility": "Visibility",
+    "visibilityPrivate": "Private",
+    "visibilityPrivateDesc": "Only invited members can view this Space.",
+    "visibilityPublic": "Public",
+    "visibilityPublicDesc": "Visible to workspace members (excludes guests)."
   },
   "pages": {
     "createPage": "Create page",

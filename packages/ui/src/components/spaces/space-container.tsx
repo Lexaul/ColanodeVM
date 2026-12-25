@@ -46,6 +46,7 @@ export const SpaceContainer = ({ space, role }: SpaceContainerProps) => {
       draft.name = values.name;
       draft.description = values.description;
       draft.avatar = values.avatar;
+      draft.visibility = values.visibility;
     });
   };
 
@@ -63,6 +64,7 @@ export const SpaceContainer = ({ space, role }: SpaceContainerProps) => {
             name: space.name,
             description: space.description ?? '',
             avatar: space.avatar ?? null,
+            visibility: space.visibility ?? 'private',
           }}
           readOnly={!canEdit}
           onSubmit={handleSubmit}

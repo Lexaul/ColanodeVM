@@ -16,6 +16,7 @@ import {
 import { database } from '@colanode/server/data/database';
 import { SelectAccount } from '@colanode/server/data/schema';
 import { eventBus } from '@colanode/server/lib/event-bus';
+import { addMemberToPublicSpaces } from '@colanode/server/lib/public-spaces';
 import { getNameFromEmail } from '@colanode/server/lib/utils';
 import { jobService } from '@colanode/server/services/job-service';
 
@@ -137,6 +138,13 @@ export const usersCreateRoute: FastifyPluginCallbackZod = (
           accountId: account.id,
           userId: userId,
           workspaceId: workspaceId,
+        });
+
+        await addMemberToPublicSpaces({
+          workspaceId,
+          userId,
+          role: user.role,
+          actorId: workspace.user.id,
         });
 
         await jobService.addJob({
