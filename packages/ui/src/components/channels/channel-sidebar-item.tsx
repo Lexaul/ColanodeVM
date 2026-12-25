@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { useDrag } from 'react-dnd';
 import { InView } from 'react-intersection-observer';
 
 import { LocalChannelNode } from '@colanode/client/types';
@@ -6,6 +8,11 @@ import { Link } from '@colanode/ui/components/ui/link';
 import { UnreadBadge } from '@colanode/ui/components/ui/unread-badge';
 import { useRadar } from '@colanode/ui/contexts/radar';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
+import {
+  canEditInRoot,
+  SIDEBAR_NODE_DND_TYPE,
+  type SidebarDragItem,
+} from '@colanode/ui/lib/sidebar-dnd';
 import { cn } from '@colanode/ui/lib/utils';
 
 interface ChannelSidebarItemProps {
@@ -17,6 +24,21 @@ export const ChannelSidebarItem = ({ channel }: ChannelSidebarItemProps) => {
   const radar = useRadar();
 
   const unreadState = radar.getNodeState(workspace.userId, channel.id);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const canDrag = canEditInRoot(workspace.collections, channel.rootId, workspace.userId);
+  const [{ isDragging }, drag] = useDrag<SidebarDragItem, void, { isDragging: boolean }>({
+    type: SIDEBAR_NODE_DND_TYPE,
+    item: () => ({
+      id: channel.id,
+      type: 'channel',
+      parentId: channel.parentId ?? null,
+      rootId: channel.rootId,
+      name: channel.name ?? 'Unnamed',
+    }),
+    canDrag: () => canDrag,
+    collect: (monitor) => ({ isDragging: monitor.isDragging() }),
+  });
+  drag(rowRef);
 
   return (
     <Link
@@ -25,6 +47,7 @@ export const ChannelSidebarItem = ({ channel }: ChannelSidebarItemProps) => {
       params={{ nodeId: channel.id }}
     >
       {({ isActive }) => (
+        <div ref={rowRef} className={cn(isDragging && 'opacity-50')}>
         <InView
           rootMargin="20px"
           onChange={(inView) => {
@@ -59,6 +82,7 @@ export const ChannelSidebarItem = ({ channel }: ChannelSidebarItemProps) => {
             />
           )}
         </InView>
+        </div>
       )}
     </Link>
   );

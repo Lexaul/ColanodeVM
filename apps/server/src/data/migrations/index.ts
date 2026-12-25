@@ -34,6 +34,7 @@ import { addCreatedAtIndexToUploads } from './00031-add-created-at-index-to-uplo
 import { cleanupCounterTriggers } from './00032-cleanup-counter-triggers';
 import { createAccountOidcIdentitiesTable } from './00033-create-account-oidc-identities-table';
 import { createSpaceInvitationsTable } from './00034-create-space-invitations-table';
+import { dropBrokenNodePathUpdateTrigger } from './00035-drop-broken-node-path-update-trigger';
 
 export const databaseMigrations: Record<string, Migration> = {
   '00001_create_accounts_table': createAccountsTable,
@@ -75,4 +76,5 @@ export const databaseMigrations: Record<string, Migration> = {
   '00033_create_account_oidc_identities_table':
     createAccountOidcIdentitiesTable,
   '00034_create_space_invitations_table': createSpaceInvitationsTable,
+  '00035_drop_broken_node_path_update_trigger': dropBrokenNodePathUpdateTrigger,
 };

@@ -439,5 +439,36 @@
     "acceptAs": "以 {{email}} 接受邀請",
     "acceptError": "無法接受此邀請。",
     "signInInNewTab": "在新分頁登入或註冊"
+  },
+  "nodeActions": {
+    "moveTo": "移動到…",
+    "copyTo": "複製到…",
+    "moveToTitle": "移動「{{name}}」",
+    "copyToTitle": "複製「{{name}}」",
+    "moveToDesc": "選擇要移動過去的空間、頁面或資料夾。",
+    "copyToDesc": "選擇要建立副本的空間、頁面或資料夾。",
+    "searchDestinations": "搜尋空間或頁面…",
+    "noDestinations": "找不到可用的目標位置。",
+    "currentLocation": "目前位置",
+    "spaceBadge": "空間",
+    "moved": "已成功移動",
+    "moveError": "無法移動項目",
+    "duplicated": "已複製頁面",
+    "duplicateError": "無法複製頁面"
+  },
+  "permissions": {
+    "adminOnlyDelete": "僅空間管理員（Admin / Owner）可刪除頁面。",
+    "workspaceAdminRequiredInvite": "需要工作區管理員（Owner / Admin）權限才能邀請外部訪客。",
+    "yourWorkspaceRole": "工作區身分",
+    "yourSpaceRole": "此空間身分",
+    "roles": {
+      "owner": "擁有者",
+      "admin": "管理員",
+      "editor": "編輯者",
+      "collaborator": "協作者",
+      "viewer": "檢視者",
+      "guest": "訪客",
+      "none": "無權限"
+    }
   }
 }

@@ -8,6 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@colanode/ui/components/ui/dropdown-menu';
+import { RoleBadge } from '@colanode/ui/components/ui/role-badge';
 import { Spinner } from '@colanode/ui/components/ui/spinner';
 import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
@@ -71,17 +72,20 @@ export const WorkspaceUserRoleDropdown = ({
 
   if (!canEdit) {
     return (
-      <p className="p-1 text-sm text-muted-foreground">
-        {currentRole ? t(currentRole.nameKey) : ''}
-      </p>
+      <div className="p-1">
+        <RoleBadge role={value} />
+      </div>
     );
   }
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <p className="flex cursor-pointer flex-row items-center p-1 text-sm text-muted-foreground hover:bg-accent">
-          {currentRole ? t(currentRole.nameKey) : ''}
+        <p className="flex cursor-pointer flex-row items-center rounded-md p-1 text-sm text-muted-foreground hover:bg-accent">
+          <RoleBadge role={value} />
+          <span className="sr-only">
+            {currentRole ? t(currentRole.nameKey) : ''}
+          </span>
           {isPending ? (
             <Spinner className="ml-2 size-4 text-muted-foreground" />
           ) : (
