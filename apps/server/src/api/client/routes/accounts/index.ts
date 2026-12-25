@@ -3,6 +3,7 @@ import { FastifyPluginCallback } from 'fastify';
 import { accountAuthenticator } from '@colanode/server/api/client/plugins/account-auth';
 
 import { accountSyncRoute } from './account-sync';
+import { spaceInvitationAcceptRoute } from '../workspaces/space-invitations';
 import { accountUpdateRoute } from './account-update';
 
 export const accountRoutes: FastifyPluginCallback = (instance, _, done) => {
@@ -11,6 +12,7 @@ export const accountRoutes: FastifyPluginCallback = (instance, _, done) => {
 
     subInstance.register(accountSyncRoute);
     subInstance.register(accountUpdateRoute);
+    subInstance.register(spaceInvitationAcceptRoute);
   });
 
   done();

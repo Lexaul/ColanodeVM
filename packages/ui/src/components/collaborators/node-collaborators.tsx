@@ -29,7 +29,7 @@ export const NodeCollaborators = ({
 
   const isAdmin = hasNodeRole(role, 'admin');
   const canAddCollaborator = isAdmin && node.type === 'space';
-  const ancestors = nodes.filter((node) => node.id !== node.id);
+  const ancestors = nodes.filter((item) => item.id !== node.id);
 
   return (
     <div className="flex flex-col gap-2">

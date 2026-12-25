@@ -320,6 +320,18 @@ interface CounterTable {
   updated_at: ColumnType<Date | null, Date | null, Date | null>;
 }
 
+interface SpaceInvitationTable {
+  space_id: ColumnType<string, string, never>;
+  email: ColumnType<string, string, never>;
+  token_hash: ColumnType<string, string, string>;
+  inviter_id: ColumnType<string, string, string>;
+  role: ColumnType<'viewer' | 'editor', 'viewer' | 'editor', 'viewer' | 'editor'>;
+  expires_at: ColumnType<Date, Date, Date>;
+}
+
+export type SelectSpaceInvitation = Selectable<SpaceInvitationTable>;
+export type CreateSpaceInvitation = Insertable<SpaceInvitationTable>;
+
 export interface DatabaseSchema {
   accounts: AccountTable;
   account_oidc_identities: AccountOidcIdentityTable;
@@ -339,4 +351,5 @@ export interface DatabaseSchema {
   node_embeddings: NodeEmbeddingTable;
   document_embeddings: DocumentEmbeddingTable;
   counters: CounterTable;
+  space_invitations: SpaceInvitationTable;
 }
