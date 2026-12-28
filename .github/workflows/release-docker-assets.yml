@@ -1,0 +1,80 @@
+name: Release - Attach Docker deployment bundle
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to attach assets to (e.g. v0.5.3)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  attach-docker-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Determine release tag
+        id: meta
+        env:
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          TAG="${EVENT_TAG:-$INPUT_TAG}"
+          if [ -z "$TAG" ]; then
+            echo "No release tag provided" >&2
+            exit 1
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.meta.outputs.tag }}
+
+      - name: Package Docker deployment bundle (templates only, no secrets)
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          BUNDLE_DIR="colanode-docker-${TAG}"
+          mkdir -p "${BUNDLE_DIR}"
+          cp hosting/docker/docker-compose.yaml "${BUNDLE_DIR}/"
+          cp hosting/docker/.env.example "${BUNDLE_DIR}/"
+          cp hosting/docker/config.example.json "${BUNDLE_DIR}/"
+
+          cat <<'EOF' > "${BUNDLE_DIR}/QUICKSTART.md"
+          # Colanode Docker Quick Start (__TAG__)
+
+          1. Copy the template files and customize secrets/domains:
+             ```bash
+             cp .env.example .env
+             chmod 600 .env
+             cp config.example.json config.json
+             ```
+          2. Edit `.env` (change `POSTGRES_PASSWORD`, `VALKEY_PASSWORD`, and optional OAuth/OIDC keys) and `config.json` (update URLs, domains, and CORS).
+             - Set `COLANODE_VERSION=__TAG__` in `.env` to pin this version, or keep `latest` for the latest stable release.
+          3. Start Colanode:
+             ```bash
+             docker compose up -d
+             ```
+          EOF
+          sed -i "s/__TAG__/${TAG}/g" "${BUNDLE_DIR}/QUICKSTART.md"
+
+          zip -r "colanode-docker-${TAG}.zip" "${BUNDLE_DIR}"
+          cp hosting/docker/docker-compose.yaml ./docker-compose.yaml
+          cp hosting/docker/.env.example ./env.example
+          cp hosting/docker/config.example.json ./config.example.json
+
+      - name: Upload assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          gh release upload "${TAG}" \
+            "colanode-docker-${TAG}.zip" \
+            "docker-compose.yaml" \
+            "env.example" \
+            "config.example.json" \
+            --clobber
