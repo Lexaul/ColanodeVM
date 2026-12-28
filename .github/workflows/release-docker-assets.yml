@@ -41,7 +41,6 @@ jobs:
           BUNDLE_DIR="colanode-docker-${TAG}"
           mkdir -p "${BUNDLE_DIR}"
           cp hosting/docker/docker-compose.yaml "${BUNDLE_DIR}/"
-          cp hosting/docker/docker-compose.build.yaml "${BUNDLE_DIR}/"
           cp hosting/docker/.env.example "${BUNDLE_DIR}/"
           cp hosting/docker/config.example.json "${BUNDLE_DIR}/"
 
