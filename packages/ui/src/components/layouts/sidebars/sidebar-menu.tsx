@@ -68,8 +68,8 @@ export const SidebarMenu = ({ value, onChange }: SidebarMenuProps) => {
             maxCount: 99,
           }}
         />
-        <div className="mt-auto" />
         <AiTriggerButton variant="desktop-sidebar" />
+        <div className="mt-auto" />
         <SidebarMenuIcon
           icon={Settings}
           onClick={() => {
