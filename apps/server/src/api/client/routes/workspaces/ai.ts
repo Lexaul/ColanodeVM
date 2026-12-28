@@ -20,6 +20,7 @@ const askBodySchema = z.object({
   spaceId: z.string().trim().min(1).optional(),
   nodeId: z.string().trim().min(1).optional(),
   includeSubpages: z.boolean().optional().default(false),
+  includeImages: z.boolean().optional().default(true),
 });
 
 export const aiRoutes: FastifyPluginCallbackZod = (instance, _, done) => {
@@ -64,6 +65,7 @@ export const aiRoutes: FastifyPluginCallbackZod = (instance, _, done) => {
         spaceId: request.body.spaceId,
         nodeId: request.body.nodeId,
         includeSubpages: request.body.includeSubpages,
+        includeImages: request.body.includeImages,
         acceptLanguage,
       });
 

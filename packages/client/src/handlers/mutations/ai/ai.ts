@@ -145,6 +145,9 @@ export class AiAskMutationHandler
     if (input.includeSubpages !== undefined) {
       body.includeSubpages = input.includeSubpages;
     }
+    if (input.includeImages !== undefined) {
+      body.includeImages = input.includeImages;
+    }
 
     try {
       const data = await workspace.account.client

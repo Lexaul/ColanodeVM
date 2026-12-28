@@ -155,6 +155,9 @@ export const createLocalAiConfigSchema = (
       maxJobsPerUser: intWithEnv(env, 'LOCAL_AI_MAX_JOBS_PER_USER', 2, 1, 50),
       maxTokens: intWithEnv(env, 'LOCAL_AI_MAX_TOKENS', 1536, 64, 16384),
       maxSources: intWithEnv(env, 'LOCAL_AI_MAX_SOURCES', 5, 1, 20),
+      maxImages: intWithEnv(env, 'LOCAL_AI_MAX_IMAGES', 3, 0, 10),
+      imageMaxEdge: intWithEnv(env, 'LOCAL_AI_IMAGE_MAX_EDGE', 1024, 256, 2048),
+      imageQuality: intWithEnv(env, 'LOCAL_AI_IMAGE_QUALITY', 80, 40, 95),
     })
     .prefault({});
 

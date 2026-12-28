@@ -46,12 +46,14 @@ export interface AiSessionEntry {
   pageId?: string;
   pageTitle?: string;
   includeSubpages: boolean;
+  includeImages: boolean;
   status: AiJobStatus;
   position: number;
   queueLength: number;
   answer: string | null;
   sources: AiSource[];
   sourceCount: number;
+  imageCount: number;
   elapsedMs: number | null;
   error: string | null;
   isCancelling: boolean;
@@ -65,6 +67,7 @@ interface StoredActiveJob {
   pageId?: string;
   pageTitle?: string;
   includeSubpages: boolean;
+  includeImages?: boolean;
   createdAt: number;
 }
 
@@ -88,6 +91,8 @@ interface LocalAiContextValue {
   setDraftScope: (scope: AiScope) => void;
   draftIncludeSubpages: boolean;
   setDraftIncludeSubpages: (value: boolean) => void;
+  draftIncludeImages: boolean;
+  setDraftIncludeImages: (value: boolean) => void;
   scopeFallbackHint: string | null;
   clearScopeFallbackHint: () => void;
   isSubmitting: boolean;
@@ -199,12 +204,14 @@ export const LocalAiProvider = ({ children }: { children: ReactNode }) => {
       pageId: job.pageId,
       pageTitle: job.pageTitle,
       includeSubpages: job.includeSubpages,
+      includeImages: job.includeImages ?? true,
       status: 'queued',
       position: 0,
       queueLength: 0,
       answer: null,
       sources: [],
       sourceCount: 0,
+      imageCount: 0,
       elapsedMs: null,
       error: null,
       isCancelling: false,
@@ -215,6 +222,7 @@ export const LocalAiProvider = ({ children }: { children: ReactNode }) => {
   const [draftQuestion, setDraftQuestion] = useState('');
   const [draftScope, setDraftScope] = useState<AiScope>('workspace');
   const [draftIncludeSubpages, setDraftIncludeSubpages] = useState(false);
+  const [draftIncludeImages, setDraftIncludeImages] = useState(true);
   const [scopeFallbackHint, setScopeFallbackHint] = useState<string | null>(
     null
   );
@@ -330,6 +338,7 @@ export const LocalAiProvider = ({ children }: { children: ReactNode }) => {
   const retryEntry = useCallback(
     (entry: AiSessionEntry) => {
       setDraftQuestion(entry.question);
+      setDraftIncludeImages(entry.includeImages);
       if (entry.scope === 'page' && entry.pageId) {
         const node = workspace.collections.nodes.get(entry.pageId);
         if (node && node.type === 'page') {
@@ -409,6 +418,7 @@ export const LocalAiProvider = ({ children }: { children: ReactNode }) => {
           available: false,
           reason: 'offline',
           queueLength: 0,
+          maxImages: 0,
         });
       }
     } catch {
@@ -418,6 +428,7 @@ export const LocalAiProvider = ({ children }: { children: ReactNode }) => {
           available: false,
           reason: 'offline',
           queueLength: 0,
+          maxImages: 0,
         });
       }
     } finally {
@@ -492,6 +503,7 @@ export const LocalAiProvider = ({ children }: { children: ReactNode }) => {
               available: false,
               reason: 'disabled',
               queueLength: 0,
+              maxImages: 0,
             });
           }
 
@@ -538,6 +550,7 @@ export const LocalAiProvider = ({ children }: { children: ReactNode }) => {
             answer: data.answer,
             sources: data.sources,
             sourceCount: data.sourceCount,
+            imageCount: data.imageCount ?? 0,
             elapsedMs: data.elapsedMs,
             error: data.error,
             isCancelling:
@@ -630,6 +643,7 @@ export const LocalAiProvider = ({ children }: { children: ReactNode }) => {
       lockedScope === 'page' ? currentPage?.name : undefined;
     const lockedIncludeSubpages =
       lockedScope === 'page' ? draftIncludeSubpages : false;
+    const lockedIncludeImages = draftIncludeImages;
 
     setIsSubmitting(true);
     try {
@@ -641,6 +655,7 @@ export const LocalAiProvider = ({ children }: { children: ReactNode }) => {
         languageLabel: getLocaleLabel(locale),
         nodeId: lockedPageId,
         includeSubpages: lockedPageId ? lockedIncludeSubpages : undefined,
+        includeImages: lockedIncludeImages,
       });
 
       if (unmountedRef.current) {
@@ -660,6 +675,7 @@ export const LocalAiProvider = ({ children }: { children: ReactNode }) => {
             available: false,
             reason: 'disabled',
             queueLength: 0,
+            maxImages: 0,
           });
         }
         toast.error(mapFailureMessage(failure));
@@ -675,12 +691,14 @@ export const LocalAiProvider = ({ children }: { children: ReactNode }) => {
         pageId: lockedPageId,
         pageTitle: lockedPageTitle,
         includeSubpages: lockedIncludeSubpages,
+        includeImages: lockedIncludeImages,
         status: data.status,
         position: data.position,
         queueLength: data.queueLength,
         answer: null,
         sources: [],
         sourceCount: 0,
+        imageCount: 0,
         elapsedMs: null,
         error: null,
         isCancelling: false,
@@ -694,6 +712,7 @@ export const LocalAiProvider = ({ children }: { children: ReactNode }) => {
         pageId: entry.pageId,
         pageTitle: entry.pageTitle,
         includeSubpages: entry.includeSubpages,
+        includeImages: entry.includeImages,
         createdAt: now,
       });
 
@@ -724,6 +743,7 @@ export const LocalAiProvider = ({ children }: { children: ReactNode }) => {
     draftScope,
     currentPage,
     draftIncludeSubpages,
+    draftIncludeImages,
     workspace.userId,
     workspace.workspaceId,
     locale,
@@ -827,6 +847,8 @@ export const LocalAiProvider = ({ children }: { children: ReactNode }) => {
       setDraftScope,
       draftIncludeSubpages,
       setDraftIncludeSubpages,
+      draftIncludeImages,
+      setDraftIncludeImages,
       scopeFallbackHint,
       clearScopeFallbackHint,
       isSubmitting,

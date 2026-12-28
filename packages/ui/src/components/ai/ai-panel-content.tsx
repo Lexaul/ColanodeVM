@@ -392,10 +392,16 @@ export const AiPanelContent = ({
                 {selectedEntry.elapsedMs !== null && (
                   <p className="pt-1 text-[11px] text-muted-foreground">
                     {selectedEntry.sourceCount > 0
-                      ? t('ai.result.meta', {
-                          count: selectedEntry.sourceCount,
-                          seconds: (selectedEntry.elapsedMs / 1000).toFixed(1),
-                        })
+                      ? selectedEntry.imageCount > 0
+                        ? t('ai.result.metaWithImages', {
+                            count: selectedEntry.sourceCount,
+                            images: selectedEntry.imageCount,
+                            seconds: (selectedEntry.elapsedMs / 1000).toFixed(1),
+                          })
+                        : t('ai.result.meta', {
+                            count: selectedEntry.sourceCount,
+                            seconds: (selectedEntry.elapsedMs / 1000).toFixed(1),
+                          })
                       : t('ai.result.metaNoSources', {
                           seconds: (selectedEntry.elapsedMs / 1000).toFixed(1),
                         })}
@@ -468,6 +474,22 @@ export const AiPanelContent = ({
                 }
               />
               <span>{t('ai.scope.includeSubpages')}</span>
+            </label>
+          )}
+
+          {(ai.status?.maxImages ?? 0) > 0 && (
+            <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
+              <Checkbox
+                checked={ai.draftIncludeImages}
+                onCheckedChange={(checked) =>
+                  ai.setDraftIncludeImages(checked === true)
+                }
+              />
+              <span>
+                {t('ai.scope.includeImages', {
+                  max: ai.status?.maxImages ?? 3,
+                })}
+              </span>
             </label>
           )}
 

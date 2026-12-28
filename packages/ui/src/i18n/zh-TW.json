@@ -502,7 +502,8 @@
       "currentPage": "目前頁面：{{title}}",
       "currentPageUnavailable": "目前頁面（請先開啟頁面）",
       "includeSubpages": "包含子頁面",
-      "unsyncedHint": "尚有未同步變更，AI 將讀取已同步版本。"
+      "unsyncedHint": "尚有未同步變更，AI 將讀取已同步版本。",
+      "includeImages": "包含圖片（最多 {{max}} 張）"
     },
     "input": {
       "placeholder": "針對您的筆記輸入問題…",
@@ -526,7 +527,8 @@
       "sourcesTitle": "引用來源",
       "meta": "已檢索 {{count}} 篇筆記 · 耗時 {{seconds}}s · Read-Only",
       "metaNoSources": "未命中筆記 · 耗時 {{seconds}}s · Read-Only",
-      "empty": "輸入問題即可唯讀檢索您有權限瀏覽的筆記。"
+      "empty": "輸入問題即可唯讀檢索您有權限瀏覽的筆記。",
+      "metaWithImages": "已檢索 {{count}} 篇筆記 · {{images}} 張圖片 · 耗時 {{seconds}}s · Read-Only"
     },
     "history": {
       "title": "近期查詢",

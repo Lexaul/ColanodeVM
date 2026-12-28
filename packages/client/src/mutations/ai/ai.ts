@@ -17,6 +17,7 @@ export type AiStatusData = {
   available: boolean;
   reason: 'disabled' | 'offline' | null;
   queueLength: number;
+  maxImages?: number;
 };
 
 export type AiJobStatus =
@@ -48,6 +49,7 @@ export type AiJobData = {
   answer: string | null;
   sources: AiSource[];
   sourceCount: number;
+  imageCount?: number;
   elapsedMs: number | null;
   error: string | null;
 };
@@ -73,6 +75,7 @@ export type AiAskMutationInput = {
   spaceId?: string;
   nodeId?: string;
   includeSubpages?: boolean;
+  includeImages?: boolean;
 };
 
 export type AiAskMutationOutput = AiMutationResult<AiAskData>;

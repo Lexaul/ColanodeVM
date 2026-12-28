@@ -1,8 +1,10 @@
+import sharp from 'sharp';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import {
   ApiErrorCode,
   type DocumentContent,
+  FileStatus,
   generateId,
   IdType,
 } from '@colanode/core';
@@ -12,6 +14,7 @@ import {
   type LocalAiJobView,
   localAiService,
 } from '@colanode/server/lib/local-ai';
+import { storage } from '@colanode/server/lib/storage';
 
 import { buildTestApp } from '../helpers/app';
 import {
@@ -222,6 +225,7 @@ describe('workspace AI routes', () => {
       available: false,
       reason: 'disabled',
       queueLength: 0,
+      maxImages: 3,
     });
 
     const askDisabled = await app.inject({
@@ -245,6 +249,7 @@ describe('workspace AI routes', () => {
       available: true,
       reason: null,
       queueLength: 0,
+      maxImages: 3,
     });
 
     const fetchMock = vi
@@ -264,6 +269,7 @@ describe('workspace AI routes', () => {
       available: true,
       reason: null,
       queueLength: 0,
+      maxImages: 3,
     });
 
     const failFetch = vi
@@ -283,6 +289,7 @@ describe('workspace AI routes', () => {
       available: false,
       reason: 'offline',
       queueLength: 0,
+      maxImages: 3,
     });
   });
 
@@ -479,7 +486,8 @@ describe('workspace AI routes', () => {
     });
     expect(deniedPage.statusCode).toBe(403);
 
-    // Member searching secret or revoked tokens gets zero-hit short-circuit (LLM NOT called).
+    // Member searching secret or revoked tokens in a workspace with 1 accessible page
+    // hits the small-workspace fallback, but MUST NEVER see Secret/Revoked spaces!
     const secretSearch = await app.inject({
       method: 'POST',
       url: `/client/v1/workspaces/${ws.id}/ai/ask`,
@@ -493,24 +501,14 @@ describe('workspace AI routes', () => {
       jobId: (secretSearch.json() as { jobId: string }).jobId,
     });
     expect(secretJob.status).toBe('completed');
-    expect(secretJob.sourceCount).toBe(0);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(secretJob.sources.map((s) => s.nodeId)).toEqual([sharedPage]);
+    const secretPrompt = JSON.parse(
+      String(fetchMock.mock.calls[0]?.[1]?.body ?? '{}')
+    ) as { messages: Array<{ content: string }> };
+    expect(secretPrompt.messages[1]?.content).not.toContain('Executive Plan');
+    expect(secretPrompt.messages[1]?.content).not.toContain('Confidential');
 
-    const revokedSearch = await app.inject({
-      method: 'POST',
-      url: `/client/v1/workspaces/${ws.id}/ai/ask`,
-      headers: buildAuthHeader(memberToken),
-      payload: { question: 'REVOKED_MARKER_888', locale: 'zh-TW' },
-    });
-    const revokedJob = await pollJobUntilTerminal({
-      workspaceId: ws.id,
-      token: memberToken,
-      jobId: (revokedSearch.json() as { jobId: string }).jobId,
-    });
-    expect(revokedJob.status).toBe('completed');
-    expect(revokedJob.sourceCount).toBe(0);
-    expect(revokedJob.answer).toContain('找不到相關內容');
-    expect(fetchMock).not.toHaveBeenCalled();
+    fetchMock.mockClear();
 
     // Verify nodeId takes precedence when both nodeId and spaceId are supplied.
     const adminAsk = await app.inject({
@@ -642,7 +640,7 @@ describe('workspace AI routes', () => {
     });
     expect(emptyJob.status).toBe('completed');
     expect(emptyJob.sourceCount).toBe(0);
-    expect(emptyJob.answer).toContain('沒有可分析的文字內容');
+    expect(emptyJob.answer).toContain('沒有可分析的文字或圖片內容');
     expect(fetchMock).not.toHaveBeenCalled();
 
     // Title-only page without documents row matches via LEFT JOIN.
@@ -1082,7 +1080,33 @@ describe('workspace AI routes', () => {
     expect(userMsg).toContain('updated="');
     expect(userMsg).not.toContain('PRIVATE_TASK_SECRET_555');
 
-    // Specific non-matching query still short-circuits with zero LLM calls.
+    // Specific non-matching query in >6-page workspace uses Title Router;
+    // when router returns [], returns no_matching_content without leaking secrets.
+    for (let i = 0; i < 6; i++) {
+      const filler = await createPageNode({
+        workspaceId: ws.id,
+        userId: admin.id,
+        parentId: sharedSpace,
+        rootId: sharedSpace,
+        name: `Filler Guide ${i + 1}`,
+      });
+      await insertPageDocument({
+        pageId: filler,
+        workspaceId: ws.id,
+        userId: admin.id,
+        text: `General reference note ${i + 1}`,
+      });
+    }
+
+    fetchMock.mockClear();
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          choices: [{ message: { content: '[]' } }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
     const secretRes = await app.inject({
       method: 'POST',
       url: `/client/v1/workspaces/${ws.id}/ai/ask`,
@@ -1095,6 +1119,167 @@ describe('workspace AI routes', () => {
       jobId: (secretRes.json() as { jobId: string }).jobId,
     });
     expect(secretJob.sourceCount).toBe(0);
+    expect(secretJob.answer).toContain('accessible page');
     expect(fetchMock).toHaveBeenCalledTimes(1);
+    const routerBody = JSON.parse(
+      String(fetchMock.mock.calls[0]?.[1]?.body ?? '{}')
+    ) as { messages: Array<{ content: string }> };
+    expect(routerBody.messages[1]?.content).not.toContain('Private Tasks');
+  });
+
+  it('reads, compresses with sharp, and sends attached page images when includeImages=true', async () => {
+    const acc = await createAccount({
+      email: `ai-img-${generateId(IdType.Account)}@example.com`,
+    });
+    const ws = await createWorkspace({ createdBy: acc.id });
+    const user = await createUser({ workspaceId: ws.id, account: acc, role: 'owner' });
+    const { token } = await createDevice({ accountId: acc.id });
+    const spaceId = await createSpaceNode({
+      workspaceId: ws.id,
+      userId: user.id,
+      name: 'Media Space',
+    });
+    const pageId = await createPageNode({
+      workspaceId: ws.id,
+      userId: user.id,
+      parentId: spaceId,
+      rootId: spaceId,
+      name: 'Image Only Screenshot',
+    });
+
+    const fileId = await createFileNode({
+      workspaceId: ws.id,
+      userId: user.id,
+      parentId: pageId,
+      rootId: spaceId,
+      size: 512,
+      name: 'shot.png',
+      extension: '.png',
+    });
+    await database
+      .updateTable('nodes')
+      .set({
+        attributes: JSON.stringify({
+          type: 'file',
+          subtype: 'image',
+          parentId: pageId,
+          name: 'shot.png',
+          originalName: 'shot.png',
+          mimeType: 'image/png',
+          extension: '.png',
+          size: 512,
+          version: '1',
+          status: FileStatus.Ready,
+        }),
+      })
+      .where('id', '=', fileId)
+      .execute();
+
+    const pngBuffer = await sharp({
+      create: {
+        width: 1600,
+        height: 900,
+        channels: 3,
+        background: { r: 24, g: 120, b: 200 },
+      },
+    })
+      .png()
+      .toBuffer();
+
+    const uploadPath = `files/${ws.id}/${fileId}.png`;
+    await storage.upload(
+      uploadPath,
+      pngBuffer,
+      'image/png',
+      BigInt(pngBuffer.length)
+    );
+    await database
+      .insertInto('uploads')
+      .values({
+        file_id: fileId,
+        upload_id: generateId(IdType.Upload),
+        workspace_id: ws.id,
+        root_id: spaceId,
+        mime_type: 'image/png',
+        size: pngBuffer.length,
+        path: uploadPath,
+        version_id: '1',
+        created_at: new Date(),
+        created_by: user.id,
+        uploaded_at: new Date(),
+      })
+      .execute();
+
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () => {
+      return new Response(
+        JSON.stringify({
+          choices: [{ message: { content: 'A blue rectangle [1]' } }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    });
+    localAiService.configureForTesting({
+      config: makeConfig({ maxImages: 3, imageMaxEdge: 1024, imageQuality: 80 }),
+      fetchFn: fetchMock,
+    });
+
+    const withImgRes = await app.inject({
+      method: 'POST',
+      url: `/client/v1/workspaces/${ws.id}/ai/ask`,
+      headers: buildAuthHeader(token),
+      payload: {
+        question: 'Describe the screenshot',
+        nodeId: pageId,
+        includeImages: true,
+        locale: 'en',
+      },
+    });
+    expect(withImgRes.statusCode).toBe(202);
+    const withImgJob = await pollJobUntilTerminal({
+      workspaceId: ws.id,
+      token,
+      jobId: (withImgRes.json() as { jobId: string }).jobId,
+    });
+    expect(withImgJob.status).toBe('completed');
+    expect(withImgJob.imageCount).toBe(1);
+    const payload = JSON.parse(
+      String(fetchMock.mock.calls[0]?.[1]?.body ?? '{}')
+    ) as {
+      messages: Array<{
+        content: unknown;
+      }>;
+    };
+    const userContent = payload.messages[1]?.content as Array<{
+      type: string;
+      image_url?: { url: string };
+    }>;
+    expect(Array.isArray(userContent)).toBe(true);
+    expect(userContent[1]?.type).toBe('image_url');
+    expect(userContent[1]?.image_url?.url.startsWith('data:image/jpeg;base64,')).toBe(
+      true
+    );
+
+    // Without images on an image-only page -> short-circuits as empty_page.
+    fetchMock.mockClear();
+    const noImgRes = await app.inject({
+      method: 'POST',
+      url: `/client/v1/workspaces/${ws.id}/ai/ask`,
+      headers: buildAuthHeader(token),
+      payload: {
+        question: 'Describe the screenshot',
+        nodeId: pageId,
+        includeImages: false,
+        locale: 'en',
+      },
+    });
+    const noImgJob = await pollJobUntilTerminal({
+      workspaceId: ws.id,
+      token,
+      jobId: (noImgRes.json() as { jobId: string }).jobId,
+    });
+    expect(noImgJob.status).toBe('completed');
+    expect(noImgJob.imageCount).toBe(0);
+    expect(noImgJob.answer).toContain('no text or image content');
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

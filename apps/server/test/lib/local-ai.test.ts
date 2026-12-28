@@ -16,6 +16,7 @@ import {
   escapeNoteTitle,
   extractDocumentTextFast,
   LocalAiService,
+  parseRouterIndices,
   resolveHealthUrl,
   resolveLanguage,
   scoreNote,
@@ -47,6 +48,9 @@ describe('parseLocalAiConfig', () => {
       maxJobsPerUser: 2,
       maxTokens: 1536,
       maxSources: 5,
+      maxImages: 3,
+      imageMaxEdge: 1024,
+      imageQuality: 80,
     });
   });
 
@@ -423,6 +427,52 @@ describe('escaping, think stripping, URLs, and callLlm', () => {
     >;
     expect(secondHeaders.Authorization).toBe('Bearer sk-test-123');
   });
+
+  it('parses title router indices and sends multimodal image_url payloads when images are attached', async () => {
+    expect(parseRouterIndices('[2, 5, 2, 99, 0]', 6, 3)).toEqual([1, 4]);
+    expect(parseRouterIndices('```json\n[3, 1]\n```', 5, 5)).toEqual([2, 0]);
+    expect(parseRouterIndices('[]', 5, 5)).toEqual([]);
+    expect(parseRouterIndices('Select 4 and 2', 5, 2)).toEqual([3, 1]);
+
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () => {
+      return new Response(
+        JSON.stringify({
+          choices: [{ message: { content: 'Image shows a green badge [1]' } }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    });
+
+    const cfg = parseLocalAiConfig(
+      {
+        enabled: true,
+        baseUrl: 'http://192.168.1.100:8080/v1',
+        model: 'vision-model',
+      },
+      {}
+    );
+
+    await callLlm({
+      config: cfg,
+      systemPrompt: 'sys',
+      userPrompt: 'What is in the image?',
+      images: [{ dataUrl: 'data:image/jpeg;base64,AAAA' }],
+      signal: new AbortController().signal,
+      fetchFn: fetchMock,
+    });
+
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body ?? '{}')) as {
+      messages: Array<{ content: unknown }>;
+    };
+    expect(Array.isArray(body.messages[1]?.content)).toBe(true);
+    expect(body.messages[1]?.content).toEqual([
+      { type: 'text', text: 'What is in the image?' },
+      {
+        type: 'image_url',
+        image_url: { url: 'data:image/jpeg;base64,AAAA' },
+      },
+    ]);
+  });
 });
 
 describe('LocalAiService health check caching', () => {
@@ -446,6 +496,7 @@ describe('LocalAiService health check caching', () => {
       available: false,
       reason: 'disabled',
       queueLength: 0,
+      maxImages: 3,
     });
     expect(fetchMock).not.toHaveBeenCalled();
 
@@ -466,6 +517,7 @@ describe('LocalAiService health check caching', () => {
       available: true,
       reason: null,
       queueLength: 0,
+      maxImages: 3,
     });
     expect(fetchMock).not.toHaveBeenCalled();
 
@@ -503,6 +555,7 @@ describe('LocalAiService health check caching', () => {
       available: false,
       reason: 'offline',
       queueLength: 0,
+      maxImages: 3,
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
 

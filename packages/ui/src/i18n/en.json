@@ -502,7 +502,8 @@
       "currentPage": "Current page: {{title}}",
       "currentPageUnavailable": "Current page (open a page to use)",
       "includeSubpages": "Include subpages",
-      "unsyncedHint": "Unsynced changes detected; AI will read the synced version."
+      "unsyncedHint": "Unsynced changes detected; AI will read the synced version.",
+      "includeImages": "Include images (up to {{max}})"
     },
     "input": {
       "placeholder": "Ask a question about your notes…",
@@ -526,7 +527,8 @@
       "sourcesTitle": "Sources",
       "meta": "Searched {{count}} note(s) · {{seconds}}s · Read-Only",
       "metaNoSources": "No matching notes · {{seconds}}s · Read-Only",
-      "empty": "Ask a question to search across notes you can access."
+      "empty": "Ask a question to search across notes you can access.",
+      "metaWithImages": "Searched {{count}} note(s) · {{images}} image(s) · {{seconds}}s · Read-Only"
     },
     "history": {
       "title": "Recent queries",
