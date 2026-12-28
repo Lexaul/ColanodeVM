@@ -50,6 +50,8 @@ import { WorkspaceCreateMutationHandler } from './workspaces/workspace-create';
 import { WorkspaceDeleteMutationHandler } from './workspaces/workspace-delete';
 import { WorkspaceUpdateMutationHandler } from './workspaces/workspace-update';
 import { WorkspaceSyncRetryMutationHandler } from './workspaces/workspace-sync-retry';
+import { TransferExportMutationHandler } from './workspaces/transfer-export';
+import { TransferImportMutationHandler } from './workspaces/transfer-import';
 
 export type MutationHandlerMap = {
   [K in keyof MutationMap]: MutationHandler<MutationMap[K]['input']>;
@@ -87,6 +89,8 @@ export const buildMutationHandlerMap = (
     'workspace.create': new WorkspaceCreateMutationHandler(app),
     'workspace.update': new WorkspaceUpdateMutationHandler(app),
     'workspace.sync.retry': new WorkspaceSyncRetryMutationHandler(app),
+    'workspace.transfer.export': new TransferExportMutationHandler(app),
+    'workspace.transfer.import': new TransferImportMutationHandler(app),
     'avatar.upload': new AvatarUploadMutationHandler(app),
     'account.logout': new AccountLogoutMutationHandler(app),
     'file.create': new FileCreateMutationHandler(app),
