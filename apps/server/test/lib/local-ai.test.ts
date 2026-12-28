@@ -10,6 +10,8 @@ import {
   buildChatCompletionsUrl,
   buildNoteSnippet,
   callLlm,
+  countUncheckedTasks,
+  detectQueryIntent,
   escapeNoteBody,
   escapeNoteTitle,
   extractDocumentTextFast,
@@ -181,6 +183,66 @@ describe('extractDocumentTextFast', () => {
     );
     expect(extractDocumentTextFast('page-1', null)).toBe('');
   });
+
+  it('prefixes taskItem blocks with [ ] / [x] and counts unchecked tasks', () => {
+    const content: DocumentContent = {
+      type: 'rich_text',
+      blocks: {
+        tl: {
+          id: 'tl',
+          type: 'taskList',
+          parentId: 'page-1',
+          index: 'a',
+          content: [],
+        },
+        t1: {
+          id: 't1',
+          type: 'taskItem',
+          parentId: 'tl',
+          index: 'a',
+          attrs: { checked: false },
+        },
+        p1: {
+          id: 'p1',
+          type: 'paragraph',
+          parentId: 't1',
+          index: 'a',
+          content: [{ type: 'text', text: 'Ship database backup' }],
+        },
+        t2: {
+          id: 't2',
+          type: 'taskItem',
+          parentId: 'tl',
+          index: 'b',
+          attrs: { checked: true },
+        },
+        p2: {
+          id: 'p2',
+          type: 'paragraph',
+          parentId: 't2',
+          index: 'a',
+          content: [{ type: 'text', text: 'Rotate SSH keys' }],
+        },
+      },
+    };
+
+    const extracted = extractDocumentTextFast('page-1', content);
+    expect(extracted).toBe('[ ] Ship database backup\n[x] Rotate SSH keys');
+    expect(countUncheckedTasks(content, extracted)).toBe(1);
+    expect(countUncheckedTasks(null, '- [ ] Plain markdown task')).toBe(1);
+  });
+});
+
+describe('query intent detection', () => {
+  it('classifies task, overview, and specific queries accurately', () => {
+    expect(detectQueryIntent('幫我整理今天要做甚麼事')).toBe('task');
+    expect(detectQueryIntent('What are my pending tasks today?')).toBe('task');
+    expect(detectQueryIntent('幫我摘要最近的筆記')).toBe('overview');
+    expect(detectQueryIntent('Give me an overview of my notes')).toBe(
+      'overview'
+    );
+    expect(detectQueryIntent('OBSIDIAN_VIPER_9421')).toBe('specific');
+  });
 });
 
 describe('CJK + English tokenization, scoring, snippets, and budgets', () => {
@@ -285,6 +347,20 @@ describe('escaping, think stripping, URLs, and callLlm', () => {
       isTraditionalChinese: true,
     });
     expect(resolveLanguage()).toEqual({
+      locale: 'en',
+      targetLanguage: 'English',
+      isTraditionalChinese: false,
+    });
+    expect(
+      resolveLanguage('en', 'English', undefined, '幫我整理今天要做甚麼事')
+    ).toEqual({
+      locale: 'zh-TW',
+      targetLanguage: 'Traditional Chinese (繁體中文)',
+      isTraditionalChinese: true,
+    });
+    expect(
+      resolveLanguage('en', 'English', undefined, 'What is the plan?')
+    ).toEqual({
       locale: 'en',
       targetLanguage: 'English',
       isTraditionalChinese: false,

@@ -880,4 +880,221 @@ describe('workspace AI routes', () => {
     expect(j3Done.error).toContain('revoked');
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  it('retrieves accessible taskItem pages for task-intent CJK query under en locale without leaking other spaces', async () => {
+    const adminAcc = await createAccount({
+      email: `ai-task-admin-${generateId(IdType.Account)}@example.com`,
+    });
+    const memberAcc = await createAccount({
+      email: `ai-task-member-${generateId(IdType.Account)}@example.com`,
+    });
+
+    const ws = await createWorkspace({ createdBy: adminAcc.id });
+    const admin = await createUser({
+      workspaceId: ws.id,
+      account: adminAcc,
+      role: 'owner',
+    });
+    const member = await createUser({
+      workspaceId: ws.id,
+      account: memberAcc,
+      role: 'guest',
+    });
+    const { token: memberToken } = await createDevice({
+      accountId: memberAcc.id,
+    });
+
+    const sharedSpace = await createSpaceNode({
+      workspaceId: ws.id,
+      userId: admin.id,
+      name: 'Team Space',
+    });
+    await addSpaceCollaborator({
+      spaceId: sharedSpace,
+      workspaceId: ws.id,
+      userId: member.id,
+      actorId: admin.id,
+      role: 'viewer',
+    });
+    const privateSpace = await createSpaceNode({
+      workspaceId: ws.id,
+      userId: admin.id,
+      name: 'Private Space',
+    });
+
+    const sharedTaskPage = await createPageNode({
+      workspaceId: ws.id,
+      userId: admin.id,
+      parentId: sharedSpace,
+      rootId: sharedSpace,
+      name: 'Sprint Checklist',
+    });
+    const tlId = generateId(IdType.Block);
+    const t1Id = generateId(IdType.Block);
+    const p1Id = generateId(IdType.Block);
+    const t2Id = generateId(IdType.Block);
+    const p2Id = generateId(IdType.Block);
+    const taskDoc: DocumentContent = {
+      type: 'rich_text',
+      blocks: {
+        [tlId]: {
+          id: tlId,
+          type: 'taskList',
+          parentId: sharedTaskPage,
+          index: 'a',
+          content: [],
+        },
+        [t1Id]: {
+          id: t1Id,
+          type: 'taskItem',
+          parentId: tlId,
+          index: 'a',
+          attrs: { checked: false },
+        },
+        [p1Id]: {
+          id: p1Id,
+          type: 'paragraph',
+          parentId: t1Id,
+          index: 'a',
+          content: [{ type: 'text', text: 'Verify SSL certificate renewal' }],
+        },
+        [t2Id]: {
+          id: t2Id,
+          type: 'taskItem',
+          parentId: tlId,
+          index: 'b',
+          attrs: { checked: true },
+        },
+        [p2Id]: {
+          id: p2Id,
+          type: 'paragraph',
+          parentId: t2Id,
+          index: 'a',
+          content: [{ type: 'text', text: 'Archive old meeting notes' }],
+        },
+      },
+    };
+    await database
+      .insertInto('documents')
+      .values({
+        id: sharedTaskPage,
+        workspace_id: ws.id,
+        revision: '0',
+        content: JSON.stringify(taskDoc),
+        created_at: new Date(),
+        created_by: admin.id,
+        updated_at: new Date(),
+        updated_by: admin.id,
+      })
+      .execute();
+
+    const privateTaskPage = await createPageNode({
+      workspaceId: ws.id,
+      userId: admin.id,
+      parentId: privateSpace,
+      rootId: privateSpace,
+      name: 'Private Tasks',
+    });
+    const privTlId = generateId(IdType.Block);
+    const privT1Id = generateId(IdType.Block);
+    const privP1Id = generateId(IdType.Block);
+    await database
+      .insertInto('documents')
+      .values({
+        id: privateTaskPage,
+        workspace_id: ws.id,
+        revision: '0',
+        content: JSON.stringify({
+          type: 'rich_text',
+          blocks: {
+            [privTlId]: {
+              id: privTlId,
+              type: 'taskList',
+              parentId: privateTaskPage,
+              index: 'a',
+              content: [],
+            },
+            [privT1Id]: {
+              id: privT1Id,
+              type: 'taskItem',
+              parentId: privTlId,
+              index: 'a',
+              attrs: { checked: false },
+            },
+            [privP1Id]: {
+              id: privP1Id,
+              type: 'paragraph',
+              parentId: privT1Id,
+              index: 'a',
+              content: [{ type: 'text', text: 'PRIVATE_TASK_SECRET_555' }],
+            },
+          },
+        } satisfies DocumentContent),
+        created_at: new Date(),
+        created_by: admin.id,
+        updated_at: new Date(),
+        updated_by: admin.id,
+      })
+      .execute();
+
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () => {
+      return new Response(
+        JSON.stringify({
+          choices: [{ message: { content: '未完成：Verify SSL [1]' } }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    });
+    localAiService.configureForTesting({
+      config: makeConfig(),
+      fetchFn: fetchMock,
+    });
+
+    const taskRes = await app.inject({
+      method: 'POST',
+      url: `/client/v1/workspaces/${ws.id}/ai/ask`,
+      headers: buildAuthHeader(memberToken),
+      payload: {
+        question: '幫我整理今天要做甚麼事',
+        locale: 'en',
+        languageLabel: 'English',
+      },
+    });
+    expect(taskRes.statusCode).toBe(202);
+    const taskJob = await pollJobUntilTerminal({
+      workspaceId: ws.id,
+      token: memberToken,
+      jobId: (taskRes.json() as { jobId: string }).jobId,
+    });
+    expect(taskJob.status).toBe('completed');
+    expect(taskJob.sources.map((s) => s.nodeId)).toEqual([sharedTaskPage]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const payload = JSON.parse(
+      String(fetchMock.mock.calls[0]?.[1]?.body ?? '{}')
+    ) as { messages: Array<{ content: string }> };
+    const systemMsg = payload.messages[0]?.content ?? '';
+    const userMsg = payload.messages[1]?.content ?? '';
+    expect(systemMsg).toContain('Current date:');
+    expect(systemMsg).toContain('Traditional Chinese');
+    expect(userMsg).toContain('[ ] Verify SSL certificate renewal');
+    expect(userMsg).toContain('[x] Archive old meeting notes');
+    expect(userMsg).toContain('updated="');
+    expect(userMsg).not.toContain('PRIVATE_TASK_SECRET_555');
+
+    // Specific non-matching query still short-circuits with zero LLM calls.
+    const secretRes = await app.inject({
+      method: 'POST',
+      url: `/client/v1/workspaces/${ws.id}/ai/ask`,
+      headers: buildAuthHeader(memberToken),
+      payload: { question: 'PRIVATE_TASK_SECRET_555', locale: 'en' },
+    });
+    const secretJob = await pollJobUntilTerminal({
+      workspaceId: ws.id,
+      token: memberToken,
+      jobId: (secretRes.json() as { jobId: string }).jobId,
+    });
+    expect(secretJob.sourceCount).toBe(0);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });
