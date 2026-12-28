@@ -7,6 +7,7 @@ import { aiConfigSchema } from './ai';
 import { corsSchema } from './cors';
 import { emailConfigSchema } from './email';
 import { jobsConfigSchema } from './jobs';
+import { localAiConfigSchema } from './local-ai';
 import { loggingConfigSchema } from './logging';
 import { postgresConfigSchema } from './postgres';
 import { redisConfigSchema } from './redis';
@@ -41,6 +42,7 @@ const configSchema = z.object({
   storage: storageConfigSchema,
   email: emailConfigSchema,
   ai: aiConfigSchema,
+  localAi: localAiConfigSchema,
   jobs: jobsConfigSchema,
   logging: loggingConfigSchema,
   workspace: workspaceConfigSchema,

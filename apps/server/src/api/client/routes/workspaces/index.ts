@@ -3,6 +3,7 @@ import { FastifyPluginCallback } from 'fastify';
 import { accountAuthenticator } from '@colanode/server/api/client/plugins/account-auth';
 import { workspaceAuthenticator } from '@colanode/server/api/client/plugins/workspace-auth';
 
+import { aiRoutes } from './ai';
 import { fileRoutes } from './files';
 import { mutationsRoutes } from './mutations';
 import { nodeRoutes } from './nodes';
@@ -26,6 +27,7 @@ export const workspaceRoutes: FastifyPluginCallback = (instance, _, done) => {
       subInstance.register(workspaceGetRoute);
       subInstance.register(workspaceUpdateRoute);
 
+      subInstance.register(aiRoutes, { prefix: '/ai' });
       subInstance.register(fileRoutes, { prefix: '/files' });
       subInstance.register(nodeRoutes, { prefix: '/nodes' });
       subInstance.register(spaceInvitationRoutes, { prefix: '/space-invitations' });
