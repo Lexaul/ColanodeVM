@@ -1,19 +1,20 @@
 import { Fullscreen, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { AiTriggerButton } from '@colanode/ui/components/ai/ai-trigger-button';
 import { SidebarMobile } from '@colanode/ui/components/layouts/sidebars/sidebar-mobile';
-import { WorkspaceSyncStatus } from '@colanode/ui/components/workspaces/workspace-sync-status';
 import {
   ScrollArea,
   ScrollBar,
   ScrollViewport,
 } from '@colanode/ui/components/ui/scroll-area';
+import { WorkspaceSyncStatus } from '@colanode/ui/components/workspaces/workspace-sync-status';
 import { useApp } from '@colanode/ui/contexts/app';
-import { useI18n } from '@colanode/ui/contexts/i18n';
 import {
   ContainerContext,
   ContainerType,
 } from '@colanode/ui/contexts/container';
+import { useI18n } from '@colanode/ui/contexts/i18n';
 import { useIsMobile } from '@colanode/ui/hooks/use-is-mobile';
 import { cn } from '@colanode/ui/lib/utils';
 
@@ -108,6 +109,9 @@ export const Container = ({
             <div className="min-w-0">{type === 'full' ? breadcrumb : null}</div>
             <div className="flex items-center gap-2 shrink-0">
               {type === 'full' && <WorkspaceSyncStatus />}
+              {isMobile && type === 'full' && (
+                <AiTriggerButton variant="mobile-header" />
+              )}
               {actions}
               {type === 'modal' && onClose && (
                 <button

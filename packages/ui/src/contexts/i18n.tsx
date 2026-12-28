@@ -30,11 +30,15 @@ const MESSAGES: Record<LocaleCode, Record<string, unknown>> = {
 const STORAGE_KEY = 'colanode.locale';
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
-const readStoredLocale = (): LocaleCode => {
+export const getLocaleLabel = (locale: LocaleCode): string => {
+  return LOCALE_OPTIONS.find((option) => option.code === locale)?.label ?? locale;
+};
+
+export const readStoredLocale = (): LocaleCode => {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw === 'en' || raw === 'zh-TW') {
-      return raw;
+    if (raw && Object.prototype.hasOwnProperty.call(MESSAGES, raw)) {
+      return raw as LocaleCode;
     }
   } catch {
     // ignore storage errors

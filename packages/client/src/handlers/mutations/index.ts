@@ -3,6 +3,12 @@ import { MutationMap } from '@colanode/client/mutations';
 import { AppService } from '@colanode/client/services';
 
 import { AccountLogoutMutationHandler } from './accounts/account-logout';
+import {
+  AiAskMutationHandler,
+  AiJobCancelMutationHandler,
+  AiJobGetMutationHandler,
+  AiStatusMutationHandler,
+} from './ai/ai';
 import { AccountUpdateMutationHandler } from './accounts/account-update';
 import { MetadataDeleteMutationHandler } from './apps/metadata-delete';
 import { MetadataUpdateMutationHandler } from './apps/metadata-update';
@@ -93,6 +99,10 @@ export const buildMutationHandlerMap = (
     'workspace.transfer.import': new TransferImportMutationHandler(app),
     'avatar.upload': new AvatarUploadMutationHandler(app),
     'account.logout': new AccountLogoutMutationHandler(app),
+    'ai.status': new AiStatusMutationHandler(app),
+    'ai.ask': new AiAskMutationHandler(app),
+    'ai.job.get': new AiJobGetMutationHandler(app),
+    'ai.job.cancel': new AiJobCancelMutationHandler(app),
     'file.create': new FileCreateMutationHandler(app),
     'file.download': new FileDownloadMutationHandler(app),
     'local.file.retry': new LocalFileRetryMutationHandler(app),

@@ -1,5 +1,6 @@
 import { Outlet } from '@tanstack/react-router';
 
+import { AiDrawer } from '@colanode/ui/components/ai/ai-drawer';
 import { SidebarDesktop } from '@colanode/ui/components/layouts/sidebars/sidebar-desktop';
 import { useIsMobile } from '@colanode/ui/hooks/use-is-mobile';
 
@@ -12,6 +13,7 @@ export const WorkspaceLayout = () => {
       <section className="min-w-0 flex-1 print:w-full print:flex-none">
         <Outlet />
       </section>
+      <AiDrawer />
     </div>
   );
 };

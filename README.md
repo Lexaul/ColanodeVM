@@ -20,6 +20,8 @@ docker compose up -d
 - **Web App:** `http://localhost:4000`
 - **API Server:** `http://localhost:3000`
 
+Alternatively, download the pre-packaged `colanode-docker-v*.zip` bundle from **GitHub Releases**, extract it, rename `config.example.json` to `config.json` and `.env.example` to `.env`, and run `docker compose up -d`.
+
 ---
 
 ## Configuration Reference
@@ -50,6 +52,12 @@ docker compose up -d
 ## Optional Features
 
 Additional options including **OIDC SSO**, **Google OAuth**, **S3/MinIO storage**, custom host ports, and version overrides are supported via [`hosting/docker/.env.example`](hosting/docker/.env.example) and [`hosting/docker/config.example.json`](hosting/docker/config.example.json).
+
+- **AI Q&A (Local / Cloud LLM, opt-in):** Set `LOCAL_AI_ENABLED=true` and configure any OpenAI-compatible local server (`llama-server`, Ollama, LM Studio) or cloud API (OpenAI, Gemini, OpenRouter). See [`docs/ai-provider-guide.md`](docs/ai-provider-guide.md) for switching details and privacy notes.
+
+## Translations (i18n)
+
+ColanodeVM supports lightweight JSON locale files under `packages/ui/src/i18n/`. See [`docs/translations.md`](docs/translations.md) for template download steps, editing rules, and how to register a new language.
 
 ## Frequently asked
 

@@ -2,6 +2,7 @@ import { count, inArray, useLiveQuery } from '@tanstack/react-db';
 import { LayoutGrid, MessageCircle, Settings } from 'lucide-react';
 
 import { SidebarMenuType, UploadStatus } from '@colanode/client/types';
+import { AiTriggerButton } from '@colanode/ui/components/ai/ai-trigger-button';
 import { SidebarMenuFooter } from '@colanode/ui/components/layouts/sidebars/sidebar-menu-footer';
 import { SidebarMenuHeader } from '@colanode/ui/components/layouts/sidebars/sidebar-menu-header';
 import { SidebarMenuIcon } from '@colanode/ui/components/layouts/sidebars/sidebar-menu-icon';
@@ -68,6 +69,7 @@ export const SidebarMenu = ({ value, onChange }: SidebarMenuProps) => {
           }}
         />
         <div className="mt-auto" />
+        <AiTriggerButton variant="desktop-sidebar" />
         <SidebarMenuIcon
           icon={Settings}
           onClick={() => {

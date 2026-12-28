@@ -484,5 +484,71 @@
     "exportError": "無法匯出轉移檔",
     "imported": "已匯入 {{nodes}} 個頁面與 {{files}} 個檔案",
     "importError": "無法匯入轉移檔"
+  },
+  "ai": {
+    "title": "筆記 AI 助理",
+    "buttonLabel": "詢問 AI",
+    "buttonActiveBadge": "詢問 AI（{{count}} 筆進行中）",
+    "readOnlyBadge": "唯讀",
+    "status": {
+      "disabled": "AI 問答功能尚未啟用。",
+      "offline": "AI 服務目前離線，請稍後再試。",
+      "checking": "正在檢查 AI 服務狀態…",
+      "retryCheck": "重新檢查"
+    },
+    "scope": {
+      "label": "檢索範圍",
+      "workspace": "整個我有權限的工作區",
+      "currentPage": "目前頁面：{{title}}",
+      "currentPageUnavailable": "目前頁面（請先開啟頁面）",
+      "includeSubpages": "包含子頁面",
+      "unsyncedHint": "尚有未同步變更，AI 將讀取已同步版本。"
+    },
+    "input": {
+      "placeholder": "針對您的筆記輸入問題…",
+      "shortcutHint": "Ctrl/Cmd + Enter 送出 · Esc 關閉面板",
+      "submit": "送出提問",
+      "joinQueue": "加入排隊",
+      "submitting": "送出中…",
+      "charCount": "{{count}} / {{max}}"
+    },
+    "queue": {
+      "queued": "排隊中：前方還有 {{position}} 個問題（目前佇列共 {{total}} 筆）",
+      "processing": "AI 搜尋與整理中…（{{seconds}} 秒）",
+      "processingSlow": "正在比對多篇筆記，請稍候…（{{seconds}} 秒）",
+      "cancel": "取消",
+      "cancelling": "取消中…",
+      "cancelled": "已取消此提問。"
+    },
+    "result": {
+      "copy": "複製回答",
+      "copied": "已複製",
+      "sourcesTitle": "引用來源",
+      "meta": "已檢索 {{count}} 篇筆記 · 耗時 {{seconds}}s · Read-Only",
+      "metaNoSources": "未命中筆記 · 耗時 {{seconds}}s · Read-Only",
+      "empty": "輸入問題即可唯讀檢索您有權限瀏覽的筆記。"
+    },
+    "history": {
+      "title": "近期查詢",
+      "newQuestion": "新問題"
+    },
+    "toast": {
+      "completedTitle": "AI 回答已完成",
+      "completedAction": "查看結果",
+      "failedTitle": "AI 提問失敗",
+      "failedAction": "重試"
+    },
+    "errors": {
+      "expired": "伺服器已重啟或任務已過期，請重試。",
+      "queueFull": "目前 AI 佇列已滿，請稍後再試。",
+      "forbidden": "您已沒有所選頁面或空間的存取權限。",
+      "network": "無法連線至伺服器，請檢查網路後重試。",
+      "pageMissingFallback": "原頁面已不存在或無權限，已自動改回整個工作區。"
+    },
+    "logout": {
+      "confirmTitle": "尚有進行中的 AI 提問",
+      "confirmDesc": "目前有 {{count}} 筆進行中的 AI 任務，登出後將清除本機追蹤紀錄，確定要登出嗎？",
+      "confirmAction": "仍要登出"
+    }
   }
 }

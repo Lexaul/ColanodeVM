@@ -1,21 +1,57 @@
 import { useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { collections } from '@colanode/ui/collections';
 import { LogoutBreadcrumb } from '@colanode/ui/components/auth/logout-breadcrumb';
 import { Container } from '@colanode/ui/components/layouts/containers/container';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@colanode/ui/components/ui/alert-dialog';
 import { Button } from '@colanode/ui/components/ui/button';
 import { Separator } from '@colanode/ui/components/ui/separator';
 import { Spinner } from '@colanode/ui/components/ui/spinner';
 import { useI18n } from '@colanode/ui/contexts/i18n';
+import { useLocalAiOptional } from '@colanode/ui/contexts/local-ai';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import { useMutation } from '@colanode/ui/hooks/use-mutation';
 
 export const LogoutContainer = () => {
   const { t } = useI18n();
   const workspace = useWorkspace();
+  const ai = useLocalAiOptional();
   const navigate = useNavigate();
   const { mutate, isPending } = useMutation();
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const performLogout = () => {
+    ai?.clearWorkspaceStorage();
+    mutate({
+      input: {
+        type: 'account.logout',
+        accountId: workspace.accountId,
+      },
+      onSuccess() {
+        const hasOtherAccounts = Array.from(collections.accounts.values()).some(
+          (account) => account.id !== workspace.accountId
+        );
+        navigate({
+          to: hasOtherAccounts ? '/' : '/auth/login',
+          replace: true,
+        });
+      },
+      onError(error) {
+        toast.error(error.message);
+      },
+    });
+  };
 
   return (
     <Container type="full" breadcrumb={<LogoutBreadcrumb />}>
@@ -39,25 +75,12 @@ export const LogoutContainer = () => {
                 variant="destructive"
                 disabled={isPending}
                 className="w-full cursor-pointer md:w-20"
-                onClick={async () => {
-                  mutate({
-                    input: {
-                      type: 'account.logout',
-                      accountId: workspace.accountId,
-                    },
-                    onSuccess() {
-                      const hasOtherAccounts = Array.from(
-                        collections.accounts.values()
-                      ).some((account) => account.id !== workspace.accountId);
-                      navigate({
-                        to: hasOtherAccounts ? '/' : '/auth/login',
-                        replace: true,
-                      });
-                    },
-                    onError(error) {
-                      toast.error(error.message);
-                    },
-                  });
+                onClick={() => {
+                  if ((ai?.activeJobsCount ?? 0) > 0) {
+                    setConfirmOpen(true);
+                    return;
+                  }
+                  performLogout();
                 }}
               >
                 {isPending && <Spinner className="mr-1" />}
@@ -67,6 +90,22 @@ export const LogoutContainer = () => {
           </div>
         </div>
       </div>
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('ai.logout.confirmTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('ai.logout.confirmDesc', { count: ai?.activeJobsCount ?? 0 })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+            <AlertDialogAction onClick={performLogout}>
+              {t('ai.logout.confirmAction')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Container>
   );
 };

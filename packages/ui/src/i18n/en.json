@@ -484,5 +484,71 @@
     "exportError": "Could not export transfer file",
     "imported": "Imported {{nodes}} page(s) and {{files}} file(s)",
     "importError": "Could not import transfer file"
+  },
+  "ai": {
+    "title": "Ask AI",
+    "buttonLabel": "Ask AI",
+    "buttonActiveBadge": "Ask AI ({{count}} active)",
+    "readOnlyBadge": "Read-Only",
+    "status": {
+      "disabled": "AI Q&A is not enabled yet.",
+      "offline": "The AI service is currently offline. Please try again later.",
+      "checking": "Checking AI service status…",
+      "retryCheck": "Recheck"
+    },
+    "scope": {
+      "label": "Search scope",
+      "workspace": "All accessible notes",
+      "currentPage": "Current page: {{title}}",
+      "currentPageUnavailable": "Current page (open a page to use)",
+      "includeSubpages": "Include subpages",
+      "unsyncedHint": "Unsynced changes detected; AI will read the synced version."
+    },
+    "input": {
+      "placeholder": "Ask a question about your notes…",
+      "shortcutHint": "Ctrl/Cmd + Enter to send · Esc to close",
+      "submit": "Ask",
+      "joinQueue": "Join queue",
+      "submitting": "Sending…",
+      "charCount": "{{count}} / {{max}}"
+    },
+    "queue": {
+      "queued": "Queued: {{position}} ahead (queue total: {{total}})",
+      "processing": "Searching and organizing notes… ({{seconds}}s)",
+      "processingSlow": "Comparing multiple notes, please wait… ({{seconds}}s)",
+      "cancel": "Cancel",
+      "cancelling": "Cancelling…",
+      "cancelled": "This question was cancelled."
+    },
+    "result": {
+      "copy": "Copy answer",
+      "copied": "Copied",
+      "sourcesTitle": "Sources",
+      "meta": "Searched {{count}} note(s) · {{seconds}}s · Read-Only",
+      "metaNoSources": "No matching notes · {{seconds}}s · Read-Only",
+      "empty": "Ask a question to search across notes you can access."
+    },
+    "history": {
+      "title": "Recent queries",
+      "newQuestion": "New"
+    },
+    "toast": {
+      "completedTitle": "AI answer is ready",
+      "completedAction": "View result",
+      "failedTitle": "AI request failed",
+      "failedAction": "Retry"
+    },
+    "errors": {
+      "expired": "The server restarted or this job expired. Please try again.",
+      "queueFull": "The AI queue is full right now. Please try again shortly.",
+      "forbidden": "You no longer have access to the selected note or Space.",
+      "network": "Could not reach the server. Please check your connection and try again.",
+      "pageMissingFallback": "The original page is no longer available, so the scope was reset to all accessible notes."
+    },
+    "logout": {
+      "confirmTitle": "Active AI requests in progress",
+      "confirmDesc": "You have {{count}} active AI question(s). Signing out will clear tracking for them. Continue?",
+      "confirmAction": "Sign out anyway"
+    }
   }
 }
