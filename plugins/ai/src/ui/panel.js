@@ -8,7 +8,7 @@
       offline: 'Provider offline',
       disabled: 'Provider not configured',
       checking: 'Checking provider…',
-      placeholder: 'Ask a question about your notes…',
+      placeholder: 'Ask a question about your notes… (Enter to send, Ctrl+Enter for newline)',
       scopeAll: 'All notes',
       scopePage: 'Current page',
       subpages: 'Include subpages',
@@ -32,7 +32,7 @@
       offline: '模型無法連線',
       disabled: '尚未設定模型',
       checking: '檢查模型連線中…',
-      placeholder: '輸入想詢問筆記的問題…',
+      placeholder: '輸入想詢問筆記的問題…（Enter 送出，Ctrl+Enter 換行）',
       scopeAll: '所有可讀筆記',
       scopePage: '目前頁面',
       subpages: '含子頁面',
@@ -428,6 +428,35 @@
     if (!state.activeNodeId) return;
     state.scope = 'page';
     syncScopeButtons();
+  });
+
+  el.question.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter') {
+      return;
+    }
+    if (event.isComposing || event.keyCode === 229) {
+      return;
+    }
+    if (event.ctrlKey || event.metaKey) {
+      event.preventDefault();
+      var start = el.question.selectionStart;
+      var end = el.question.selectionEnd;
+      var value = el.question.value;
+      el.question.value = value.slice(0, start) + '\n' + value.slice(end);
+      el.question.selectionStart = el.question.selectionEnd = start + 1;
+      return;
+    }
+    if (event.shiftKey || event.altKey) {
+      return;
+    }
+    event.preventDefault();
+    if (!el.askBtn.disabled) {
+      if (typeof el.form.requestSubmit === 'function') {
+        el.form.requestSubmit();
+      } else {
+        el.form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      }
+    }
   });
 
   el.form.addEventListener('submit', function (event) {
