@@ -59,6 +59,11 @@ export enum ApiErrorCode {
   TokenMissing = 'token_missing',
   TokenInvalid = 'token_invalid',
   RootNotFound = 'root_not_found',
+  PluginNotFound = 'plugin_not_found',
+  PluginDisabled = 'plugin_disabled',
+  PluginUnavailable = 'plugin_unavailable',
+  PluginScopeDenied = 'plugin_scope_denied',
+  PluginManageNotAllowed = 'plugin_manage_not_allowed',
 
   ValidationError = 'validation_error',
   TooManyRequests = 'too_many_requests',

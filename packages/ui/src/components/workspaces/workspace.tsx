@@ -5,6 +5,7 @@ import { ServerProvider } from '@colanode/ui/components/servers/server-provider'
 import { WorkspaceLayout } from '@colanode/ui/components/workspaces/workspace-layout';
 import { WorkspaceLocationTracker } from '@colanode/ui/components/workspaces/workspace-location-tracker';
 import { WorkspaceNotFound } from '@colanode/ui/components/workspaces/workspace-not-found';
+import { PluginsProvider } from '@colanode/ui/contexts/plugins';
 import { WorkspaceContext } from '@colanode/ui/contexts/workspace';
 
 interface WorkspaceProps {
@@ -65,8 +66,10 @@ export const Workspace = ({ userId }: WorkspaceProps) => {
           collections: collections.workspace(userId),
         }}
       >
-        <WorkspaceLocationTracker />
-        <WorkspaceLayout />
+        <PluginsProvider>
+          <WorkspaceLocationTracker />
+          <WorkspaceLayout />
+        </PluginsProvider>
       </WorkspaceContext.Provider>
     </ServerProvider>
   );

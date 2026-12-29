@@ -51,6 +51,10 @@ docker compose up -d
 
 Additional options including **OIDC SSO**, **Google OAuth**, **S3/MinIO storage**, custom host ports, and version overrides are supported via [`hosting/docker/.env.example`](hosting/docker/.env.example) and [`hosting/docker/config.example.json`](hosting/docker/config.example.json).
 
+## Plugins
+
+Colanode supports optional, isolated sidecar plugins registered via the `plugins` section in `config.json` (disabled by default). See [`docs/plugin-development.md`](docs/plugin-development.md) for the manifest specification, ingress proxy contract, `/plugin-api/v1/*` reference, and a minimal example plugin.
+
 ## Frequently asked
 
 ### Blank page on Colanode Web

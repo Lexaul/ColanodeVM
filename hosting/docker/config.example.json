@@ -40,5 +40,10 @@
       "type": "file",
       "directory": "/var/lib/colanode/storage"
     }
+  },
+  "plugins": {
+    "enabled": false,
+    "internalApiUrl": "http://server:3000",
+    "entries": []
   }
 }

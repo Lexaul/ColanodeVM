@@ -484,5 +484,27 @@
     "exportError": "Could not export transfer file",
     "imported": "Imported {{nodes}} page(s) and {{files}} file(s)",
     "importError": "Could not import transfer file"
+  },
+  "plugins": {
+    "title": "Plugins",
+    "description": "Enable or disable sidecar plugins registered on this server for the current workspace.",
+    "empty": "No plugins are registered on this server.",
+    "refresh": "Refresh",
+    "reload": "Reload plugin",
+    "close": "Close plugin panel",
+    "enable": "Enable",
+    "disable": "Disable",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "healthy": "Healthy",
+    "unavailable": "Unavailable",
+    "scopes": "Scopes",
+    "readOnlyHint": "Only workspace owners or admins can change plugin settings.",
+    "loadingSession": "Starting plugin session…",
+    "sessionError": "Could not open plugin panel",
+    "retry": "Retry",
+    "toggledEnabled": "Plugin enabled for this workspace",
+    "toggledDisabled": "Plugin disabled for this workspace",
+    "toggleFailed": "Could not update plugin state"
   }
 }

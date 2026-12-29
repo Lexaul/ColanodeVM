@@ -8,6 +8,7 @@ import { corsSchema } from './cors';
 import { emailConfigSchema } from './email';
 import { jobsConfigSchema } from './jobs';
 import { loggingConfigSchema } from './logging';
+import { pluginsConfigSchema } from './plugins';
 import { postgresConfigSchema } from './postgres';
 import { redisConfigSchema } from './redis';
 import { serverConfigSchema } from './server';
@@ -44,6 +45,7 @@ const configSchema = z.object({
   jobs: jobsConfigSchema,
   logging: loggingConfigSchema,
   workspace: workspaceConfigSchema,
+  plugins: pluginsConfigSchema,
 });
 
 export type Configuration = z.infer<typeof configSchema>;

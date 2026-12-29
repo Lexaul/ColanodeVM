@@ -5,6 +5,8 @@ import { SidebarMenuType, UploadStatus } from '@colanode/client/types';
 import { SidebarMenuFooter } from '@colanode/ui/components/layouts/sidebars/sidebar-menu-footer';
 import { SidebarMenuHeader } from '@colanode/ui/components/layouts/sidebars/sidebar-menu-header';
 import { SidebarMenuIcon } from '@colanode/ui/components/layouts/sidebars/sidebar-menu-icon';
+import { getPluginIconComponent } from '@colanode/ui/components/plugins/plugin-icon';
+import { usePlugins } from '@colanode/ui/contexts/plugins';
 import { useRadar } from '@colanode/ui/contexts/radar';
 import { useWorkspace } from '@colanode/ui/contexts/workspace';
 
@@ -16,6 +18,12 @@ interface SidebarMenuProps {
 export const SidebarMenu = ({ value, onChange }: SidebarMenuProps) => {
   const workspace = useWorkspace();
   const radar = useRadar();
+  const { plugins, activePluginId, openPlugin, closePlugin } = usePlugins();
+
+  const sidebarPlugins = plugins.filter(
+    (plugin) =>
+      plugin.enabledInWorkspace && plugin.healthy && plugin.ui?.slot === 'sidebar'
+  );
 
   const chatsState = radar.getChatsState(workspace.userId);
   const channelsState = radar.getChannelsState(workspace.userId);
@@ -67,6 +75,21 @@ export const SidebarMenu = ({ value, onChange }: SidebarMenuProps) => {
             maxCount: 99,
           }}
         />
+        {sidebarPlugins.map((plugin) => (
+          <div key={plugin.id} title={plugin.name}>
+            <SidebarMenuIcon
+              icon={getPluginIconComponent(plugin.icon)}
+              isActive={activePluginId === plugin.id}
+              onClick={() => {
+                if (activePluginId === plugin.id) {
+                  closePlugin();
+                } else {
+                  void openPlugin(plugin.id);
+                }
+              }}
+            />
+          </div>
+        ))}
         <div className="mt-auto" />
         <SidebarMenuIcon
           icon={Settings}

@@ -46,6 +46,7 @@ export * from './nodes/node-create';
 export * from './nodes/node-update';
 export * from './nodes/node-move';
 export * from './nodes/node-duplicate';
+export * from './plugins/plugins';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface MutationMap {}

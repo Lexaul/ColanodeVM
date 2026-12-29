@@ -30,13 +30,18 @@ import { NodeCollaboratorDeleteMutationHandler } from './nodes/node-collaborator
 import { NodeCollaboratorUpdateMutationHandler } from './nodes/node-collaborator-update';
 import { NodeCreateMutationHandler } from './nodes/node-create';
 import { NodeDeleteMutationHandler } from './nodes/node-delete';
+import { NodeDuplicateMutationHandler } from './nodes/node-duplicate';
 import { NodeInteractionOpenedMutationHandler } from './nodes/node-interaction-opened';
 import { NodeInteractionSeenMutationHandler } from './nodes/node-interaction-seen';
+import { NodeMoveMutationHandler } from './nodes/node-move';
 import { NodeReactionCreateMutationHandler } from './nodes/node-reaction-create';
 import { NodeReactionDeleteMutationHandler } from './nodes/node-reaction-delete';
 import { NodeUpdateMutationHandler } from './nodes/node-update';
-import { NodeMoveMutationHandler } from './nodes/node-move';
-import { NodeDuplicateMutationHandler } from './nodes/node-duplicate';
+import {
+  PluginsListMutationHandler,
+  PluginsSessionCreateMutationHandler,
+  PluginsToggleMutationHandler,
+} from './plugins/plugins';
 import { ServerCreateMutationHandler } from './servers/server-create';
 import { ServerDeleteMutationHandler } from './servers/server-delete';
 import { ServerSyncMutationHandler } from './servers/server-sync';
@@ -46,12 +51,12 @@ import { SpaceInvitationAcceptHandler } from './spaces/space-invitation-accept';
 import { UserRoleUpdateMutationHandler } from './users/user-role-update';
 import { UserStorageUpdateMutationHandler } from './users/user-storage-update';
 import { UsersCreateMutationHandler } from './users/users-create';
-import { WorkspaceCreateMutationHandler } from './workspaces/workspace-create';
-import { WorkspaceDeleteMutationHandler } from './workspaces/workspace-delete';
-import { WorkspaceUpdateMutationHandler } from './workspaces/workspace-update';
-import { WorkspaceSyncRetryMutationHandler } from './workspaces/workspace-sync-retry';
 import { TransferExportMutationHandler } from './workspaces/transfer-export';
 import { TransferImportMutationHandler } from './workspaces/transfer-import';
+import { WorkspaceCreateMutationHandler } from './workspaces/workspace-create';
+import { WorkspaceDeleteMutationHandler } from './workspaces/workspace-delete';
+import { WorkspaceSyncRetryMutationHandler } from './workspaces/workspace-sync-retry';
+import { WorkspaceUpdateMutationHandler } from './workspaces/workspace-update';
 
 export type MutationHandlerMap = {
   [K in keyof MutationMap]: MutationHandler<MutationMap[K]['input']>;
@@ -112,5 +117,8 @@ export const buildMutationHandlerMap = (
     'tab.create': new TabCreateMutationHandler(app),
     'tab.update': new TabUpdateMutationHandler(app),
     'tab.delete': new TabDeleteMutationHandler(app),
+    'plugins.list': new PluginsListMutationHandler(app),
+    'plugins.toggle': new PluginsToggleMutationHandler(app),
+    'plugins.session.create': new PluginsSessionCreateMutationHandler(app),
   };
 };
