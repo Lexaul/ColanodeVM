@@ -16,10 +16,17 @@ import { database } from '@colanode/server/data/database';
 import { fetchNodeTree, mapNode } from '@colanode/server/lib/nodes';
 import { storage } from '@colanode/server/lib/storage';
 
+export interface AccessibleSpaceSummary {
+  id: string;
+  name: string;
+  createdAt: string;
+}
+
 export interface AccessiblePageSummary {
   id: string;
   title: string;
   spaceId: string;
+  spaceName: string;
   parentId: string | null;
   createdAt: string;
   updatedAt: string | null;
@@ -230,6 +237,45 @@ export const getAccessibleRootIds = async (
   return rows.map((row) => row.node_id);
 };
 
+const getSpaceNameFromAttrs = (attrs: NodeAttributes | null): string => {
+  if (attrs && attrs.type === 'space' && typeof attrs.name === 'string') {
+    const trimmed = attrs.name.trim();
+    if (trimmed.length > 0) {
+      return trimmed;
+    }
+  }
+  return 'Untitled Space';
+};
+
+export const listAccessibleSpaces = async (input: {
+  workspaceId: string;
+  userId: string;
+}): Promise<AccessibleSpaceSummary[]> => {
+  const accessibleRootIds = await getAccessibleRootIds(
+    input.workspaceId,
+    input.userId
+  );
+
+  if (accessibleRootIds.length === 0) {
+    return [];
+  }
+
+  const rows = await database
+    .selectFrom('nodes')
+    .select(['id', 'attributes', 'created_at'])
+    .where('workspace_id', '=', input.workspaceId)
+    .where('type', '=', 'space')
+    .where('id', 'in', accessibleRootIds)
+    .orderBy('created_at', 'asc')
+    .execute();
+
+  return rows.map((row) => ({
+    id: row.id,
+    name: getSpaceNameFromAttrs(row.attributes as NodeAttributes | null),
+    createdAt: row.created_at.toISOString(),
+  }));
+};
+
 export const listAccessiblePages = async (input: {
   workspaceId: string;
   userId: string;
@@ -278,6 +324,24 @@ export const listAccessiblePages = async (input: {
   const hasMore = rows.length > input.limit;
   const pageRows = hasMore ? rows.slice(0, input.limit) : rows;
 
+  const spaceIds = Array.from(new Set(pageRows.map((row) => row.root_id)));
+  const spaceNameMap = new Map<string, string>();
+  if (spaceIds.length > 0) {
+    const spaceRows = await database
+      .selectFrom('nodes')
+      .select(['id', 'attributes'])
+      .where('workspace_id', '=', input.workspaceId)
+      .where('type', '=', 'space')
+      .where('id', 'in', spaceIds)
+      .execute();
+    for (const sp of spaceRows) {
+      spaceNameMap.set(
+        sp.id,
+        getSpaceNameFromAttrs(sp.attributes as NodeAttributes | null)
+      );
+    }
+  }
+
   const pages: AccessiblePageSummary[] = pageRows.map((row) => {
     const attrs = row.attributes as NodeAttributes | null;
     const title =
@@ -288,6 +352,7 @@ export const listAccessiblePages = async (input: {
       id: row.id,
       title,
       spaceId: row.root_id,
+      spaceName: spaceNameMap.get(row.root_id) ?? 'Untitled Space',
       parentId: row.parent_id,
       createdAt: row.created_at.toISOString(),
       updatedAt: row.updated_at ? row.updated_at.toISOString() : null,
@@ -343,12 +408,19 @@ export const getAccessiblePageById = async (input: {
     .orderBy('id', 'asc')
     .execute();
 
+  const rootNode = nodes.find((n) => n.id === leaf.root_id);
+  const spaceName =
+    rootNode && rootNode.type === 'space' && rootNode.name.trim().length > 0
+      ? rootNode.name.trim()
+      : 'Untitled Space';
+
   return {
     status: 'ok',
     page: {
       id: leaf.id,
       title: getPageTitle(mappedLeaf),
       spaceId: leaf.root_id,
+      spaceName,
       parentId: leaf.parent_id,
       text: extractDocumentPlainText(docRow?.content, input.pageId),
       childPageIds: childRows.map((row) => row.id),

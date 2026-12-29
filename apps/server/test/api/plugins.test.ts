@@ -667,18 +667,32 @@ describe('plugin host API & ingress proxy', () => {
       scopes: ['pages:read', 'files:read'],
     });
 
-    // GET /pages -> only owner's pages
+    // GET /spaces -> only owner's spaces
+    const spacesRes = await app.inject({
+      method: 'GET',
+      url: '/plugin-api/v1/spaces',
+      headers: pluginHeaders,
+    });
+    expect(spacesRes.statusCode).toBe(200);
+    const spaceNames = spacesRes.json().spaces.map((s: { name: string }) => s.name);
+    expect(spaceNames).toContain('Owner Space');
+    expect(spaceNames).not.toContain('Secret Space');
+    expect(spaceNames).not.toContain('Foreign Space');
+
+    // GET /pages -> only owner's pages with spaceName
     const pagesRes = await app.inject({
       method: 'GET',
       url: '/plugin-api/v1/pages',
       headers: pluginHeaders,
     });
     expect(pagesRes.statusCode).toBe(200);
-    const pageIds = pagesRes.json().pages.map((p: { id: string }) => p.id);
+    const pagesList = pagesRes.json().pages as Array<{ id: string; spaceName: string }>;
+    const pageIds = pagesList.map((p) => p.id);
     expect(pageIds).toContain(pageId);
     expect(pageIds).toContain(childPageId);
     expect(pageIds).not.toContain(secretPageId);
     expect(pageIds).not.toContain(foreignPageId);
+    expect(pagesList.find((p) => p.id === pageId)?.spaceName).toBe('Owner Space');
 
     // GET /pages/:pageId
     const detailRes = await app.inject({

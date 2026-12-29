@@ -7,6 +7,7 @@ import {
   getAccessiblePageById,
   listAccessiblePageFiles,
   listAccessiblePages,
+  listAccessibleSpaces,
 } from '@colanode/server/lib/plugins';
 
 import { pluginAuthenticator } from './plugin-auth';
@@ -39,6 +40,27 @@ export const pluginApiRoutes: FastifyPluginCallbackZod = (
         scopes: ctx.scopes,
         locale: ctx.locale,
       };
+    },
+  });
+
+  instance.route({
+    method: 'GET',
+    url: '/spaces',
+    handler: async (request, reply) => {
+      const ctx = request.pluginContext;
+      if (!hasScope(ctx.scopes, 'pages:read')) {
+        return reply.code(403).send({
+          code: ApiErrorCode.PluginScopeDenied,
+          message: 'Plugin does not have the "pages:read" scope.',
+        });
+      }
+
+      const spaces = await listAccessibleSpaces({
+        workspaceId: ctx.workspaceId,
+        userId: ctx.userId,
+      });
+
+      return { spaces };
     },
   });
 

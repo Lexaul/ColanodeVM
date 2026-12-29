@@ -23,6 +23,8 @@ describe('plugins/ai retrieval & LLM helpers', () => {
     expect(detectQueryIntent('幫我整理今天要做甚麼事')).toBe('task');
     expect(detectQueryIntent("What is today's checklist?")).toBe('task');
     expect(detectQueryIntent('Summarize my recent notes')).toBe('overview');
+    expect(detectQueryIntent('這個Workspace底下有哪些資料')).toBe('overview');
+    expect(detectQueryIntent('What is in this workspace?')).toBe('overview');
     expect(detectQueryIntent('Project Orchid budget')).toBe('specific');
   });
 

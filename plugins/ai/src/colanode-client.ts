@@ -1,9 +1,16 @@
 export type FetchLike = typeof fetch;
 
+export interface PluginSpaceSummary {
+  id: string;
+  name: string;
+  createdAt: string;
+}
+
 export interface PluginPageSummary {
   id: string;
   title: string;
   spaceId: string;
+  spaceName?: string;
   parentId: string | null;
   createdAt: string;
   updatedAt: string | null;
@@ -70,6 +77,29 @@ export class ColanodePluginClient {
       'x-colanode-plugin-token': this.token,
       accept: 'application/json',
     };
+  }
+
+  async listAccessibleSpaces(
+    signal?: AbortSignal
+  ): Promise<PluginSpaceSummary[]> {
+    const response = await this.fetchFn(`${this.baseUrl}/spaces`, {
+      method: 'GET',
+      headers: this.headers(),
+      signal,
+    });
+
+    if (response.status === 404 || response.status === 403) {
+      return [];
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        `Failed to list accessible spaces (HTTP ${response.status}).`
+      );
+    }
+
+    const data = (await response.json()) as { spaces?: PluginSpaceSummary[] };
+    return Array.isArray(data.spaces) ? data.spaces : [];
   }
 
   async listAccessiblePages(options?: {

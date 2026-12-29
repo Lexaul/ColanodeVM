@@ -7,6 +7,7 @@ import {
   type PluginFileSummary,
   type PluginPageDetail,
   type PluginPageSummary,
+  type PluginSpaceSummary,
 } from './colanode-client.js';
 import type { AiPluginConfig } from './config.js';
 import {
@@ -50,9 +51,9 @@ const EN_TASK_INTENT_REGEX =
   /\b(todo|to-do|todos|task|tasks|checklist|action items?|pending|unfinished|what should i do|what to do|work on today|today'?s plan)\b/i;
 
 const CJK_OVERVIEW_INTENT_REGEX =
-  /(整理.{0,4}筆記|摘要.{0,4}筆記|總結.{0,4}筆記|最近.{0,4}筆記|近期.{0,4}筆記|所有筆記|全部筆記|有哪些筆記|最近.{0,4}在做|幫我整理|幫我總結|幫我摘要|整體概覽)/;
+  /(整理.{0,4}筆記|摘要.{0,4}筆記|總結.{0,4}筆記|最近.{0,4}筆記|近期.{0,4}筆記|所有筆記|全部筆記|有哪些(筆記|資料|頁面|空間|東西|內容|檔案|專案)|有(什麼|甚麼)(筆記|資料|頁面|空間|東西|內容)|這個.{0,12}(有哪些|有什麼|有甚麼)|工作區.{0,8}(有哪些|有什麼|有甚麼|資料|清單|目錄|內容)|空間.{0,8}(有哪些|有什麼|有甚麼|資料|清單)|列出.{0,8}(所有|全部|目前)|最近.{0,4}在做|幫我整理|幫我總結|幫我摘要|整體概覽)/i;
 const EN_OVERVIEW_INTENT_REGEX =
-  /\b(summarize|summary|overview|recent notes|all notes|my notes|what notes do i have|catch me up|what have i been working on)\b/i;
+  /\b(summarize|summary|overview|recent notes|all notes|my notes|what notes do i have|what('?s| is) in (this|my|the) (workspace|space)|list (all )?(spaces|pages|notes)|workspace (overview|contents|summary)|available (spaces|pages|notes)|catch me up|what have i been working on)\b/i;
 
 const HAN_SCRIPT_REGEX = /[\p{Script=Han}]/u;
 
@@ -66,6 +67,7 @@ export interface AiSource {
 interface CandidatePage {
   nodeId: string;
   spaceId: string;
+  spaceName: string;
   title: string;
   body: string;
   updatedAt: number;
@@ -539,6 +541,7 @@ const pageDetailToCandidate = (
 ): CandidatePage => ({
   nodeId: detail.id,
   spaceId: detail.spaceId,
+  spaceName: detail.spaceName?.trim() || '',
   title: detail.title.trim() || 'Untitled',
   body: detail.text.trim(),
   updatedAt: toTimestamp(detail.updatedAt, detail.createdAt),
@@ -549,12 +552,57 @@ const pageDetailToCandidate = (
 const summaryToCandidate = (summary: PluginPageSummary): CandidatePage => ({
   nodeId: summary.id,
   spaceId: summary.spaceId,
+  spaceName: summary.spaceName?.trim() || '',
   title: summary.title.trim() || 'Untitled',
   body: '',
   updatedAt: toTimestamp(summary.updatedAt, summary.createdAt),
   level: 0,
   score: 0,
 });
+
+export const buildWorkspaceIndexBlock = (
+  spaces: PluginSpaceSummary[],
+  summaries: PluginPageSummary[]
+): string => {
+  const spaceNames = new Map<string, string>();
+  for (const sp of spaces) {
+    spaceNames.set(sp.id, escapeNoteTitle(sp.name));
+  }
+  for (const page of summaries) {
+    if (!spaceNames.has(page.spaceId) && page.spaceName) {
+      spaceNames.set(page.spaceId, escapeNoteTitle(page.spaceName));
+    }
+  }
+
+  if (spaceNames.size === 0 && summaries.length === 0) {
+    return '';
+  }
+
+  const pagesBySpace = new Map<string, string[]>();
+  for (const spaceId of spaceNames.keys()) {
+    pagesBySpace.set(spaceId, []);
+  }
+  for (const page of summaries.slice(0, 100)) {
+    const list = pagesBySpace.get(page.spaceId) ?? [];
+    list.push(escapeNoteTitle(page.title));
+    pagesBySpace.set(page.spaceId, list);
+  }
+
+  const lines: string[] = [
+    '<workspace_index>',
+    `Accessible Spaces (${spaceNames.size}) and Pages (${summaries.length}):`,
+  ];
+  for (const [spaceId, name] of spaceNames) {
+    const titles = pagesBySpace.get(spaceId) ?? [];
+    if (titles.length === 0) {
+      lines.push(`- Space "${name}": (no pages)`);
+    } else {
+      lines.push(`- Space "${name}": ${titles.join(', ')}`);
+    }
+  }
+  lines.push('</workspace_index>');
+  return lines.join('\n');
+};
 
 export const loadAndCompressPageImages = async ({
   client,
@@ -716,8 +764,12 @@ const formatNoteBlocks = (
         ? ` updated="${formatLocalDate(new Date(page.updatedAt))}"`
         : '';
 
+    const spaceAttr = page.spaceName
+      ? ` space="${escapeNoteTitle(page.spaceName)}"`
+      : '';
+
     blocks.push(
-      `<note index="${i + 1}" title="${escapedTitle}"${updatedAttr}>\n${escapedBody}\n</note>`
+      `<note index="${i + 1}"${spaceAttr} title="${escapedTitle}"${updatedAttr}>\n${escapedBody}\n</note>`
     );
 
     sources.push({
@@ -841,13 +893,27 @@ export const retrieveNotesAndImages = async ({
   }
 
   // 2. Workspace mode
-  const summaries = await client.listAccessiblePages({
-    maxPages: MAX_CANDIDATE_PAGES,
-    signal,
-  });
+  const [spaces, summaries] = await Promise.all([
+    client.listAccessibleSpaces(signal).catch(() => [] as PluginSpaceSummary[]),
+    client.listAccessiblePages({
+      maxPages: MAX_CANDIDATE_PAGES,
+      signal,
+    }),
+  ]);
 
-  if (summaries.length === 0) {
+  if (summaries.length === 0 && spaces.length === 0) {
     return { ok: true, kind: 'no_accessible_pages' };
+  }
+
+  const workspaceIndexBlock = buildWorkspaceIndexBlock(spaces, summaries);
+  if (summaries.length === 0 && spaces.length > 0) {
+    return {
+      ok: true,
+      kind: 'notes',
+      formattedNotes: workspaceIndexBlock,
+      sources: [],
+      images: [],
+    };
   }
 
   const intent = detectQueryIntent(question);
@@ -1012,5 +1078,9 @@ export const retrieveNotesAndImages = async ({
     false
   );
   const { formattedNotes, sources } = formatNoteBlocks(selected, budgets, tokens);
-  return { ok: true, kind: 'notes', formattedNotes, sources, images };
+  const combinedNotes =
+    workspaceIndexBlock.length > 0
+      ? `${workspaceIndexBlock}\n\n${formattedNotes}`
+      : formattedNotes;
+  return { ok: true, kind: 'notes', formattedNotes: combinedNotes, sources, images };
 };

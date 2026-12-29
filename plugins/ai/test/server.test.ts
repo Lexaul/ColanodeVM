@@ -61,6 +61,26 @@ beforeAll(async () => {
       return;
     }
 
+    if (url.pathname === '/plugin-api/v1/spaces') {
+      const seen = new Map<string, string>();
+      for (const p of pagesFixture) {
+        if (!seen.has(p.spaceId)) {
+          seen.set(p.spaceId, p.spaceId === 'sp1' ? 'Home' : p.spaceId);
+        }
+      }
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          spaces: Array.from(seen.entries()).map(([id, name]) => ({
+            id,
+            name,
+            createdAt: '2026-01-01T00:00:00.000Z',
+          })),
+        })
+      );
+      return;
+    }
+
     if (url.pathname === '/plugin-api/v1/pages') {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(
@@ -69,6 +89,7 @@ beforeAll(async () => {
             id: p.id,
             title: p.title,
             spaceId: p.spaceId,
+            spaceName: p.spaceId === 'sp1' ? 'Home' : p.spaceId,
             parentId: p.parentId,
             createdAt: '2026-01-01T00:00:00.000Z',
             updatedAt: '2026-01-02T00:00:00.000Z',
@@ -119,6 +140,7 @@ beforeAll(async () => {
           id: page.id,
           title: page.title,
           spaceId: page.spaceId,
+          spaceName: page.spaceId === 'sp1' ? 'Home' : page.spaceId,
           parentId: page.parentId,
           text: page.text,
           childPageIds: page.childPageIds,
@@ -335,5 +357,42 @@ describe('plugins/ai HTTP server', () => {
     const job = await waitForJob(jobId, baseHeaders('u1', 'ws1', 'en'));
     expect(job.status).toBe('completed');
     expect(job.sourceCount).toBe(1);
+  });
+
+  it('grounds workspace inventory questions with <workspace_index> and real Space names', async () => {
+    pagesFixture = [
+      {
+        id: '0123456789abcdefghijklm01',
+        title: 'mikrotik',
+        spaceId: 'sp1',
+        parentId: 'sp1',
+        text: 'Router config',
+        childPageIds: [],
+      },
+      {
+        id: '0123456789abcdefghijklm02',
+        title: 'Storage',
+        spaceId: 'Supermicro',
+        parentId: 'Supermicro',
+        text: 'ZFS pool layout',
+        childPageIds: [],
+      },
+    ];
+
+    const submit = await fetch(`${pluginUrl}/api/ask`, {
+      method: 'POST',
+      headers: { ...baseHeaders(), 'content-type': 'application/json' },
+      body: JSON.stringify({ question: '這個Workspace底下有哪些資料' }),
+    });
+    const { jobId } = (await submit.json()) as { jobId: string };
+    const job = await waitForJob(jobId, baseHeaders());
+    expect(job.status).toBe('completed');
+
+    const messages = lastLlmBody?.messages as Array<{ role: string; content: string }>;
+    expect(messages[0]?.content).toContain('Never invent or guess any Space name');
+    expect(messages[1]?.content).toContain('<workspace_index>');
+    expect(messages[1]?.content).toContain('Space "Home": mikrotik');
+    expect(messages[1]?.content).toContain('Space "Supermicro": Storage');
+    expect(messages[1]?.content).toContain('space="Home"');
   });
 });

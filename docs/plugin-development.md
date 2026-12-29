@@ -255,6 +255,22 @@ No scope required. Returns the active user and workspace context.
 }
 ```
 
+### `GET /plugin-api/v1/spaces`
+
+Required scope: `pages:read`. Lists all Spaces the user has active collaboration access to (including empty Spaces).
+
+```json
+{
+  "spaces": [
+    {
+      "id": "01...",
+      "name": "Engineering",
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    }
+  ]
+}
+```
+
 ### `GET /plugin-api/v1/pages`
 
 Required scope: `pages:read`. Lists only pages inside Spaces the user has active collaboration access to.
@@ -272,6 +288,7 @@ Response:
       "id": "01...",
       "title": "Project Plan",
       "spaceId": "01...",
+      "spaceName": "Engineering",
       "parentId": "01...",
       "createdAt": "2026-01-01T00:00:00.000Z",
       "updatedAt": "2026-01-02T00:00:00.000Z"
