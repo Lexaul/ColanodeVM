@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { RefreshCw, X } from 'lucide-react';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { PluginIcon } from '@colanode/ui/components/plugins/plugin-icon';
 import { Badge } from '@colanode/ui/components/ui/badge';
@@ -19,6 +19,13 @@ import { useIsMobile } from '@colanode/ui/hooks/use-is-mobile';
 
 const NODE_ID_PATTERN = /^[a-z0-9]{20,36}$/i;
 
+const readHostTheme = (): 'light' | 'dark' => {
+  if (typeof document === 'undefined') {
+    return 'light';
+  }
+  return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+};
+
 export const PluginPanel = () => {
   const workspace = useWorkspace();
   const { locale, t } = useI18n();
@@ -35,6 +42,26 @@ export const PluginPanel = () => {
   } = usePlugins();
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => readHostTheme());
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') {
+      return;
+    }
+
+    const syncTheme = () => {
+      const next = readHostTheme();
+      setTheme((prev) => (prev === next ? prev : next));
+    };
+
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+    return () => observer.disconnect();
+  }, []);
 
   const sendContext = useCallback(() => {
     const targetWindow = iframeRef.current?.contentWindow;
@@ -48,10 +75,11 @@ export const PluginPanel = () => {
         workspaceId: workspace.workspaceId,
         locale,
         activeNodeId: activeNodeId ?? null,
+        theme,
       },
       '*'
     );
-  }, [workspace.workspaceId, locale, activeNodeId]);
+  }, [workspace.workspaceId, locale, activeNodeId, theme]);
 
   useEffect(() => {
     if (session) {

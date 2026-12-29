@@ -341,7 +341,7 @@ The host iframe communicates with Colanode using `window.parent.postMessage(...)
 | Direction | `type` | Payload | Purpose |
 | :--- | :--- | :--- | :--- |
 | Plugin → Host | `colanode:ready` | `{ type: 'colanode:ready' }` | Requests the current workspace context immediately after load. |
-| Host → Plugin | `colanode:context` | `{ type: 'colanode:context', workspaceId, locale, activeNodeId }` | Sent on load and whenever the user switches pages or locale. |
+| Host → Plugin | `colanode:context` | `{ type: 'colanode:context', workspaceId, locale, activeNodeId, theme }` | Sent on load and whenever the user switches pages, locale, or light/dark theme. |
 | Plugin → Host | `colanode:navigate` | `{ type: 'colanode:navigate', nodeId }` | Navigates Colanode to a node ID matching `/^[a-z0-9]{20,36}$/i`. |
 
 Always validate incoming message shapes inside your plugin panel before acting on them.
