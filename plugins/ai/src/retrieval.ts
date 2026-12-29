@@ -589,15 +589,14 @@ export const buildWorkspaceIndexBlock = (
   }
 
   const lines: string[] = [
-    '<workspace_index>',
-    `Accessible Spaces (${spaceNames.size}) and Pages (${summaries.length}):`,
+    `<workspace_index total_spaces="${spaceNames.size}" total_pages="${summaries.length}">`,
   ];
   for (const [spaceId, name] of spaceNames) {
     const titles = pagesBySpace.get(spaceId) ?? [];
     if (titles.length === 0) {
-      lines.push(`- Space "${name}": (no pages)`);
+      lines.push(`<space name="${name}">(no pages)</space>`);
     } else {
-      lines.push(`- Space "${name}": ${titles.join(', ')}`);
+      lines.push(`<space name="${name}">${titles.join(', ')}</space>`);
     }
   }
   lines.push('</workspace_index>');

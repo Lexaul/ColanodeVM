@@ -390,9 +390,9 @@ describe('plugins/ai HTTP server', () => {
 
     const messages = lastLlmBody?.messages as Array<{ role: string; content: string }>;
     expect(messages[0]?.content).toContain('Never invent or guess any Space name');
-    expect(messages[1]?.content).toContain('<workspace_index>');
-    expect(messages[1]?.content).toContain('Space "Home": mikrotik');
-    expect(messages[1]?.content).toContain('Space "Supermicro": Storage');
+    expect(messages[1]?.content).toContain('<workspace_index total_spaces="2" total_pages="2">');
+    expect(messages[1]?.content).toContain('<space name="Home">mikrotik</space>');
+    expect(messages[1]?.content).toContain('<space name="Supermicro">Storage</space>');
     expect(messages[1]?.content).toContain('space="Home"');
   });
 });
