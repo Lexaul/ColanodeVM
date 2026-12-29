@@ -1,0 +1,21 @@
+{
+  "name": "colanode-plugin-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone read-only AI Q&A and vision sidecar plugin for Colanode.",
+  "scripts": {
+    "compile": "tsc --noEmit",
+    "build": "tsc && node -e \"import('node:fs').then(fs=>{fs.rmSync('dist/ui',{recursive:true,force:true});fs.cpSync('src/ui','dist/ui',{recursive:true});})\"",
+    "start": "node dist/index.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.15",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.2"
+  }
+}

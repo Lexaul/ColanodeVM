@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="colanode-locale" content="{{LOCALE}}" />
+    <title>AI Assistant</title>
+    <link rel="stylesheet" href="./panel.css" />
+    <script src="./panel.js" defer></script>
+  </head>
+  <body>
+    <div id="app" class="app">
+      <div class="status-bar">
+        <span id="status-dot" class="dot"></span>
+        <span id="status-text" class="status-text"></span>
+        <span class="pill" id="readonly-pill">Read-Only</span>
+      </div>
+
+      <form id="ask-form" class="composer">
+        <textarea id="question" rows="3" maxlength="1000"></textarea>
+
+        <div class="controls">
+          <div class="scope-group">
+            <button type="button" id="scope-all" class="seg active"></button>
+            <button type="button" id="scope-page" class="seg"></button>
+          </div>
+          <label id="subpages-wrap" class="check hidden">
+            <input type="checkbox" id="include-subpages" />
+            <span id="subpages-label"></span>
+          </label>
+          <label id="images-wrap" class="check hidden">
+            <input type="checkbox" id="include-images" checked />
+            <span id="images-label"></span>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="ask-btn" class="btn primary"></button>
+          <button type="button" id="cancel-btn" class="btn hidden"></button>
+          <button type="button" id="clear-btn" class="btn ghost hidden"></button>
+        </div>
+      </form>
+
+      <div id="result-card" class="card hidden">
+        <div class="result-head">
+          <span id="result-meta" class="meta"></span>
+          <button type="button" id="copy-btn" class="btn ghost small hidden"></button>
+        </div>
+        <div id="answer-body" class="answer"></div>
+        <div id="sources-wrap" class="sources hidden">
+          <div id="sources-title" class="sources-title"></div>
+          <div id="sources-list" class="sources-list"></div>
+        </div>
+      </div>
+
+      <div id="recent-wrap" class="recent hidden">
+        <div id="recent-title" class="sources-title"></div>
+        <div id="recent-list" class="recent-list"></div>
+      </div>
+    </div>
+  </body>
+</html>
