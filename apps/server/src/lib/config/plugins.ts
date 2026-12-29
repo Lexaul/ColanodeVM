@@ -1,6 +1,7 @@
 import { z } from 'zod/v4';
 
 import {
+  PLUGIN_CONFIG_SCHEMA_VERSION,
   PLUGIN_SCOPES,
   pluginIdSchema,
   pluginScopeSchema,
@@ -79,7 +80,67 @@ const normalizeOptionalPluginUrl = (
   return parseAndNormalizeBaseUrl(resolved, ctx, 'Plugin internalApiUrl');
 };
 
+const normalizeOptionalCatalogUrl = (
+  value: string | undefined,
+  ctx: z.core.$RefinementCtx<string | undefined>
+): string | undefined => {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  const trimmed = value.trim();
+  if (trimmed.length === 0) {
+    return undefined;
+  }
+
+  // Note: allow file:// directly as a catalog path (do not pass file:// to resolveConfigReference).
+  const resolved = trimmed.startsWith('env://')
+    ? resolveConfigReference(trimmed, ctx as z.core.$RefinementCtx<string>)
+    : trimmed;
+
+  if (resolved === z.NEVER) {
+    return z.NEVER;
+  }
+
+  let url: URL;
+  try {
+    url = new URL(resolved);
+  } catch {
+    ctx.addIssue({
+      code: 'invalid_value',
+      message: 'Plugin catalogUrl must be an absolute http(s):// or file:// URL',
+      values: [resolved],
+    });
+    return z.NEVER;
+  }
+
+  if (
+    url.protocol !== 'http:' &&
+    url.protocol !== 'https:' &&
+    url.protocol !== 'file:'
+  ) {
+    ctx.addIssue({
+      code: 'invalid_value',
+      message: 'Plugin catalogUrl must use http, https, or file',
+      values: [resolved],
+    });
+    return z.NEVER;
+  }
+
+  if (url.username || url.password) {
+    ctx.addIssue({
+      code: 'invalid_value',
+      message: 'Plugin catalogUrl must not contain embedded credentials',
+      values: [resolved],
+    });
+    return z.NEVER;
+  }
+
+  return resolved;
+};
+
 export const pluginEntryConfigSchema = z.object({
+  schemaVersion: z.literal(PLUGIN_CONFIG_SCHEMA_VERSION).default(1),
   id: pluginIdSchema,
   baseUrl: z.string().transform(normalizePluginUrl),
   enabled: z.boolean().default(true),
@@ -94,6 +155,14 @@ export const pluginsConfigSchema = z
   .object({
     enabled: z.boolean().default(false),
     internalApiUrl: z.string().optional().transform(normalizeOptionalPluginUrl),
+    configDir: z.string().optional().transform(resolveOptionalConfigReference),
+    catalogUrl: z.string().optional().transform(normalizeOptionalCatalogUrl),
+    catalogCacheTtlSeconds: z.coerce
+      .number()
+      .int()
+      .min(10)
+      .max(86400)
+      .default(300),
     tokenTtlSeconds: z.coerce.number().int().min(30).max(3600).default(300),
     sessionTtlSeconds: z.coerce.number().int().min(60).max(86400).default(900),
     manifestCacheTtlSeconds: z.coerce

@@ -64,6 +64,7 @@ export enum ApiErrorCode {
   PluginUnavailable = 'plugin_unavailable',
   PluginScopeDenied = 'plugin_scope_denied',
   PluginManageNotAllowed = 'plugin_manage_not_allowed',
+  PluginIncompatible = 'plugin_incompatible',
 
   ValidationError = 'validation_error',
   TooManyRequests = 'too_many_requests',

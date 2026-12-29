@@ -1,5 +1,9 @@
+import fs from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -8,6 +12,8 @@ import { database } from '@colanode/server/data/database';
 import { createDocument } from '@colanode/server/lib/documents';
 import {
   clearPluginCache,
+  clearPluginCatalogCache,
+  setCoreVersionForTest,
   setPluginsConfigForTest,
 } from '@colanode/server/lib/plugins';
 
@@ -139,23 +145,32 @@ const configureStub = (overrides?: {
   enabled?: boolean;
   allowedScopes?: Array<'pages:read' | 'files:read'>;
   baseUrl?: string;
+  configDir?: string;
+  catalogUrl?: string;
+  omitInlineEntries?: boolean;
 }) => {
   setPluginsConfigForTest({
     enabled: overrides?.enabled ?? true,
     internalApiUrl: 'http://internal-server:3000',
+    configDir: overrides?.configDir,
+    catalogUrl: overrides?.catalogUrl,
+    catalogCacheTtlSeconds: 300,
     tokenTtlSeconds: 300,
     sessionTtlSeconds: 900,
     manifestCacheTtlSeconds: 60,
-    entries: [
-      {
-        id: 'stub-plugin',
-        baseUrl: overrides?.baseUrl ?? stubBaseUrl,
-        enabled: true,
-        defaultEnabled: false,
-        allowedScopes: overrides?.allowedScopes ?? ['pages:read', 'files:read'],
-        timeoutMs: 5000,
-      },
-    ],
+    entries: overrides?.omitInlineEntries
+      ? []
+      : [
+          {
+            schemaVersion: 1,
+            id: 'stub-plugin',
+            baseUrl: overrides?.baseUrl ?? stubBaseUrl,
+            enabled: true,
+            defaultEnabled: false,
+            allowedScopes: overrides?.allowedScopes ?? ['pages:read', 'files:read'],
+            timeoutMs: 5000,
+          },
+        ],
   });
 };
 
@@ -176,6 +191,8 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  setCoreVersionForTest(null);
+  clearPluginCatalogCache();
   setPluginsConfigForTest(null);
   await app.close();
   await new Promise<void>((resolve, reject) => {
@@ -187,7 +204,9 @@ beforeEach(() => {
   captured = [];
   manifestOverride = null;
   healthStatus = 200;
+  setCoreVersionForTest(null);
   clearPluginCache();
+  clearPluginCatalogCache();
   configureStub();
 });
 
@@ -209,6 +228,8 @@ describe('plugin host API & ingress proxy', () => {
     expect(res.json()).toEqual({
       hostEnabled: false,
       canManage: true,
+      coreVersion: 'local',
+      catalogConfigured: false,
       plugins: [],
     });
   });
@@ -748,5 +769,142 @@ describe('plugin host API & ingress proxy', () => {
     });
     expect(deniedContent.statusCode).toBe(403);
     expect(deniedContent.json().code).toBe(ApiErrorCode.PluginScopeDenied);
+  });
+
+  it('enforces minCoreVersion compatibility, supports conf.d hot refresh, and serves enriched catalog.json', async () => {
+    const account = await createAccount();
+    const workspace = await createWorkspace({ createdBy: account.id });
+    await createUser({ workspaceId: workspace.id, account, role: 'owner' });
+    const { token } = await createDevice({ accountId: account.id });
+
+    // 1. minCoreVersion incompatibility check
+    setCoreVersionForTest('0.5.3');
+    clearPluginCache();
+    let listRes = await app.inject({
+      method: 'GET',
+      url: `/client/v1/workspaces/${workspace.id}/plugins`,
+      headers: buildAuthHeader(token),
+    });
+    expect(listRes.statusCode).toBe(200);
+    expect(listRes.json().plugins[0].compatible).toBe(false);
+    expect(listRes.json().plugins[0].healthy).toBe(false);
+    expect(listRes.json().plugins[0].statusReason).toMatch(/Requires Colanode >= 0\.6\.0/);
+
+    const blockEnable = await app.inject({
+      method: 'PATCH',
+      url: `/client/v1/workspaces/${workspace.id}/plugins/stub-plugin`,
+      headers: buildAuthHeader(token),
+      payload: { enabled: true },
+    });
+    expect(blockEnable.statusCode).toBe(400);
+    expect(blockEnable.json().code).toBe(ApiErrorCode.PluginIncompatible);
+
+    // 2. Drop-in conf.d hot refresh + file:// catalog.json enrichment
+    setCoreVersionForTest('0.6.0');
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'colanode-stage3-'));
+    const confDir = path.join(tmpDir, 'conf.d');
+    fs.mkdirSync(confDir, { recursive: true });
+    const catalogPath = path.join(tmpDir, 'catalog.json');
+    fs.writeFileSync(
+      catalogPath,
+      JSON.stringify({
+        schemaVersion: 1,
+        plugins: [
+          {
+            id: 'stub-plugin',
+            name: 'Stub Plugin',
+            version: '1.3.0',
+            description: 'Newer version available in catalog',
+            category: 'ai',
+            icon: 'sparkles',
+            minCoreVersion: '0.6.0',
+            image: 'ghcr.io/example/stub:1.3.0',
+            composeProfile: 'stub',
+            composeFile: 'plugins/compose/stub.yaml',
+            requiredScopes: ['pages:read'],
+          },
+          {
+            id: 'future-plugin',
+            name: 'Future Plugin',
+            version: '2.0.0',
+            description: 'Requires newer core',
+            category: 'tools',
+            icon: 'wrench',
+            minCoreVersion: '0.9.0',
+            image: 'ghcr.io/example/future:2.0.0',
+            requiredScopes: [],
+          },
+        ],
+      })
+    );
+
+    try {
+      configureStub({
+        omitInlineEntries: true,
+        configDir: confDir,
+        catalogUrl: pathToFileURL(catalogPath).toString(),
+      });
+
+      // Initially conf.d is empty
+      listRes = await app.inject({
+        method: 'GET',
+        url: `/client/v1/workspaces/${workspace.id}/plugins?refresh=1`,
+        headers: buildAuthHeader(token),
+      });
+      expect(listRes.statusCode).toBe(200);
+      expect(listRes.json().catalogConfigured).toBe(true);
+      expect(listRes.json().plugins).toHaveLength(0);
+
+      // Drop in stub-plugin.json and hot refresh without server restart
+      fs.writeFileSync(
+        path.join(confDir, 'stub-plugin.json'),
+        JSON.stringify({
+          schemaVersion: 1,
+          id: 'stub-plugin',
+          baseUrl: stubBaseUrl,
+          enabled: true,
+          defaultEnabled: false,
+          allowedScopes: ['pages:read', 'files:read'],
+          timeoutMs: 5000,
+        })
+      );
+
+      listRes = await app.inject({
+        method: 'GET',
+        url: `/client/v1/workspaces/${workspace.id}/plugins?refresh=1`,
+        headers: buildAuthHeader(token),
+      });
+      expect(listRes.statusCode).toBe(200);
+      expect(listRes.json().plugins).toHaveLength(1);
+      expect(listRes.json().plugins[0].healthy).toBe(true);
+      expect(listRes.json().plugins[0].compatible).toBe(true);
+
+      // Catalog shows stub-plugin as installed with updateAvailable (1.2.3 -> 1.3.0)
+      // and future-plugin as incompatible (requires 0.9.0)
+      const catalogRes = await app.inject({
+        method: 'GET',
+        url: `/client/v1/workspaces/${workspace.id}/plugins/catalog?refresh=1`,
+        headers: buildAuthHeader(token),
+      });
+      expect(catalogRes.statusCode).toBe(200);
+      const cat = catalogRes.json();
+      expect(cat.configured).toBe(true);
+      expect(cat.schemaVersion).toBe(1);
+      expect(cat.items).toHaveLength(2);
+
+      const stubItem = cat.items.find((i: { id: string }) => i.id === 'stub-plugin');
+      expect(stubItem.installed).toBe(true);
+      expect(stubItem.installedVersion).toBe('1.2.3');
+      expect(stubItem.updateAvailable).toBe(true);
+      expect(stubItem.compatible).toBe(true);
+      expect(stubItem.composeCommand).toContain('--profile stub');
+      expect(JSON.parse(stubItem.configSnippet).schemaVersion).toBe(1);
+
+      const futureItem = cat.items.find((i: { id: string }) => i.id === 'future-plugin');
+      expect(futureItem.installed).toBe(false);
+      expect(futureItem.compatible).toBe(false);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

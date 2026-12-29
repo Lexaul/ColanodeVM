@@ -4,6 +4,7 @@ import { z } from 'zod/v4';
 import {
   ApiErrorCode,
   apiErrorOutputSchema,
+  workspacePluginCatalogOutputSchema,
   workspacePluginSchema,
   workspacePluginSessionInputSchema,
   workspacePluginSessionOutputSchema,
@@ -18,6 +19,8 @@ import {
   createIngressSession,
   getConfiguredPluginEntries,
   getConfiguredPluginEntry,
+  getCoreVersion,
+  getPluginCatalog,
   getPluginRuntimeState,
   getPluginsConfig,
   getWorkspaceEnabledPlugins,
@@ -27,6 +30,10 @@ import {
 
 const canManagePlugins = (role: string): boolean => {
   return role === 'owner' || role === 'admin';
+};
+
+const isTruthyQuery = (value: string | undefined): boolean => {
+  return value === '1' || value === 'true';
 };
 
 export const workspacePluginRoutes: FastifyPluginCallbackZod = (
@@ -41,28 +48,36 @@ export const workspacePluginRoutes: FastifyPluginCallbackZod = (
       params: z.object({
         workspaceId: z.string(),
       }),
+      querystring: z.object({
+        refresh: z.enum(['1', 'true', '0', 'false']).optional(),
+      }),
       response: {
         200: workspacePluginsListOutputSchema,
       },
     },
     handler: async (request) => {
       const workspaceId = request.params.workspaceId;
+      const forceRefresh = isTruthyQuery(request.query.refresh);
       const canManage = canManagePlugins(request.workspace.user.role);
+      const cfg = getPluginsConfig();
+      const coreVersion = getCoreVersion();
 
-      if (!getPluginsConfig().enabled) {
+      if (!cfg.enabled) {
         return {
           hostEnabled: false,
           canManage,
+          coreVersion,
+          catalogConfigured: false,
           plugins: [],
         };
       }
 
-      const entries = getConfiguredPluginEntries();
+      const entries = getConfiguredPluginEntries({ forceRefresh });
       const enabledMap = await getWorkspaceEnabledPlugins(workspaceId);
 
       const plugins = await Promise.all(
         entries.map(async (entry) => {
-          const state = await getPluginRuntimeState(entry);
+          const state = await getPluginRuntimeState(entry, { forceRefresh });
           const enabledInWorkspace = Object.prototype.hasOwnProperty.call(
             enabledMap,
             entry.id
@@ -76,8 +91,32 @@ export const workspacePluginRoutes: FastifyPluginCallbackZod = (
       return {
         hostEnabled: true,
         canManage,
+        coreVersion,
+        catalogConfigured: Boolean(cfg.catalogUrl),
         plugins,
       };
+    },
+  });
+
+  instance.route({
+    method: 'GET',
+    url: '/catalog',
+    schema: {
+      params: z.object({
+        workspaceId: z.string(),
+      }),
+      querystring: z.object({
+        refresh: z.enum(['1', 'true', '0', 'false']).optional(),
+      }),
+      response: {
+        200: workspacePluginCatalogOutputSchema,
+      },
+    },
+    handler: async (request) => {
+      return getPluginCatalog({
+        workspaceId: request.params.workspaceId,
+        forceRefresh: isTruthyQuery(request.query.refresh),
+      });
     },
   });
 
@@ -92,6 +131,7 @@ export const workspacePluginRoutes: FastifyPluginCallbackZod = (
       body: workspacePluginUpdateInputSchema,
       response: {
         200: workspacePluginSchema,
+        400: apiErrorOutputSchema,
         403: apiErrorOutputSchema,
         404: apiErrorOutputSchema,
       },
@@ -123,6 +163,16 @@ export const workspacePluginRoutes: FastifyPluginCallbackZod = (
         });
       }
 
+      const state = await getPluginRuntimeState(entry);
+      if (enabled && !state.compatible) {
+        return reply.code(400).send({
+          code: ApiErrorCode.PluginIncompatible,
+          message:
+            state.statusReason ??
+            'This plugin is incompatible with the current Colanode Core version.',
+        });
+      }
+
       const updated = await setWorkspacePluginEnabled(
         workspaceId,
         pluginId,
@@ -137,7 +187,6 @@ export const workspacePluginRoutes: FastifyPluginCallbackZod = (
         });
       }
 
-      const state = await getPluginRuntimeState(entry);
       return buildWorkspacePluginOutput(state, enabled);
     },
   });
@@ -187,7 +236,7 @@ export const workspacePluginRoutes: FastifyPluginCallbackZod = (
       }
 
       const state = await getPluginRuntimeState(entry);
-      if (!state.healthy || !state.manifest || !state.manifest.ui) {
+      if (!state.compatible || !state.healthy || !state.manifest || !state.manifest.ui) {
         return reply.code(503).send({
           code: ApiErrorCode.PluginUnavailable,
           message:

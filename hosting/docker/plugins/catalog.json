@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "plugins": [
+    {
+      "id": "ai-assistant",
+      "name": "AI Assistant",
+      "version": "1.0.0",
+      "description": "Read-only Q&A and multimodal image understanding across accessible notes.",
+      "category": "ai",
+      "icon": "sparkles",
+      "minCoreVersion": "0.6.0",
+      "image": "ghcr.io/lexaul/colanode-plugin-ai:latest",
+      "composeProfile": "ai",
+      "composeFile": "docker-compose.ai.yaml",
+      "homepageUrl": "https://github.com/Lexaul/ColanodeVM/tree/main/plugins/ai",
+      "requiredScopes": ["pages:read", "files:read"],
+      "configTemplate": {
+        "schemaVersion": 1,
+        "id": "ai-assistant",
+        "baseUrl": "http://plugin-ai:8090",
+        "enabled": true,
+        "defaultEnabled": false,
+        "allowedScopes": ["pages:read", "files:read"],
+        "timeoutMs": 30000
+      }
+    }
+  ]
+}

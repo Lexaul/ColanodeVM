@@ -1,13 +1,22 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import {
+  compareSemver,
   DEFAULT_PLUGIN_SANDBOX,
+  isCoreVersionCompatible,
+  isNewerVersion,
   pluginManifestSchema,
   validatePluginSandbox,
 } from '@colanode/core';
 import {
   buildPluginTargetUrl,
+  clearPluginConfigDirCache,
   extractDocumentPlainText,
+  loadPluginEntriesFromConfig,
   parseWorkspacePluginSettings,
 } from '@colanode/server/lib/plugins';
 
@@ -169,5 +178,96 @@ describe('extractDocumentPlainText', () => {
     );
 
     expect(text).toBe('Roadmap\n[ ] Write spec\n[x] Merge PR');
+  });
+});
+
+describe('plugin semver compatibility & update comparison', () => {
+  it('compares semver strings including prereleases and v-prefixes', () => {
+    expect(compareSemver('0.6.0', '0.6.0')).toBe(0);
+    expect(compareSemver('v0.6.1', '0.6.0')).toBe(1);
+    expect(compareSemver('0.5.3', '0.6.0')).toBe(-1);
+    expect(compareSemver('0.6.0', '0.6.0-beta.1')).toBe(1);
+    expect(compareSemver('0.6.0-beta.2', '0.6.0-beta.1')).toBe(1);
+    expect(compareSemver('not-a-version', '0.6.0')).toBeNull();
+  });
+
+  it('treats local/dev builds as compatible and enforces semver on tagged builds', () => {
+    expect(isCoreVersionCompatible('local', '0.6.0')).toBe(true);
+    expect(isCoreVersionCompatible('0.6.0', '0.6.0')).toBe(true);
+    expect(isCoreVersionCompatible('0.6.2', '0.6.0')).toBe(true);
+    expect(isCoreVersionCompatible('0.5.3', '0.6.0')).toBe(false);
+    expect(isNewerVersion('1.1.0', '1.0.0')).toBe(true);
+    expect(isNewerVersion('1.0.0', '1.0.0')).toBe(false);
+  });
+});
+
+describe('drop-in conf.d loader', () => {
+  it('merges inline entries with conf.d/*.json, skips example/invalid/duplicate files', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'colanode-confd-'));
+    try {
+      fs.writeFileSync(
+        path.join(tmpDir, 'valid-mod.json'),
+        JSON.stringify({
+          schemaVersion: 1,
+          id: 'valid-mod',
+          baseUrl: 'http://valid-mod:8090',
+          allowedScopes: ['pages:read'],
+        })
+      );
+      fs.writeFileSync(
+        path.join(tmpDir, 'ignored.example.json'),
+        JSON.stringify({
+          schemaVersion: 1,
+          id: 'ignored-mod',
+          baseUrl: 'http://ignored:8090',
+        })
+      );
+      fs.writeFileSync(
+        path.join(tmpDir, 'bad-schema.json'),
+        JSON.stringify({
+          schemaVersion: 2,
+          id: 'bad-schema',
+          baseUrl: 'http://bad:8090',
+        })
+      );
+      fs.writeFileSync(
+        path.join(tmpDir, 'duplicate.json'),
+        JSON.stringify({
+          schemaVersion: 1,
+          id: 'inline-mod',
+          baseUrl: 'http://dup:8090',
+        })
+      );
+      fs.writeFileSync(path.join(tmpDir, 'broken.json'), '{not-json');
+
+      clearPluginConfigDirCache();
+      const loaded = loadPluginEntriesFromConfig(
+        {
+          enabled: true,
+          configDir: tmpDir,
+          catalogCacheTtlSeconds: 300,
+          tokenTtlSeconds: 300,
+          sessionTtlSeconds: 900,
+          manifestCacheTtlSeconds: 60,
+          entries: [
+            {
+              schemaVersion: 1,
+              id: 'inline-mod',
+              baseUrl: 'http://inline-mod:8090',
+              enabled: true,
+              defaultEnabled: false,
+              allowedScopes: ['pages:read'],
+              timeoutMs: 30000,
+            },
+          ],
+        },
+        { forceRefresh: true }
+      );
+
+      expect(loaded.entries.map((e) => e.id)).toEqual(['inline-mod', 'valid-mod']);
+      expect(loaded.loadErrors).toHaveLength(3);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

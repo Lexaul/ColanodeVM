@@ -200,3 +200,7 @@ expo-env.d.ts
 *.mobileprovision
 /ios
 /android
+
+# Local runtime plugin drop-in configs (keep *.example.json tracked)
+hosting/docker/plugins/conf.d/*.json
+!hosting/docker/plugins/conf.d/*.example.json

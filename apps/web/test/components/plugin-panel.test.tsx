@@ -51,6 +51,7 @@ const samplePlugin = {
   grantedScopes: ['pages:read' as const],
   enabledInWorkspace: true,
   healthy: true,
+  compatible: true,
   statusReason: null,
   ui: {
     slot: 'sidebar' as const,
@@ -62,8 +63,12 @@ const samplePlugin = {
 const baseState = (): PluginsContextValue => ({
   hostEnabled: true,
   canManage: true,
+  coreVersion: '0.6.0',
+  catalogConfigured: false,
   isLoading: false,
   plugins: [samplePlugin],
+  catalog: null,
+  isCatalogLoading: false,
   activePluginId: null,
   activePlugin: null,
   activeNodeId: '0123456789abcdefghijklmno',
@@ -71,6 +76,7 @@ const baseState = (): PluginsContextValue => ({
   isSessionLoading: false,
   sessionError: null,
   refreshPlugins: vi.fn().mockResolvedValue(undefined),
+  loadCatalog: vi.fn().mockResolvedValue(undefined),
   openPlugin: vi.fn().mockResolvedValue(undefined),
   closePlugin: vi.fn(),
   reloadActivePlugin: vi.fn().mockResolvedValue(undefined),
@@ -183,5 +189,53 @@ describe('components/WorkspacePluginsSettings', () => {
     expect(
       screen.getByText(/only workspace owners or admins/i)
     ).toBeInTheDocument();
+  });
+
+  it('blocks enabling incompatible plugins and renders Catalog tab when configured', () => {
+    mockPluginsState = {
+      ...baseState(),
+      catalogConfigured: true,
+      plugins: [
+        {
+          ...samplePlugin,
+          enabledInWorkspace: false,
+          healthy: false,
+          compatible: false,
+          statusReason: 'Requires Colanode >= 0.9.0 (current: 0.6.0)',
+        },
+      ],
+      catalog: {
+        configured: true,
+        coreVersion: '0.6.0',
+        schemaVersion: 1,
+        fetchedAt: '2026-12-29T00:00:00.000Z',
+        error: null,
+        items: [
+          {
+            id: 'ai-assistant',
+            name: 'AI Assistant',
+            version: '1.0.0',
+            description: 'AI plugin',
+            category: 'ai',
+            icon: 'sparkles',
+            minCoreVersion: '0.6.0',
+            image: 'ghcr.io/lexaul/colanode-plugin-ai:latest',
+            requiredScopes: ['pages:read'],
+            installed: true,
+            enabledInWorkspace: false,
+            installedVersion: '1.0.0',
+            updateAvailable: false,
+            compatible: true,
+            configSnippet: '{"schemaVersion":1}',
+            composeCommand: 'docker compose up -d',
+          },
+        ],
+      },
+    };
+
+    customRender(<WorkspacePluginsSettings />);
+    expect(screen.getByText('Incompatible')).toBeInTheDocument();
+    expect(screen.getByRole('switch')).toBeDisabled();
+    expect(screen.getByRole('tab', { name: /catalog/i })).toBeInTheDocument();
   });
 });

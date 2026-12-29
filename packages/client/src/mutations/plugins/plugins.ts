@@ -1,4 +1,5 @@
 import type {
+  WorkspacePluginCatalogOutput,
   WorkspacePluginOutput,
   WorkspacePluginsListOutput,
   WorkspacePluginSessionOutput,
@@ -7,9 +8,18 @@ import type {
 export type PluginsListMutationInput = {
   type: 'plugins.list';
   userId: string;
+  refresh?: boolean;
 };
 
 export type PluginsListMutationOutput = WorkspacePluginsListOutput;
+
+export type PluginsCatalogMutationInput = {
+  type: 'plugins.catalog';
+  userId: string;
+  refresh?: boolean;
+};
+
+export type PluginsCatalogMutationOutput = WorkspacePluginCatalogOutput;
 
 export type PluginsToggleMutationInput = {
   type: 'plugins.toggle';
@@ -35,6 +45,10 @@ declare module '@colanode/client/mutations' {
     'plugins.list': {
       input: PluginsListMutationInput;
       output: PluginsListMutationOutput;
+    };
+    'plugins.catalog': {
+      input: PluginsCatalogMutationInput;
+      output: PluginsCatalogMutationOutput;
     };
     'plugins.toggle': {
       input: PluginsToggleMutationInput;

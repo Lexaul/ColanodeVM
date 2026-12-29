@@ -348,6 +348,42 @@ Always validate incoming message shapes inside your plugin panel before acting o
 
 ---
 
+## Drop-In Configuration (`plugins/conf.d/`) & Catalog (`catalog.json`)
+
+To keep core `config.json` clean when managing multiple plugins, Colanode supports loading per-plugin JSON files from a drop-in directory (`plugins.configDir`) alongside inline `plugins.entries[]` (duplicate `id` values are rejected rather than silently overwritten).
+
+```json
+{
+  "plugins": {
+    "enabled": true,
+    "internalApiUrl": "http://server:3000",
+    "configDir": "/plugins/conf.d",
+    "catalogUrl": "file:///plugins/catalog.json"
+  }
+}
+```
+
+Place one JSON file per plugin inside `hosting/docker/plugins/conf.d/<plugin-id>.json` (files ending in `.example.json` are ignored):
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "ai-assistant",
+  "baseUrl": "http://plugin-ai:8090",
+  "enabled": true,
+  "defaultEnabled": false,
+  "allowedScopes": ["pages:read", "files:read"],
+  "timeoutMs": 30000
+}
+```
+
+- **`schemaVersion`:** Identifies the config file format (`1`). Do **not** duplicate the plugin software version here; the authoritative plugin version comes from `GET /manifest.json` and the Docker image tag.
+- **`minCoreVersion` enforcement:** Colanode compares its Core SemVer against `manifest.minCoreVersion` (`local` development builds are treated as compatible). Incompatible plugins are marked incompatible and cannot be enabled.
+- **Hot refresh:** Clicking **Refresh** in **Workspace Settings -> Plugins** re-scans `configDir` and re-probes plugin manifests/health without restarting `colanode_server`.
+- **Plugin Catalog (`plugins.catalogUrl`):** Accepts an `http(s)://` URL or `file://` path pointing to a `schemaVersion: 1` catalog JSON (see `hosting/docker/plugins/catalog.json`). Workspace Settings renders a **Catalog** tab showing installed/update/compatibility badges and one-click copyable `conf.d` JSON and Docker Compose commands.
+
+---
+
 ## Security & Distribution Checklist
 
 - Never request or expect PostgreSQL credentials or Colanode user JWTs.

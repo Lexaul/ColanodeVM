@@ -505,6 +505,20 @@
     "retry": "重試",
     "toggledEnabled": "已為此工作區啟用外掛",
     "toggledDisabled": "已為此工作區停用外掛",
-    "toggleFailed": "無法更新外掛狀態"
+    "toggleFailed": "無法更新外掛狀態",
+    "incompatible": "版本不相容",
+    "tabInstalled": "已安裝",
+    "tabCatalog": "模組目錄",
+    "catalogHint": "複製下方設定至 hosting/docker/plugins/conf.d/<id>.json 並透過 Docker Compose 啟動外掛容器，接著點擊「重新整理」即可套用。",
+    "catalogLoading": "正在載入模組目錄…",
+    "catalogEmpty": "目前的模組目錄尚未收錄外掛程式。",
+    "installedBadge": "已安裝",
+    "updateAvailable": "可更新 v{{from}} -> v{{to}}",
+    "requiresCore": "需核心 >= {{version}}",
+    "copyConfig": "複製 conf.d JSON",
+    "copyCompose": "複製 Compose 指令",
+    "copiedConfig": "已複製外掛設定 JSON",
+    "copiedCompose": "已複製 Docker Compose 指令",
+    "copyFailed": "無法複製至剪貼簿"
   }
 }

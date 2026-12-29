@@ -38,6 +38,7 @@ import { NodeReactionCreateMutationHandler } from './nodes/node-reaction-create'
 import { NodeReactionDeleteMutationHandler } from './nodes/node-reaction-delete';
 import { NodeUpdateMutationHandler } from './nodes/node-update';
 import {
+  PluginsCatalogMutationHandler,
   PluginsListMutationHandler,
   PluginsSessionCreateMutationHandler,
   PluginsToggleMutationHandler,
@@ -118,6 +119,7 @@ export const buildMutationHandlerMap = (
     'tab.update': new TabUpdateMutationHandler(app),
     'tab.delete': new TabDeleteMutationHandler(app),
     'plugins.list': new PluginsListMutationHandler(app),
+    'plugins.catalog': new PluginsCatalogMutationHandler(app),
     'plugins.toggle': new PluginsToggleMutationHandler(app),
     'plugins.session.create': new PluginsSessionCreateMutationHandler(app),
   };

@@ -44,6 +44,8 @@
   "plugins": {
     "enabled": false,
     "internalApiUrl": "http://server:3000",
+    "configDir": "/plugins/conf.d",
+    "catalogUrl": "file:///plugins/catalog.json",
     "entries": []
   }
 }

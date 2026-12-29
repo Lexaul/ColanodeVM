@@ -505,6 +505,20 @@
     "retry": "Retry",
     "toggledEnabled": "Plugin enabled for this workspace",
     "toggledDisabled": "Plugin disabled for this workspace",
-    "toggleFailed": "Could not update plugin state"
+    "toggleFailed": "Could not update plugin state",
+    "incompatible": "Incompatible",
+    "tabInstalled": "Installed",
+    "tabCatalog": "Catalog",
+    "catalogHint": "Copy the drop-in config into hosting/docker/plugins/conf.d/<id>.json and start the plugin container with Docker Compose, then click Refresh.",
+    "catalogLoading": "Loading plugin catalog…",
+    "catalogEmpty": "No plugins listed in the configured catalog.",
+    "installedBadge": "Installed",
+    "updateAvailable": "Update v{{from}} -> v{{to}}",
+    "requiresCore": "Requires >= {{version}}",
+    "copyConfig": "Copy conf.d JSON",
+    "copyCompose": "Copy Compose command",
+    "copiedConfig": "Drop-in plugin JSON copied",
+    "copiedCompose": "Docker Compose command copied",
+    "copyFailed": "Could not copy to clipboard"
   }
 }

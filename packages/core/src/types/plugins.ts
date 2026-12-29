@@ -1,5 +1,8 @@
 import { z } from 'zod/v4';
 
+export const PLUGIN_CONFIG_SCHEMA_VERSION = 1 as const;
+export const PLUGIN_CATALOG_SCHEMA_VERSION = 1 as const;
+
 export const PLUGIN_SCOPES = ['pages:read', 'files:read'] as const;
 export const pluginScopeSchema = z.enum(PLUGIN_SCOPES);
 export type PluginScope = z.infer<typeof pluginScopeSchema>;
@@ -22,6 +25,113 @@ const ALLOWED_PLUGIN_SANDBOX_SET = new Set<string>(
 
 export const DEFAULT_PLUGIN_SANDBOX =
   'allow-scripts allow-forms allow-downloads';
+
+export interface ParsedSemver {
+  major: number;
+  minor: number;
+  patch: number;
+  prerelease: string[] | null;
+}
+
+const SEMVER_REGEX =
+  /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
+
+export const parseSemver = (raw: string): ParsedSemver | null => {
+  const match = raw.trim().match(SEMVER_REGEX);
+  if (!match) {
+    return null;
+  }
+
+  return {
+    major: Number(match[1]),
+    minor: Number(match[2]),
+    patch: Number(match[3]),
+    prerelease: match[4] ? match[4].split('.') : null,
+  };
+};
+
+const comparePrerelease = (a: string[] | null, b: string[] | null): number => {
+  if (a === null && b === null) {
+    return 0;
+  }
+  if (a === null) {
+    return 1;
+  }
+  if (b === null) {
+    return -1;
+  }
+
+  const len = Math.max(a.length, b.length);
+  for (let i = 0; i < len; i++) {
+    const partA = a[i];
+    const partB = b[i];
+    if (partA === undefined) {
+      return -1;
+    }
+    if (partB === undefined) {
+      return 1;
+    }
+    if (partA === partB) {
+      continue;
+    }
+
+    const numA = /^\d+$/.test(partA) ? Number(partA) : null;
+    const numB = /^\d+$/.test(partB) ? Number(partB) : null;
+    if (numA !== null && numB !== null) {
+      return numA < numB ? -1 : 1;
+    }
+    if (numA !== null) {
+      return -1;
+    }
+    if (numB !== null) {
+      return 1;
+    }
+    return partA < partB ? -1 : 1;
+  }
+
+  return 0;
+};
+
+export const compareSemver = (a: string, b: string): number | null => {
+  const parsedA = parseSemver(a);
+  const parsedB = parseSemver(b);
+  if (!parsedA || !parsedB) {
+    return null;
+  }
+
+  if (parsedA.major !== parsedB.major) {
+    return parsedA.major < parsedB.major ? -1 : 1;
+  }
+  if (parsedA.minor !== parsedB.minor) {
+    return parsedA.minor < parsedB.minor ? -1 : 1;
+  }
+  if (parsedA.patch !== parsedB.patch) {
+    return parsedA.patch < parsedB.patch ? -1 : 1;
+  }
+
+  return comparePrerelease(parsedA.prerelease, parsedB.prerelease);
+};
+
+export const isCoreVersionCompatible = (
+  coreVersion: string,
+  minCoreVersion: string
+): boolean => {
+  const normalizedCore = coreVersion.trim().toLowerCase();
+  if (normalizedCore === 'local' || normalizedCore === 'dev') {
+    return true;
+  }
+
+  const cmp = compareSemver(coreVersion, minCoreVersion);
+  return cmp !== null && cmp >= 0;
+};
+
+export const isNewerVersion = (
+  candidateVersion: string,
+  installedVersion: string
+): boolean => {
+  const cmp = compareSemver(candidateVersion, installedVersion);
+  return cmp !== null && cmp > 0;
+};
 
 export type ValidatePluginSandboxResult =
   | { valid: true; value: string }
@@ -134,6 +244,7 @@ export const workspacePluginSchema = z.object({
   grantedScopes: z.array(pluginScopeSchema),
   enabledInWorkspace: z.boolean(),
   healthy: z.boolean(),
+  compatible: z.boolean(),
   statusReason: z.string().nullable(),
   ui: workspacePluginUiSchema.nullable(),
 });
@@ -143,6 +254,8 @@ export type WorkspacePluginOutput = z.infer<typeof workspacePluginSchema>;
 export const workspacePluginsListOutputSchema = z.object({
   hostEnabled: z.boolean(),
   canManage: z.boolean(),
+  coreVersion: z.string(),
+  catalogConfigured: z.boolean(),
   plugins: z.array(workspacePluginSchema),
 });
 
@@ -181,4 +294,73 @@ export const workspacePluginSessionOutputSchema = z.object({
 
 export type WorkspacePluginSessionOutput = z.infer<
   typeof workspacePluginSessionOutputSchema
+>;
+
+export const pluginCatalogConfigTemplateSchema = z.object({
+  schemaVersion: z.literal(PLUGIN_CONFIG_SCHEMA_VERSION).default(1),
+  id: pluginIdSchema,
+  baseUrl: z.string().min(1).max(512),
+  enabled: z.boolean().default(true),
+  defaultEnabled: z.boolean().default(false),
+  allowedScopes: z.array(pluginScopeSchema).default([...PLUGIN_SCOPES]),
+  timeoutMs: z.number().int().min(1000).max(300000).default(30000),
+});
+
+export const pluginCatalogEntrySchema = z.object({
+  id: pluginIdSchema,
+  name: z.string().min(1).max(80),
+  version: z.string().min(1).max(32),
+  description: z.string().max(500).default(''),
+  category: z.string().min(1).max(40).default('general'),
+  icon: z
+    .string()
+    .regex(/^[a-z0-9-]{1,40}$/)
+    .default('puzzle'),
+  minCoreVersion: z.string().min(1).max(32).default('0.6.0'),
+  image: z.string().min(1).max(256),
+  composeProfile: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9-_]{0,31}$/)
+    .optional(),
+  composeFile: z.string().min(1).max(128).optional(),
+  composeUrl: z.string().url().optional(),
+  homepageUrl: z.string().url().optional(),
+  requiredScopes: z.array(pluginScopeSchema).default([]),
+  configTemplate: pluginCatalogConfigTemplateSchema.optional(),
+});
+
+export type PluginCatalogEntry = z.infer<typeof pluginCatalogEntrySchema>;
+
+export const pluginCatalogDocumentSchema = z.object({
+  schemaVersion: z.literal(PLUGIN_CATALOG_SCHEMA_VERSION),
+  plugins: z.array(pluginCatalogEntrySchema).default([]),
+});
+
+export type PluginCatalogDocument = z.infer<typeof pluginCatalogDocumentSchema>;
+
+export const workspaceCatalogPluginSchema = pluginCatalogEntrySchema.extend({
+  installed: z.boolean(),
+  enabledInWorkspace: z.boolean(),
+  installedVersion: z.string().nullable(),
+  updateAvailable: z.boolean(),
+  compatible: z.boolean(),
+  configSnippet: z.string(),
+  composeCommand: z.string(),
+});
+
+export type WorkspaceCatalogPluginOutput = z.infer<
+  typeof workspaceCatalogPluginSchema
+>;
+
+export const workspacePluginCatalogOutputSchema = z.object({
+  configured: z.boolean(),
+  coreVersion: z.string(),
+  schemaVersion: z.number().int().nullable(),
+  fetchedAt: z.string().nullable(),
+  error: z.string().nullable(),
+  items: z.array(workspaceCatalogPluginSchema),
+});
+
+export type WorkspacePluginCatalogOutput = z.infer<
+  typeof workspacePluginCatalogOutputSchema
 >;

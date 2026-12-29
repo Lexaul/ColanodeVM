@@ -1,5 +1,7 @@
 import {
+  build,
   DEFAULT_PLUGIN_SANDBOX,
+  isCoreVersionCompatible,
   type PluginManifest,
   pluginManifestSchema,
   type PluginScope,
@@ -12,6 +14,10 @@ import type {
   PluginsConfig,
 } from '@colanode/server/lib/config/plugins';
 import { createLogger } from '@colanode/server/lib/logger';
+import {
+  clearPluginConfigDirCache,
+  loadPluginEntriesFromConfig,
+} from '@colanode/server/lib/plugins/config-loader';
 
 const logger = createLogger('server:lib:plugins:registry');
 
@@ -24,12 +30,23 @@ export interface PluginRuntimeState {
   grantedScopes: PluginScope[];
   sandbox: string;
   healthy: boolean;
+  compatible: boolean;
   statusReason: string | null;
   checkedAt: number;
 }
 
 let testConfigOverride: PluginsConfig | null = null;
+let testCoreVersionOverride: string | null = null;
 const runtimeCache = new Map<string, PluginRuntimeState>();
+
+export const getCoreVersion = (): string => {
+  return testCoreVersionOverride ?? build.version;
+};
+
+export const setCoreVersionForTest = (version: string | null): void => {
+  testCoreVersionOverride = version;
+  runtimeCache.clear();
+};
 
 export const getPluginsConfig = (): PluginsConfig => {
   return testConfigOverride ?? config.plugins;
@@ -40,25 +57,31 @@ export const setPluginsConfigForTest = (
 ): void => {
   testConfigOverride = override;
   runtimeCache.clear();
+  clearPluginConfigDirCache();
 };
 
 export const clearPluginCache = (): void => {
   runtimeCache.clear();
+  clearPluginConfigDirCache();
 };
 
-export const getConfiguredPluginEntries = (): PluginEntryConfig[] => {
+export const getConfiguredPluginEntries = (options?: {
+  forceRefresh?: boolean;
+}): PluginEntryConfig[] => {
   const cfg = getPluginsConfig();
   if (!cfg.enabled) {
     return [];
   }
 
-  return cfg.entries.filter((entry) => entry.enabled);
+  const { entries } = loadPluginEntriesFromConfig(cfg, options);
+  return entries.filter((entry) => entry.enabled);
 };
 
 export const getConfiguredPluginEntry = (
-  pluginId: string
+  pluginId: string,
+  options?: { forceRefresh?: boolean }
 ): PluginEntryConfig | null => {
-  const entries = getConfiguredPluginEntries();
+  const entries = getConfiguredPluginEntries(options);
   return entries.find((entry) => entry.id === pluginId) ?? null;
 };
 
@@ -114,7 +137,8 @@ const makeUnhealthyState = (
   reason: string,
   manifest: PluginManifest | null = null,
   grantedScopes: PluginScope[] = [],
-  sandbox: string = DEFAULT_PLUGIN_SANDBOX
+  sandbox: string = DEFAULT_PLUGIN_SANDBOX,
+  compatible = true
 ): PluginRuntimeState => {
   return {
     entry,
@@ -122,6 +146,7 @@ const makeUnhealthyState = (
     grantedScopes,
     sandbox,
     healthy: false,
+    compatible,
     statusReason: reason,
     checkedAt: Date.now(),
   };
@@ -207,6 +232,22 @@ const probePlugin = async (
     entry.allowedScopes.includes(scope)
   );
 
+  const coreVersion = getCoreVersion();
+  const compatible = isCoreVersionCompatible(
+    coreVersion,
+    manifest.minCoreVersion
+  );
+  if (!compatible) {
+    return makeUnhealthyState(
+      entry,
+      `Requires Colanode >= ${manifest.minCoreVersion} (current: ${coreVersion})`,
+      manifest,
+      grantedScopes,
+      sandboxCheck.value,
+      false
+    );
+  }
+
   const healthUrl = `${entry.baseUrl}${manifest.healthPath}`;
   let healthResponse: Response;
   try {
@@ -225,7 +266,8 @@ const probePlugin = async (
       message,
       manifest,
       grantedScopes,
-      sandboxCheck.value
+      sandboxCheck.value,
+      true
     );
   }
 
@@ -235,7 +277,8 @@ const probePlugin = async (
       'Health endpoint must not return a redirect',
       manifest,
       grantedScopes,
-      sandboxCheck.value
+      sandboxCheck.value,
+      true
     );
   }
 
@@ -245,7 +288,8 @@ const probePlugin = async (
       `Health endpoint returned HTTP ${healthResponse.status}`,
       manifest,
       grantedScopes,
-      sandboxCheck.value
+      sandboxCheck.value,
+      true
     );
   }
 
@@ -255,6 +299,7 @@ const probePlugin = async (
     grantedScopes,
     sandbox: sandboxCheck.value,
     healthy: true,
+    compatible: true,
     statusReason: null,
     checkedAt: Date.now(),
   };
@@ -298,6 +343,7 @@ export const buildWorkspacePluginOutput = (
       grantedScopes: [],
       enabledInWorkspace,
       healthy: false,
+      compatible: state.compatible,
       statusReason: state.statusReason,
       ui: null,
     };
@@ -314,6 +360,7 @@ export const buildWorkspacePluginOutput = (
     grantedScopes: state.grantedScopes,
     enabledInWorkspace,
     healthy: state.healthy,
+    compatible: state.compatible,
     statusReason: state.statusReason,
     ui: manifest.ui
       ? {
