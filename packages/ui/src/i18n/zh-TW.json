@@ -476,13 +476,40 @@
       "none": "無權限"
     }
   },
-  "transfer": {
-    "exportButton": "匯出轉移檔",
-    "importButton": "匯入轉移檔",
-    "exported": "已匯出轉移檔",
-    "exportedWithSkipped": "已匯出（略過 {{count}} 個附件）",
-    "exportError": "無法匯出轉移檔",
-    "imported": "已匯入 {{nodes}} 個頁面與 {{files}} 個檔案",
-    "importError": "無法匯入轉移檔"
+  "plugins": {
+    "title": "外掛程式",
+    "description": "為目前工作區啟用或停用此伺服器已註冊的外掛容器。",
+    "empty": "此伺服器目前尚未註冊任何外掛程式。",
+    "refresh": "重新整理",
+    "reload": "重新載入外掛",
+    "close": "關閉外掛面板",
+    "enable": "啟用",
+    "disable": "停用",
+    "enabled": "已啟用",
+    "disabled": "已停用",
+    "healthy": "運作正常",
+    "unavailable": "無法連線",
+    "scopes": "授權範圍",
+    "readOnlyHint": "僅工作區擁有者或管理員可變更外掛設定。",
+    "loadingSession": "正在啟動外掛工作階段…",
+    "sessionError": "無法開啟外掛面板",
+    "retry": "重試",
+    "toggledEnabled": "已為此工作區啟用外掛",
+    "toggledDisabled": "已為此工作區停用外掛",
+    "toggleFailed": "無法更新外掛狀態",
+    "incompatible": "版本不相容",
+    "tabInstalled": "已安裝",
+    "tabCatalog": "模組目錄",
+    "catalogHint": "複製下方設定至 hosting/docker/plugins/conf.d/<id>.json 並透過 Docker Compose 啟動外掛容器，接著點擊「重新整理」即可套用。",
+    "catalogLoading": "正在載入模組目錄…",
+    "catalogEmpty": "目前的模組目錄尚未收錄外掛程式。",
+    "installedBadge": "已安裝",
+    "updateAvailable": "可更新 v{{from}} -> v{{to}}",
+    "requiresCore": "需核心 >= {{version}}",
+    "copyConfig": "複製 conf.d JSON",
+    "copyCompose": "複製 Compose 指令",
+    "copiedConfig": "已複製外掛設定 JSON",
+    "copiedCompose": "已複製 Docker Compose 指令",
+    "copyFailed": "無法複製至剪貼簿"
   }
 }

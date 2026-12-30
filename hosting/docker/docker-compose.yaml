@@ -105,6 +105,7 @@ services:
     volumes:
       - server_storage:/var/lib/colanode/storage
       - ./config.json:/config.json:ro
+      - ./plugins:/plugins:ro
     networks:
       - colanode_network
 

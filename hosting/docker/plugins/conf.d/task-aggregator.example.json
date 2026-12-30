@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "task-aggregator",
+  "baseUrl": "http://plugin-tasks:8091",
+  "enabled": true,
+  "defaultEnabled": false,
+  "allowedScopes": ["pages:read"],
+  "timeoutMs": 30000
+}

@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 
 import { collections } from '@colanode/ui/collections';
 import { Container } from '@colanode/ui/components/layouts/containers/container';
+import { WorkspacePluginsSettings } from '@colanode/ui/components/plugins/workspace-plugins-settings';
 import { Separator } from '@colanode/ui/components/ui/separator';
 import { WorkspaceCloud } from '@colanode/ui/components/workspaces/workspace-cloud';
 import { WorkspaceDelete } from '@colanode/ui/components/workspaces/workspace-delete';
@@ -78,6 +79,8 @@ export const WorkspaceSettingsContainer = () => {
         </div>
 
         <WorkspaceCloud />
+
+        <WorkspacePluginsSettings />
 
         <div className="space-y-6">
           <div>

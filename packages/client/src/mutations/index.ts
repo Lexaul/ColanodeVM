@@ -32,7 +32,6 @@ export * from './workspaces/workspace-create';
 export * from './workspaces/workspace-delete';
 export * from './workspaces/workspace-update';
 export * from './workspaces/workspace-sync-retry';
-export * from './workspaces/transfer';
 export * from './users/user-role-update';
 export * from './users/user-storage-update';
 export * from './users/users-create';
@@ -46,6 +45,7 @@ export * from './nodes/node-create';
 export * from './nodes/node-update';
 export * from './nodes/node-move';
 export * from './nodes/node-duplicate';
+export * from './plugins/plugins';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface MutationMap {}

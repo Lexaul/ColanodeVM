@@ -476,13 +476,40 @@
       "none": "None"
     }
   },
-  "transfer": {
-    "exportButton": "Export transfer file",
-    "importButton": "Import transfer file",
-    "exported": "Transfer file exported",
-    "exportedWithSkipped": "Exported ({{count}} attachment(s) skipped)",
-    "exportError": "Could not export transfer file",
-    "imported": "Imported {{nodes}} page(s) and {{files}} file(s)",
-    "importError": "Could not import transfer file"
+  "plugins": {
+    "title": "Plugins",
+    "description": "Enable or disable sidecar plugins registered on this server for the current workspace.",
+    "empty": "No plugins are registered on this server.",
+    "refresh": "Refresh",
+    "reload": "Reload plugin",
+    "close": "Close plugin panel",
+    "enable": "Enable",
+    "disable": "Disable",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "healthy": "Healthy",
+    "unavailable": "Unavailable",
+    "scopes": "Scopes",
+    "readOnlyHint": "Only workspace owners or admins can change plugin settings.",
+    "loadingSession": "Starting plugin session…",
+    "sessionError": "Could not open plugin panel",
+    "retry": "Retry",
+    "toggledEnabled": "Plugin enabled for this workspace",
+    "toggledDisabled": "Plugin disabled for this workspace",
+    "toggleFailed": "Could not update plugin state",
+    "incompatible": "Incompatible",
+    "tabInstalled": "Installed",
+    "tabCatalog": "Catalog",
+    "catalogHint": "Copy the drop-in config into hosting/docker/plugins/conf.d/<id>.json and start the plugin container with Docker Compose, then click Refresh.",
+    "catalogLoading": "Loading plugin catalog…",
+    "catalogEmpty": "No plugins listed in the configured catalog.",
+    "installedBadge": "Installed",
+    "updateAvailable": "Update v{{from}} -> v{{to}}",
+    "requiresCore": "Requires >= {{version}}",
+    "copyConfig": "Copy conf.d JSON",
+    "copyCompose": "Copy Compose command",
+    "copiedConfig": "Drop-in plugin JSON copied",
+    "copiedCompose": "Docker Compose command copied",
+    "copyFailed": "Could not copy to clipboard"
   }
 }

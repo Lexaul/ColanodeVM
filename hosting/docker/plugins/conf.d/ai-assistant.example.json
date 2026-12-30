@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "ai-assistant",
+  "baseUrl": "http://plugin-ai:8090",
+  "enabled": true,
+  "defaultEnabled": false,
+  "allowedScopes": ["pages:read", "files:read"],
+  "timeoutMs": 30000
+}
