@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "markdown-exporter",
+  "baseUrl": "http://plugin-markdown:8092",
+  "enabled": true,
+  "defaultEnabled": false,
+  "allowedScopes": ["pages:read", "files:read"],
+  "timeoutMs": 60000
+}

@@ -10,7 +10,7 @@ Plugins never connect directly to PostgreSQL and never execute third-party JavaS
 
 ---
 
-> **Reference implementation:** See [`plugins/ai/`](../plugins/ai/README.md) and [`hosting/docker/docker-compose.ai.yaml`](../hosting/docker/docker-compose.ai.yaml) for a production-grade sidecar plugin featuring async jobs, multimodal image processing, and a sandbox-safe bilingual UI.
+> **Reference implementation:** See [`https://github.com/Lexaul/ColanodeVM-plugin/tree/main/plugins/ai-assistant`](../https://github.com/Lexaul/ColanodeVM-plugin/tree/main/plugins/ai-assistantREADME.md) and [`hosting/docker/docker-compose.ai.yaml`](../hosting/docker/docker-compose.ai.yaml) for a production-grade sidecar plugin featuring async jobs, multimodal image processing, and a sandbox-safe bilingual UI.
 
 ## Architecture
 

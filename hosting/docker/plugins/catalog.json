@@ -5,14 +5,14 @@
       "id": "ai-assistant",
       "name": "AI Assistant",
       "version": "1.0.0",
-      "description": "Read-only Q&A and multimodal image understanding across accessible notes.",
+      "description": "Read-only Q&A, workspace inventory grounding, and multimodal image understanding across accessible notes.",
       "category": "ai",
       "icon": "sparkles",
       "minCoreVersion": "0.6.0",
       "image": "ghcr.io/lexaul/colanode-plugin-ai:latest",
       "composeProfile": "ai",
-      "composeFile": "docker-compose.ai.yaml",
-      "homepageUrl": "https://github.com/Lexaul/ColanodeVM/tree/main/plugins/ai",
+      "composeFile": "plugins/compose/ai-assistant.yaml",
+      "homepageUrl": "https://github.com/Lexaul/ColanodeVM-plugin/tree/main/plugins/ai-assistant",
       "requiredScopes": ["pages:read", "files:read"],
       "configTemplate": {
         "schemaVersion": 1,
@@ -22,6 +22,52 @@
         "defaultEnabled": false,
         "allowedScopes": ["pages:read", "files:read"],
         "timeoutMs": 30000
+      }
+    },
+    {
+      "id": "task-aggregator",
+      "name": "Task Aggregator",
+      "version": "1.0.0",
+      "description": "Aggregate and filter [ ] / [x] checklist items across all accessible Spaces.",
+      "category": "productivity",
+      "icon": "zap",
+      "minCoreVersion": "0.6.0",
+      "image": "ghcr.io/lexaul/colanode-plugin-task-aggregator:latest",
+      "composeProfile": "tasks",
+      "composeFile": "plugins/compose/task-aggregator.yaml",
+      "homepageUrl": "https://github.com/Lexaul/ColanodeVM-plugin/tree/main/plugins/task-aggregator",
+      "requiredScopes": ["pages:read"],
+      "configTemplate": {
+        "schemaVersion": 1,
+        "id": "task-aggregator",
+        "baseUrl": "http://plugin-tasks:8091",
+        "enabled": true,
+        "defaultEnabled": false,
+        "allowedScopes": ["pages:read"],
+        "timeoutMs": 30000
+      }
+    },
+    {
+      "id": "markdown-exporter",
+      "name": "Markdown Exporter",
+      "version": "1.0.0",
+      "description": "Batch-export accessible Spaces or pages into an Obsidian-ready Markdown + attachments ZIP archive.",
+      "category": "export",
+      "icon": "file-text",
+      "minCoreVersion": "0.6.0",
+      "image": "ghcr.io/lexaul/colanode-plugin-markdown-exporter:latest",
+      "composeProfile": "exporter",
+      "composeFile": "plugins/compose/markdown-exporter.yaml",
+      "homepageUrl": "https://github.com/Lexaul/ColanodeVM-plugin/tree/main/plugins/markdown-exporter",
+      "requiredScopes": ["pages:read", "files:read"],
+      "configTemplate": {
+        "schemaVersion": 1,
+        "id": "markdown-exporter",
+        "baseUrl": "http://plugin-markdown:8092",
+        "enabled": true,
+        "defaultEnabled": false,
+        "allowedScopes": ["pages:read", "files:read"],
+        "timeoutMs": 60000
       }
     }
   ]

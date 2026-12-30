@@ -1,0 +1,19 @@
+# Colanode Bulk Markdown Exporter sidecar plugin.
+# Deploy alongside ColanodeVM:
+#   docker compose -f docker-compose.yaml -f plugins/compose/markdown-exporter.yaml --profile exporter up -d
+services:
+  plugin-markdown:
+    profiles:
+      - exporter
+    image: ghcr.io/${GHCR_OWNER:-lexaul}/colanode-plugin-markdown-exporter:${PLUGIN_MARKDOWN_VERSION:-latest}
+    container_name: colanode_plugin_markdown
+    restart: unless-stopped
+    environment:
+      PORT: '8092'
+      TZ: ${TZ:-UTC}
+      EXPORT_MAX_PAGES: ${EXPORT_MAX_PAGES:-200}
+      EXPORT_MAX_ZIP_BYTES: ${EXPORT_MAX_ZIP_BYTES:-16777216}
+      EXPORT_FETCH_CONCURRENCY: ${EXPORT_FETCH_CONCURRENCY:-5}
+      EXPORT_REQUEST_TIMEOUT_MS: ${EXPORT_REQUEST_TIMEOUT_MS:-45000}
+    networks:
+      - colanode_network
