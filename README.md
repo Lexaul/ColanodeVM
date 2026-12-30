@@ -20,6 +20,8 @@ docker compose up -d
 - **Web App:** `http://localhost:4000`
 - **API Server:** `http://localhost:3000`
 
+Alternatively, download the pre-packaged `colanode-docker-v*.zip` deployment bundle directly from [GitHub Releases](https://github.com/Lexaul/ColanodeVM/releases).
+
 ---
 
 ## Configuration Reference
@@ -53,7 +55,15 @@ Additional options including **OIDC SSO**, **Google OAuth**, **S3/MinIO storage*
 
 ## Plugins
 
-Colanode supports optional, isolated sidecar plugins registered via the `plugins` section in `config.json` (disabled by default). See [`docs/plugin-development.md`](docs/plugin-development.md) for the manifest specification, ingress proxy contract, `/plugin-api/v1/*` reference, and a minimal example plugin.
+Colanode supports optional, isolated sidecar plugins registered via `config.json` or drop-in `plugins/conf.d/*.json` files (disabled by default).
+
+- **Developer Handbook:** [`plugins/README.md`](plugins/README.md) (architecture diagrams, API reference, and 5-minute Node.js / Python examples)
+- **Specification Reference:** [`docs/plugin-development.md`](docs/plugin-development.md)
+- **Official Sidecar Plugins & Catalog:** [Lexaul/ColanodeVM-plugin](https://github.com/Lexaul/ColanodeVM-plugin)
+
+## Translations (i18n)
+
+ColanodeVM supports lightweight JSON locale files (`en` and `zh-TW` built in). See [`docs/translations.md`](docs/translations.md) for downloading a locale template, editing rules, and registering additional languages.
 
 ## Frequently asked
 
