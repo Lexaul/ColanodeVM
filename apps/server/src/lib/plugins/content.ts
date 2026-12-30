@@ -6,14 +6,24 @@ import {
   type Block,
   type DocumentContent,
   extractNodeRole,
+  type FileAttributes,
   FileStatus,
   type FileSubtype,
+  generateId,
   hasNodeRole,
+  IdType,
   type Node,
   type NodeAttributes,
+  type RichTextContent,
+  richTextContentSchema,
 } from '@colanode/core';
 import { database } from '@colanode/server/data/database';
-import { fetchNodeTree, mapNode } from '@colanode/server/lib/nodes';
+import { createDocument } from '@colanode/server/lib/documents';
+import {
+  createNode,
+  fetchNodeTree,
+  mapNode,
+} from '@colanode/server/lib/nodes';
 import { storage } from '@colanode/server/lib/storage';
 
 export interface AccessibleSpaceSummary {
@@ -33,8 +43,10 @@ export interface AccessiblePageSummary {
 }
 
 export interface AccessiblePageDetail extends AccessiblePageSummary {
+  avatar?: string | null;
   text: string;
   childPageIds: string[];
+  content?: DocumentContent | null;
 }
 
 export interface AccessibleFileSummary {
@@ -369,6 +381,7 @@ export const getAccessiblePageById = async (input: {
   workspaceId: string;
   userId: string;
   pageId: string;
+  includeRawBlocks?: boolean;
 }): Promise<PageDetailResult> => {
   const tree = await fetchNodeTree(input.pageId);
   if (tree.length === 0) {
@@ -414,6 +427,11 @@ export const getAccessiblePageById = async (input: {
       ? rootNode.name.trim()
       : 'Untitled Space';
 
+  const rawAvatar =
+    mappedLeaf.type === 'page' && typeof mappedLeaf.avatar === 'string'
+      ? mappedLeaf.avatar
+      : null;
+
   return {
     status: 'ok',
     page: {
@@ -422,6 +440,12 @@ export const getAccessiblePageById = async (input: {
       spaceId: leaf.root_id,
       spaceName,
       parentId: leaf.parent_id,
+      ...(input.includeRawBlocks
+        ? {
+            avatar: rawAvatar,
+            content: (docRow?.content as DocumentContent | null) ?? null,
+          }
+        : {}),
       text: extractDocumentPlainText(docRow?.content, input.pageId),
       childPageIds: childRows.map((row) => row.id),
       createdAt: leaf.created_at.toISOString(),
@@ -542,4 +566,481 @@ export const downloadAccessibleFile = async (input: {
   } catch {
     return { status: 'not_found' };
   }
+};
+
+const MAX_PLUGIN_UPLOAD_BYTES = 15 * 1024 * 1024;
+
+const buildRichTextFromPlainText = (
+  pageId: string,
+  text: string
+): RichTextContent => {
+  const lines = text.split(/\r?\n/);
+  const blocks: Record<string, Block> = {};
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const rawLine = lines[i] ?? '';
+    const blockId = generateId(IdType.Block);
+    const index = `a${i.toString(36).padStart(4, '0')}`;
+    const taskMatch = /^\s*(?:[-*+]\s*)?\[([ xX])\]\s+(.*)$/.exec(rawLine);
+
+    if (taskMatch) {
+      const checked = taskMatch[1]?.toLowerCase() === 'x';
+      const body = taskMatch[2] ?? '';
+      blocks[blockId] = {
+        id: blockId,
+        type: 'taskItem',
+        parentId: pageId,
+        index,
+        attrs: { checked },
+        content: body.length > 0 ? [{ type: 'text', text: body }] : [],
+      };
+    } else {
+      blocks[blockId] = {
+        id: blockId,
+        type: 'paragraph',
+        parentId: pageId,
+        index,
+        content: rawLine.length > 0 ? [{ type: 'text', text: rawLine }] : [],
+      };
+    }
+  }
+
+  return {
+    type: 'rich_text',
+    blocks,
+  };
+};
+
+export interface CreatedPluginPage {
+  id: string;
+  type: 'page' | 'folder';
+  title: string;
+  spaceId: string;
+  spaceName: string;
+  parentId: string;
+  createdAt: string;
+}
+
+export type CreatePluginPageResult =
+  | { status: 'ok'; page: CreatedPluginPage }
+  | { status: 'not_found' }
+  | { status: 'forbidden' }
+  | { status: 'invalid'; message: string };
+
+export const createAccessiblePage = async (input: {
+  workspaceId: string;
+  userId: string;
+  parentId: string;
+  title: string;
+  type?: 'page' | 'folder';
+  avatar?: string | null;
+  text?: string;
+  content?: unknown;
+}): Promise<CreatePluginPageResult> => {
+  const tree = await fetchNodeTree(input.parentId);
+  if (tree.length === 0) {
+    return { status: 'not_found' };
+  }
+
+  const parentLeaf = tree[tree.length - 1]!;
+  if (
+    parentLeaf.id !== input.parentId ||
+    parentLeaf.workspace_id !== input.workspaceId
+  ) {
+    return { status: 'not_found' };
+  }
+
+  if (
+    parentLeaf.type !== 'space' &&
+    parentLeaf.type !== 'folder' &&
+    parentLeaf.type !== 'page'
+  ) {
+    return {
+      status: 'invalid',
+      message: 'Parent node must be a space, folder, or page.',
+    };
+  }
+
+  const nodes = tree.map((node) => mapNode(node));
+  const role = extractNodeRole(nodes, input.userId);
+  if (!role || !hasNodeRole(role, 'editor')) {
+    return { status: 'forbidden' };
+  }
+
+  const nodeType = input.type === 'folder' ? 'folder' : 'page';
+  const nodeId = generateId(
+    nodeType === 'folder' ? IdType.Folder : IdType.Page
+  );
+  const cleanTitle = input.title.trim() || 'Untitled';
+  const cleanAvatar =
+    typeof input.avatar === 'string' && input.avatar.trim().length > 0
+      ? input.avatar.trim()
+      : null;
+
+  let validatedContent: RichTextContent | null = null;
+  if (nodeType === 'page' && input.content !== undefined && input.content !== null) {
+    const parsed = richTextContentSchema.safeParse(input.content);
+    if (!parsed.success) {
+      return {
+        status: 'invalid',
+        message: 'Invalid rich_text document content payload.',
+      };
+    }
+    validatedContent = parsed.data;
+  } else if (
+    nodeType === 'page' &&
+    typeof input.text === 'string' &&
+    input.text.length > 0
+  ) {
+    validatedContent = buildRichTextFromPlainText(nodeId, input.text);
+  }
+
+  const attributes: NodeAttributes =
+    nodeType === 'folder'
+      ? {
+          type: 'folder',
+          name: cleanTitle,
+          avatar: cleanAvatar,
+          parentId: input.parentId,
+        }
+      : {
+          type: 'page',
+          name: cleanTitle,
+          avatar: cleanAvatar,
+          parentId: input.parentId,
+        };
+
+  const created = await createNode({
+    nodeId,
+    rootId: parentLeaf.root_id,
+    attributes,
+    userId: input.userId,
+    workspaceId: input.workspaceId,
+  });
+
+  if (!created) {
+    return {
+      status: 'invalid',
+      message: 'Failed to create node.',
+    };
+  }
+
+  if (nodeType === 'page' && validatedContent) {
+    await createDocument({
+      nodeId,
+      content: validatedContent,
+      userId: input.userId,
+      workspaceId: input.workspaceId,
+    });
+  }
+
+  const rootNode = nodes.find((n) => n.id === parentLeaf.root_id);
+  const spaceName =
+    rootNode && rootNode.type === 'space' && rootNode.name.trim().length > 0
+      ? rootNode.name.trim()
+      : 'Untitled Space';
+
+  return {
+    status: 'ok',
+    page: {
+      id: nodeId,
+      type: nodeType,
+      title: cleanTitle,
+      spaceId: parentLeaf.root_id,
+      spaceName,
+      parentId: input.parentId,
+      createdAt: new Date().toISOString(),
+    },
+  };
+};
+
+export type CreatePluginDocumentResult =
+  | { status: 'ok' }
+  | { status: 'not_found' }
+  | { status: 'forbidden' }
+  | { status: 'conflict' }
+  | { status: 'invalid'; message: string };
+
+export const createAccessiblePageDocument = async (input: {
+  workspaceId: string;
+  userId: string;
+  pageId: string;
+  content: unknown;
+}): Promise<CreatePluginDocumentResult> => {
+  const tree = await fetchNodeTree(input.pageId);
+  if (tree.length === 0) {
+    return { status: 'not_found' };
+  }
+
+  const leaf = tree[tree.length - 1]!;
+  if (
+    leaf.id !== input.pageId ||
+    leaf.workspace_id !== input.workspaceId ||
+    leaf.type !== 'page'
+  ) {
+    return { status: 'not_found' };
+  }
+
+  const nodes = tree.map((node) => mapNode(node));
+  const role = extractNodeRole(nodes, input.userId);
+  if (!role || !hasNodeRole(role, 'editor')) {
+    return { status: 'forbidden' };
+  }
+
+  const existingDoc = await database
+    .selectFrom('documents')
+    .select(['id'])
+    .where('id', '=', input.pageId)
+    .where('workspace_id', '=', input.workspaceId)
+    .executeTakeFirst();
+
+  if (existingDoc) {
+    return { status: 'conflict' };
+  }
+
+  const parsed = richTextContentSchema.safeParse(input.content);
+  if (!parsed.success) {
+    return {
+      status: 'invalid',
+      message: 'Invalid rich_text document content payload.',
+    };
+  }
+
+  const created = await createDocument({
+    nodeId: input.pageId,
+    content: parsed.data,
+    userId: input.userId,
+    workspaceId: input.workspaceId,
+  });
+
+  if (!created) {
+    return { status: 'invalid', message: 'Failed to create document.' };
+  }
+
+  return { status: 'ok' };
+};
+
+export interface UploadedPluginFile {
+  id: string;
+  name: string;
+  originalName: string;
+  parentId: string;
+  spaceId: string;
+  mimeType: string;
+  subtype: FileSubtype;
+  extension: string;
+  size: number;
+  status: number;
+}
+
+export type UploadPluginFileResult =
+  | { status: 'ok'; file: UploadedPluginFile }
+  | { status: 'not_found' }
+  | { status: 'forbidden' }
+  | { status: 'limit_exceeded'; message: string }
+  | { status: 'invalid'; message: string };
+
+const sanitizeFileExtension = (raw: string): string => {
+  const trimmed = raw.trim().toLowerCase();
+  if (!trimmed) {
+    return '';
+  }
+  const withDot = trimmed.startsWith('.') ? trimmed : `.${trimmed}`;
+  if (!/^\.[a-z0-9]{1,12}$/.test(withDot)) {
+    return '';
+  }
+  return withDot;
+};
+
+const normalizeFileSubtype = (raw: string, mimeType: string): FileSubtype => {
+  if (
+    raw === 'image' ||
+    raw === 'video' ||
+    raw === 'audio' ||
+    raw === 'pdf' ||
+    raw === 'other'
+  ) {
+    return raw;
+  }
+  if (mimeType.startsWith('image/')) return 'image';
+  if (mimeType.startsWith('video/')) return 'video';
+  if (mimeType.startsWith('audio/')) return 'audio';
+  if (mimeType === 'application/pdf') return 'pdf';
+  return 'other';
+};
+
+export const uploadAccessibleFile = async (input: {
+  workspaceId: string;
+  userId: string;
+  parentId: string;
+  name: string;
+  originalName?: string;
+  mimeType: string;
+  extension?: string;
+  subtype?: string;
+  dataBase64: string;
+}): Promise<UploadPluginFileResult> => {
+  const tree = await fetchNodeTree(input.parentId);
+  if (tree.length === 0) {
+    return { status: 'not_found' };
+  }
+
+  const parentLeaf = tree[tree.length - 1]!;
+  if (
+    parentLeaf.id !== input.parentId ||
+    parentLeaf.workspace_id !== input.workspaceId
+  ) {
+    return { status: 'not_found' };
+  }
+
+  if (
+    parentLeaf.type !== 'page' &&
+    parentLeaf.type !== 'folder' &&
+    parentLeaf.type !== 'space'
+  ) {
+    return {
+      status: 'invalid',
+      message: 'Parent node must be a page, folder, or space.',
+    };
+  }
+
+  const nodes = tree.map((node) => mapNode(node));
+  const role = extractNodeRole(nodes, input.userId);
+  if (!role || !hasNodeRole(role, 'editor')) {
+    return { status: 'forbidden' };
+  }
+
+  let buffer: Buffer;
+  try {
+    buffer = Buffer.from(input.dataBase64, 'base64');
+  } catch {
+    return { status: 'invalid', message: 'Invalid base64 file payload.' };
+  }
+
+  if (buffer.byteLength === 0) {
+    return { status: 'invalid', message: 'File payload cannot be empty.' };
+  }
+
+  if (buffer.byteLength > MAX_PLUGIN_UPLOAD_BYTES) {
+    return {
+      status: 'limit_exceeded',
+      message: 'File exceeds the 15 MB plugin upload limit.',
+    };
+  }
+
+  const userRow = await database
+    .selectFrom('users')
+    .select(['max_file_size', 'storage_limit'])
+    .where('id', '=', input.userId)
+    .where('workspace_id', '=', input.workspaceId)
+    .executeTakeFirst();
+
+  if (userRow?.max_file_size) {
+    const maxAllowed = BigInt(userRow.max_file_size);
+    if (maxAllowed > 0n && BigInt(buffer.byteLength) > maxAllowed) {
+      return {
+        status: 'limit_exceeded',
+        message: 'File exceeds the maximum allowed size for this user.',
+      };
+    }
+  }
+
+  if (userRow?.storage_limit) {
+    const storageLimit = BigInt(userRow.storage_limit);
+    if (storageLimit > 0n) {
+      const usageRow = await database
+        .selectFrom('uploads')
+        .select(sql<string>`COALESCE(SUM(size), 0)`.as('total'))
+        .where('workspace_id', '=', input.workspaceId)
+        .where('created_by', '=', input.userId)
+        .where('uploaded_at', 'is not', null)
+        .executeTakeFirst();
+      const currentUsage = BigInt(usageRow?.total ?? '0');
+      if (currentUsage + BigInt(buffer.byteLength) > storageLimit) {
+        return {
+          status: 'limit_exceeded',
+          message: 'Storage limit exceeded for this user.',
+        };
+      }
+    }
+  }
+
+  const fileId = generateId(IdType.File);
+  const version = generateId(IdType.Version);
+  const cleanName = input.name.trim() || 'file';
+  const cleanOriginal = (input.originalName ?? cleanName).trim() || cleanName;
+  const cleanMime = input.mimeType.trim() || 'application/octet-stream';
+  const cleanExt = sanitizeFileExtension(input.extension ?? '');
+  const subtype = normalizeFileSubtype(input.subtype ?? '', cleanMime);
+  const storagePath = `files/${input.workspaceId}/${fileId}_${version}${cleanExt}`;
+
+  await storage.upload(
+    storagePath,
+    buffer,
+    cleanMime,
+    BigInt(buffer.byteLength)
+  );
+
+  const fileAttributes: FileAttributes = {
+    type: 'file',
+    subtype,
+    parentId: input.parentId,
+    name: cleanName,
+    originalName: cleanOriginal,
+    mimeType: cleanMime,
+    extension: cleanExt,
+    size: buffer.byteLength,
+    version,
+    status: FileStatus.Ready,
+  };
+
+  const created = await createNode({
+    nodeId: fileId,
+    rootId: parentLeaf.root_id,
+    attributes: fileAttributes,
+    userId: input.userId,
+    workspaceId: input.workspaceId,
+  });
+
+  if (!created) {
+    try {
+      await storage.delete(storagePath);
+    } catch {
+      // Ignore cleanup error
+    }
+    return { status: 'invalid', message: 'Failed to create file node.' };
+  }
+
+  await database
+    .insertInto('uploads')
+    .values({
+      file_id: fileId,
+      upload_id: generateId(IdType.Upload),
+      workspace_id: input.workspaceId,
+      root_id: parentLeaf.root_id,
+      mime_type: cleanMime,
+      size: buffer.byteLength,
+      path: storagePath,
+      version_id: version,
+      created_at: new Date(),
+      created_by: input.userId,
+      uploaded_at: new Date(),
+    })
+    .execute();
+
+  return {
+    status: 'ok',
+    file: {
+      id: fileId,
+      name: cleanName,
+      originalName: cleanOriginal,
+      parentId: input.parentId,
+      spaceId: parentLeaf.root_id,
+      mimeType: cleanMime,
+      subtype,
+      extension: cleanExt,
+      size: buffer.byteLength,
+      status: FileStatus.Ready,
+    },
+  };
 };

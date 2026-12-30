@@ -48,25 +48,25 @@
       }
     },
     {
-      "id": "markdown-exporter",
-      "name": "Markdown Exporter",
+      "id": "export-hub",
+      "name": "Export & Transfer Hub",
       "version": "1.0.0",
-      "description": "Batch-export accessible Spaces or pages into an Obsidian-ready Markdown + attachments ZIP archive.",
+      "description": "Unified export and workspace transfer: Obsidian Markdown ZIP, multi-page CJK PDF (Typst), and lossless .colanode.json export/import.",
       "category": "export",
       "icon": "file-text",
       "minCoreVersion": "0.6.0",
-      "image": "ghcr.io/lexaul/colanode-plugin-markdown-exporter:latest",
-      "composeProfile": "exporter",
-      "composeFile": "plugins/compose/markdown-exporter.yaml",
-      "homepageUrl": "https://github.com/Lexaul/ColanodeVM-plugin/tree/main/plugins/markdown-exporter",
-      "requiredScopes": ["pages:read", "files:read"],
+      "image": "ghcr.io/lexaul/colanode-plugin-export-hub:latest",
+      "composeProfile": "export",
+      "composeFile": "plugins/compose/export-hub.yaml",
+      "homepageUrl": "https://github.com/Lexaul/ColanodeVM-plugin/tree/main/plugins/export-hub",
+      "requiredScopes": ["pages:read", "files:read", "pages:write", "files:write"],
       "configTemplate": {
         "schemaVersion": 1,
-        "id": "markdown-exporter",
-        "baseUrl": "http://plugin-markdown:8092",
+        "id": "export-hub",
+        "baseUrl": "http://plugin-export:8092",
         "enabled": true,
         "defaultEnabled": false,
-        "allowedScopes": ["pages:read", "files:read"],
+        "allowedScopes": ["pages:read", "files:read", "pages:write", "files:write"],
         "timeoutMs": 60000
       }
     }

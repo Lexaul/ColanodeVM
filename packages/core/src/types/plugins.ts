@@ -3,7 +3,13 @@ import { z } from 'zod/v4';
 export const PLUGIN_CONFIG_SCHEMA_VERSION = 1 as const;
 export const PLUGIN_CATALOG_SCHEMA_VERSION = 1 as const;
 
-export const PLUGIN_SCOPES = ['pages:read', 'files:read'] as const;
+export const PLUGIN_READ_SCOPES = ['pages:read', 'files:read'] as const;
+export const PLUGIN_SCOPES = [
+  'pages:read',
+  'files:read',
+  'pages:write',
+  'files:write',
+] as const;
 export const pluginScopeSchema = z.enum(PLUGIN_SCOPES);
 export type PluginScope = z.infer<typeof pluginScopeSchema>;
 
@@ -302,7 +308,7 @@ export const pluginCatalogConfigTemplateSchema = z.object({
   baseUrl: z.string().min(1).max(512),
   enabled: z.boolean().default(true),
   defaultEnabled: z.boolean().default(false),
-  allowedScopes: z.array(pluginScopeSchema).default([...PLUGIN_SCOPES]),
+  allowedScopes: z.array(pluginScopeSchema).default([...PLUGIN_READ_SCOPES]),
   timeoutMs: z.number().int().min(1000).max(300000).default(30000),
 });
 

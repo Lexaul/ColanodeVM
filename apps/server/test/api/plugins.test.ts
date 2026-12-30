@@ -13,6 +13,7 @@ import { createDocument } from '@colanode/server/lib/documents';
 import {
   clearPluginCache,
   clearPluginCatalogCache,
+  issuePluginToken,
   setCoreVersionForTest,
   setPluginsConfigForTest,
 } from '@colanode/server/lib/plugins';
@@ -703,6 +704,136 @@ describe('plugin host API & ingress proxy', () => {
     expect(detailRes.statusCode).toBe(200);
     expect(detailRes.json().text).toContain('[ ] Ship plugin host');
     expect(detailRes.json().text).toContain('[x] Design manifest');
+
+    // GET /pages/:pageId?includeRawBlocks=1 -> includes raw rich_text document content
+    const rawDetailRes = await app.inject({
+      method: 'GET',
+      url: `/plugin-api/v1/pages/${pageId}?includeRawBlocks=1`,
+      headers: pluginHeaders,
+    });
+    expect(rawDetailRes.statusCode).toBe(200);
+    expect(rawDetailRes.json().content?.type).toBe('rich_text');
+
+    // POST /pages and POST /files without write scopes -> 403 plugin_scope_denied
+    const deniedPageWrite = await app.inject({
+      method: 'POST',
+      url: '/plugin-api/v1/pages',
+      headers: pluginHeaders,
+      payload: { parentId: ownerSpaceId, title: 'Blocked Page' },
+    });
+    expect(deniedPageWrite.statusCode).toBe(403);
+    expect(deniedPageWrite.json().code).toBe(ApiErrorCode.PluginScopeDenied);
+
+    const deniedFileWrite = await app.inject({
+      method: 'POST',
+      url: '/plugin-api/v1/files',
+      headers: pluginHeaders,
+      payload: {
+        parentId: pageId,
+        name: 'blocked.txt',
+        mimeType: 'text/plain',
+        dataBase64: Buffer.from('hello').toString('base64'),
+      },
+    });
+    expect(deniedFileWrite.statusCode).toBe(403);
+    expect(deniedFileWrite.json().code).toBe(ApiErrorCode.PluginScopeDenied);
+
+    // Opt-in write scopes on stub-plugin config, then test controlled create-only write endpoints & isolation
+    configureStub({
+      allowedScopes: ['pages:read', 'files:read', 'pages:write', 'files:write'],
+    });
+    const writeToken = await issuePluginToken({
+      workspaceId: workspace.id,
+      userId: ownerUser.id,
+      accountId: ownerAccount.id,
+      userRole: 'owner',
+      pluginId: 'stub-plugin',
+      scopes: ['pages:read', 'files:read', 'pages:write', 'files:write'],
+      locale: 'en',
+    });
+    const writeHeaders = { 'x-colanode-plugin-token': writeToken.token };
+
+    const createdPageRes = await app.inject({
+      method: 'POST',
+      url: '/plugin-api/v1/pages',
+      headers: writeHeaders,
+      payload: { parentId: ownerSpaceId, title: 'Imported Root Page' },
+    });
+    expect(createdPageRes.statusCode).toBe(201);
+    const createdPageId = createdPageRes.json().id as string;
+    expect(createdPageId).toBeTruthy();
+
+    const uploadedFileRes = await app.inject({
+      method: 'POST',
+      url: '/plugin-api/v1/files',
+      headers: writeHeaders,
+      payload: {
+        parentId: createdPageId,
+        name: 'hello.txt',
+        mimeType: 'text/plain',
+        extension: '.txt',
+        subtype: 'other',
+        dataBase64: Buffer.from('plugin-uploaded-bytes').toString('base64'),
+      },
+    });
+    expect(uploadedFileRes.statusCode).toBe(201);
+    const uploadedFileId = uploadedFileRes.json().id as string;
+
+    const dlUploadedRes = await app.inject({
+      method: 'GET',
+      url: `/plugin-api/v1/files/${uploadedFileId}/content`,
+      headers: writeHeaders,
+    });
+    expect(dlUploadedRes.statusCode).toBe(200);
+    expect(dlUploadedRes.body).toBe('plugin-uploaded-bytes');
+
+    const docCreateRes = await app.inject({
+      method: 'POST',
+      url: `/plugin-api/v1/pages/${createdPageId}/document`,
+      headers: writeHeaders,
+      payload: {
+        content: {
+          type: 'rich_text',
+          blocks: {
+            b1: {
+              id: 'b1',
+              type: 'paragraph',
+              parentId: createdPageId,
+              index: 'a0',
+              content: [{ type: 'text', text: 'Imported paragraph' }],
+            },
+          },
+        },
+      },
+    });
+    expect(docCreateRes.statusCode).toBe(201);
+
+    // Non-destructive create-once guard: second attempt returns 409 Conflict
+    const docConflictRes = await app.inject({
+      method: 'POST',
+      url: `/plugin-api/v1/pages/${createdPageId}/document`,
+      headers: writeHeaders,
+      payload: { content: { type: 'rich_text', blocks: {} } },
+    });
+    expect(docConflictRes.statusCode).toBe(409);
+
+    // Reject writes into inaccessible secret Space or foreign workspace
+    const forbiddenWriteRes = await app.inject({
+      method: 'POST',
+      url: '/plugin-api/v1/pages',
+      headers: writeHeaders,
+      payload: { parentId: secretSpaceId, title: 'Intrusion' },
+    });
+    expect(forbiddenWriteRes.statusCode).toBe(403);
+
+    const foreignWriteRes = await app.inject({
+      method: 'POST',
+      url: '/plugin-api/v1/pages',
+      headers: writeHeaders,
+      payload: { parentId: foreignSpaceId, title: 'Cross-WS' },
+    });
+    expect(foreignWriteRes.statusCode).toBe(404);
+    configureStub();
     expect(detailRes.json().childPageIds).toEqual([childPageId]);
 
     // Inaccessible & cross-workspace page checks

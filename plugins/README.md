@@ -523,3 +523,15 @@ Explore complete, tested production plugins in https://github.com/Lexaul/Colanod
 - **`plugins/task-aggregator`** *(best starting template)*: Zero runtime npm dependencies, `pages:read` only, cross-Space `[ ]`/`[x]` scanning, bilingual light/dark UI.
 - **`plugins/markdown-exporter`**: Zero runtime npm dependencies, `pages:read` + `files:read`, pure Node `zlib` UTF-8 ZIP export and sandboxed Blob download.
 - **`plugins/ai-assistant`**: Async job queue (`202 Accepted` + polling), image compression, workspace grounding, and external OpenAI-compatible LLM integration.
+
+
+---
+
+## Controlled Write Scopes (`pages:write`, `files:write`)
+
+Write scopes are **disabled by default** in `conf.d/*.json` (`allowedScopes` defaults to `["pages:read", "files:read"]`). Administrators must explicitly opt in per plugin.
+
+- `GET /plugin-api/v1/pages/:pageId?includeRawBlocks=1` (`pages:read`): Optionally includes raw `content` (`rich_text` blocks) and `avatar` for lossless export.
+- `POST /plugin-api/v1/pages` (`pages:write`): Create-only endpoint for new pages or folders under an accessible parent (`space`, `folder`, or `page`) where the user holds `editor` or `admin` role. Returns `201 Created`.
+- `POST /plugin-api/v1/pages/:pageId/document` (`pages:write`): Create-once endpoint that initializes a page's `rich_text` document via Yjs CRDT. Returns `409 Conflict` if a document already exists (non-destructive).
+- `POST /plugin-api/v1/files` (`files:write`): Uploads a file (base64 payload, up to 15 MB, subject to workspace/user file size and storage limits) under an accessible parent where the user holds `editor` or `admin` role. Returns `201 Created`.

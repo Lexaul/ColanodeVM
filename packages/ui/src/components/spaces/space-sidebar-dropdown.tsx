@@ -7,20 +7,15 @@ import {
   Plus,
   Settings,
   StickyNote,
-  Upload,
 } from 'lucide-react';
-import { Fragment, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { Fragment, useState } from 'react';
 
-import type { TransferBundle } from '@colanode/client/mutations';
 import { LocalSpaceNode } from '@colanode/client/types';
 import { extractNodeRole, hasNodeRole } from '@colanode/core';
 import { ChannelCreateDialog } from '@colanode/ui/components/channels/channel-create-dialog';
 import { DatabaseCreateDialog } from '@colanode/ui/components/databases/database-create-dialog';
 import { FolderCreateDialog } from '@colanode/ui/components/folders/folder-create-dialog';
 import { PageCreateDialog } from '@colanode/ui/components/pages/page-create-dialog';
-import { useI18n } from '@colanode/ui/contexts/i18n';
-import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,6 +24,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@colanode/ui/components/ui/dropdown-menu';
+import { useI18n } from '@colanode/ui/contexts/i18n';
+import { useWorkspace } from '@colanode/ui/contexts/workspace';
 
 interface SpaceSidebarDropdownProps {
   space: LocalSpaceNode;
@@ -39,41 +36,9 @@ export const SpaceSidebarDropdown = ({ space }: SpaceSidebarDropdownProps) => {
   const workspace = useWorkspace();
   const navigate = useNavigate({ from: '/workspace/$userId' });
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const role = extractNodeRole(space, workspace.userId);
   const canEdit = role ? hasNodeRole(role, 'editor') : false;
   const canAdmin = role ? hasNodeRole(role, 'admin') : false;
-
-  const handleImportFile = async (file: File) => {
-    try {
-      const text = await file.text();
-      const bundle = JSON.parse(text) as TransferBundle;
-      const res = await window.colanode.executeMutation({
-        type: 'workspace.transfer.import',
-        userId: workspace.userId,
-        targetParentId: space.id,
-        bundle,
-      });
-      if (!res.success) {
-        toast.error(res.error.message || t('transfer.importError'));
-        return;
-      }
-      toast.success(
-        t('transfer.imported', {
-          nodes: res.output.importedNodes,
-          files: res.output.importedFiles,
-        })
-      );
-      if (res.output.rootNodeId) {
-        void navigate({
-          to: '$nodeId',
-          params: { nodeId: res.output.rootNodeId },
-        });
-      }
-    } catch {
-      toast.error(t('transfer.importError'));
-    }
-  };
 
   const [openCreatePage, setOpenCreatePage] = useState(false);
   const [openCreateChannel, setOpenCreateChannel] = useState(false);
@@ -123,13 +88,6 @@ export const SpaceSidebarDropdown = ({ space }: SpaceSidebarDropdownProps) => {
                 <Folder className="size-4" />
                 <span>{t('spaces.addFolder')}</span>
               </DropdownMenuItem>
-              <DropdownMenuItem
-                onSelect={() => fileInputRef.current?.click()}
-                className="flex flex-row items-center gap-2 cursor-pointer"
-              >
-                <Upload className="size-4" />
-                <span>{t('transfer.importButton')}</span>
-              </DropdownMenuItem>
             </Fragment>
           )}
           <DropdownMenuSeparator />
@@ -161,19 +119,6 @@ export const SpaceSidebarDropdown = ({ space }: SpaceSidebarDropdownProps) => {
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".json,application/json"
-        className="hidden"
-        onChange={(e) => {
-          const selected = e.target.files?.[0];
-          e.target.value = '';
-          if (selected) {
-            void handleImportFile(selected);
-          }
-        }}
-      />
       {openCreateChannel && (
         <ChannelCreateDialog
           spaceId={space.id}

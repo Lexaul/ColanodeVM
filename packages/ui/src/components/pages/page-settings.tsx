@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { Copy, Download, FileDown, FolderInput, Image, LetterText, Settings, Trash2 } from 'lucide-react';
+import { Copy, FileDown, FolderInput, Image, LetterText, Settings, Trash2 } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -8,10 +8,7 @@ import { NodeRole, hasNodeRole } from '@colanode/core';
 import { NodeCollaboratorAudit } from '@colanode/ui/components/collaborators/node-collaborator-audit';
 import { NodeDeleteDialog } from '@colanode/ui/components/nodes/node-delete-dialog';
 import { NodeMoveDialog } from '@colanode/ui/components/nodes/node-move-dialog';
-import { RoleBadge } from '@colanode/ui/components/ui/role-badge';
 import { PageUpdateDialog } from '@colanode/ui/components/pages/page-update-dialog';
-import { useI18n } from '@colanode/ui/contexts/i18n';
-import { useWorkspace } from '@colanode/ui/contexts/workspace';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,6 +17,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@colanode/ui/components/ui/dropdown-menu';
+import { RoleBadge } from '@colanode/ui/components/ui/role-badge';
+import { useI18n } from '@colanode/ui/contexts/i18n';
+import { useWorkspace } from '@colanode/ui/contexts/workspace';
 
 interface PageSettingsProps {
   page: LocalPageNode;
@@ -58,35 +58,6 @@ export const PageSettings = ({ page, role }: PageSettingsProps) => {
 
   const canEdit = hasNodeRole(role, 'editor');
   const canDelete = hasNodeRole(role, 'admin');
-
-  const handleExportTransfer = async () => {
-    const res = await window.colanode.executeMutation({
-      type: 'workspace.transfer.export',
-      userId: workspace.userId,
-      nodeId: page.id,
-    });
-    if (!res.success) {
-      toast.error(res.error.message || t('transfer.exportError'));
-      return;
-    }
-    const content = JSON.stringify(res.output.bundle);
-    const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = res.output.filename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    if (res.output.skippedFiles > 0) {
-      toast.warning(
-        t('transfer.exportedWithSkipped', { count: res.output.skippedFiles })
-      );
-    } else {
-      toast.success(t('transfer.exported'));
-    }
-  };
 
   const handleExportPdf = () => {
     const previousTitle = document.title;
@@ -194,13 +165,6 @@ export const PageSettings = ({ page, role }: PageSettingsProps) => {
           >
             <FileDown className="size-4" />
             {t('common.exportPdf')}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            className="flex items-center gap-2 cursor-pointer"
-            onClick={() => void handleExportTransfer()}
-          >
-            <Download className="size-4" />
-            {t('transfer.exportButton')}
           </DropdownMenuItem>
           <span
             className="block"

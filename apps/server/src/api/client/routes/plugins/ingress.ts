@@ -26,7 +26,7 @@ export const pluginIngressRoutes: FastifyPluginCallback = (
   instance.removeAllContentTypeParsers();
   instance.addContentTypeParser(
     '*',
-    { parseAs: 'buffer' },
+    { parseAs: 'buffer', bodyLimit: 20 * 1024 * 1024 },
     (_request, payload, parseDone) => {
       parseDone(null, payload);
     }

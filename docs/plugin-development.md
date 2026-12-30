@@ -409,3 +409,15 @@ Place one JSON file per plugin inside `hosting/docker/plugins/conf.d/<plugin-id>
 - Validate `X-Colanode-Active-Node-Id` and user inputs inside your plugin backend.
 - Publish versioned multi-arch Docker images (`linux/amd64`, `linux/arm64`) with a matching `docker-compose.<plugin>.yaml` using Docker Compose `profiles`.
 - Avoid putting internal hostnames or secrets in `manifest.json` or published images.
+
+
+---
+
+## Controlled Write Scopes (`pages:write`, `files:write`)
+
+Write scopes are **disabled by default** in `conf.d/*.json` (`allowedScopes` defaults to `["pages:read", "files:read"]`). Administrators must explicitly opt in per plugin.
+
+- `GET /plugin-api/v1/pages/:pageId?includeRawBlocks=1` (`pages:read`): Optionally includes raw `content` (`rich_text` blocks) and `avatar` for lossless export.
+- `POST /plugin-api/v1/pages` (`pages:write`): Create-only endpoint for new pages or folders under an accessible parent (`space`, `folder`, or `page`) where the user holds `editor` or `admin` role. Returns `201 Created`.
+- `POST /plugin-api/v1/pages/:pageId/document` (`pages:write`): Create-once endpoint that initializes a page's `rich_text` document via Yjs CRDT. Returns `409 Conflict` if a document already exists (non-destructive).
+- `POST /plugin-api/v1/files` (`files:write`): Uploads a file (base64 payload, up to 15 MB, subject to workspace/user file size and storage limits) under an accessible parent where the user holds `editor` or `admin` role. Returns `201 Created`.

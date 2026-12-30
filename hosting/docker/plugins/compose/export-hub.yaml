@@ -1,0 +1,20 @@
+# Colanode Export & Transfer Hub sidecar plugin (Markdown ZIP + Typst PDF + .colanode.json).
+# Source repository: https://github.com/Lexaul/ColanodeVM-plugin
+# Deploy alongside ColanodeVM:
+#   docker compose -f docker-compose.yaml -f plugins/compose/export-hub.yaml --profile export up -d
+services:
+  plugin-export:
+    profiles:
+      - export
+    image: ghcr.io/${GHCR_OWNER:-lexaul}/colanode-plugin-export-hub:${PLUGIN_EXPORT_VERSION:-latest}
+    container_name: colanode_plugin_export
+    restart: unless-stopped
+    environment:
+      PORT: '8092'
+      TZ: ${TZ:-UTC}
+      EXPORT_MAX_PAGES: ${EXPORT_MAX_PAGES:-200}
+      EXPORT_MAX_ZIP_BYTES: ${EXPORT_MAX_ZIP_BYTES:-16777216}
+      EXPORT_FETCH_CONCURRENCY: ${EXPORT_FETCH_CONCURRENCY:-5}
+      EXPORT_REQUEST_TIMEOUT_MS: ${EXPORT_REQUEST_TIMEOUT_MS:-60000}
+    networks:
+      - colanode_network
